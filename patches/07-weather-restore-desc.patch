@@ -1,0 +1,20 @@
+diff --git a/src/xrEngine/Environment.cpp b/src/xrEngine/Environment.cpp
+--- a/src/xrEngine/Environment.cpp
++++ b/src/xrEngine/Environment.cpp
+@@ -461,4 +461,16 @@ void CEnvironment::SetEnvDesc(const char* weather_section, CEnvDescriptor*& e)
+ {
++	// m_identifier is only a time string ("HH:MM:SS") shared by all weather cycles,
++	// so prefer keyframes of the currently selected cycle (restored by save load).
++	if (CurrentWeather) {
++		for (CEnvDescriptor* descriptor : *CurrentWeather) {
++			if (descriptor->m_identifier == weather_section) {
++				e = descriptor;
++				e->on_device_create();
++				return;
++			}
++		}
++	}
++
+ 	for (const auto& [key, descriptors] : WeatherCycles) {
+ 		for (CEnvDescriptor* descriptor : descriptors) {
+ 			if (descriptor->m_identifier == weather_section) {

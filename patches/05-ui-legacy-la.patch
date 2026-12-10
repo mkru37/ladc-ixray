@@ -831,7 +831,7 @@ index a5fb385810..a09f443145 100644
  			.def("CancelDownload",			&CMainMenu::CancelDownload)
  			.def("ValidateCDKey",			&CMainMenu::ValidateCDKey)
 diff --git a/src/xrUI/UITextureMaster.cpp b/src/xrUI/UITextureMaster.cpp
-index 09dca3d76a..fbbde81bea 100644
+index 09dca3d76a..378ab7b567 100644
 --- a/src/xrUI/UITextureMaster.cpp
 +++ b/src/xrUI/UITextureMaster.cpp
 @@ -32,30 +32,55 @@ void CUITextureMaster::FreeCachedShaders()
@@ -907,6 +907,30 @@ index 09dca3d76a..fbbde81bea 100644
  }
  void CUITextureMaster::ParseShTexInfo(const char* xml_file)
  {
+@@ -108,7 +133,10 @@ bool CUITextureMaster::InitTexture(const shared_str& texture_name, const shared_
+ 	}
+ 	// Step 2 - if texture is not in XML, try to load existing file
+ 	string_path tmp;
+-	bool texExist = FS.exist(tmp, _game_textures_, texture_name.c_str());
++	bool texExist = FS.exist(tmp, _game_textures_, texture_name.c_str())
++		|| FS.exist(tmp, _game_textures_, texture_name.c_str(), ".dds")
++		|| FS.exist(tmp, _game_textures_, texture_name.c_str(), ".ogm")
++		|| FS.exist(tmp, _game_textures_, texture_name.c_str(), ".seq");
+ 	if (texExist || warn_about_missing_tex)
+ 	{
+ 		out_shader = CreateTextureShader(texture_name, shader_name);
+@@ -133,7 +161,10 @@ bool CUITextureMaster::InitTexture(const shared_str& texture_name, CUIStaticItem
+ 	}
+ 	// Step 2 - if texture is not in XML, try to load existing file
+ 	string_path tmp;
+-	bool texExist = FS.exist(tmp, _game_textures_, texture_name.c_str());
++	bool texExist = FS.exist(tmp, _game_textures_, texture_name.c_str())
++		|| FS.exist(tmp, _game_textures_, texture_name.c_str(), ".dds")
++		|| FS.exist(tmp, _game_textures_, texture_name.c_str(), ".ogm")
++		|| FS.exist(tmp, _game_textures_, texture_name.c_str(), ".seq");
+ 	if (texExist || warn_about_missing_tex)
+ 	{
+ 		tc->SetShader(CreateTextureShader(texture_name, shader_name));
 diff --git a/src/xrUI/UIXmlInit.cpp b/src/xrUI/UIXmlInit.cpp
 index 04bbae563b..aa790e2045 100644
 --- a/src/xrUI/UIXmlInit.cpp

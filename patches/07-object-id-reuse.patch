@@ -1,0 +1,37 @@
+diff --git a/src/xrEngine/xr_object_list.cpp b/src/xrEngine/xr_object_list.cpp
+index b4459e6424..6661a78d5c 100644
+--- a/src/xrEngine/xr_object_list.cpp
++++ b/src/xrEngine/xr_object_list.cpp
+@@ -336,7 +336,11 @@ void CObjectList::net_Unregister	(CObject* O)
+ {
+ 	//R_ASSERT		(O->ID() < 0xffff);
+ 	if (O->ID() < 0xffff)				//demo_spectator can have 0xffff
+-		map_NETID[O->ID()] = nullptr;
++	{
++		// LA DC: ID may already be re-bound to a new object (teleport offline->online in one frame)
++		if (map_NETID[O->ID()] == O)
++			map_NETID[O->ID()] = nullptr;
++	}
+ /*
+ 	xr_map<u32,CObject*>::iterator	it = map_NETID.find(O->ID());
+ 	if ((it!=map_NETID.end()) && (it->second == O))	{
+diff --git a/src/xrGame/GameObject.cpp b/src/xrGame/GameObject.cpp
+index 26012e5aab..105735cf5d 100644
+--- a/src/xrGame/GameObject.cpp
++++ b/src/xrGame/GameObject.cpp
+@@ -280,7 +280,14 @@ bool CGameObject::net_Spawn		(CSE_Abstract*	DC)
+ 		Msg("* Spawning demo spectator ...");
+ 		demo_spectator = true;
+ 	} else {
+-		R_ASSERT(Level().Objects.net_Find(E->ID) == nullptr);
++		// LA DC: object teleported offline->online in the same frame; old instance is still in destroy_queue
++		CObject* existing = Level().Objects.net_Find(E->ID);
++		if (existing && existing->getDestroy())
++		{
++			Level().Objects.net_Unregister(existing);
++			existing = nullptr;
++		}
++		R_ASSERT(existing == nullptr);
+ 	}
+ 
+ 	setID							(E->ID);

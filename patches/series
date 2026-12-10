@@ -22,3 +22,5 @@
 22-options-menu-ui-and-cmds.patch
 23-visor-glass-mask.patch
 24-ssgi-renderer.patch
+07-object-id-reuse.patch
+07-weather-restore-desc.patch
