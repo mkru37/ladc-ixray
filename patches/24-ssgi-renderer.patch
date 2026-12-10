@@ -1,0 +1,251 @@
+diff --git a/src/Layers/xrRender/xrRender_console.cpp b/src/Layers/xrRender/xrRender_console.cpp
+index 0eb430be23..c3a3ba159b 100644
+--- a/src/Layers/xrRender/xrRender_console.cpp
++++ b/src/Layers/xrRender/xrRender_console.cpp
+@@ -273,6 +273,13 @@ float		ps_r2_gloss_factor = 3.14f;
+ int			ps_r__detail_radius = 120;
+ float		ps_r4_cas_sharpening = 0.0f;
+ 
++// FEAT-001: SSGI (experimental, off by default)
++int			ps_r4_ssgi = 0;
++int			ps_r4_ssgi_debug = 0;
++int			ps_r4_ssgi_samples = 12;
++float		ps_r4_ssgi_intensity = 1.0f;
++float		ps_r4_ssgi_radius = 3.0f;
++
+ float		ps_r__detail_rnd_scale_min = 0.5f;
+ float		ps_r__detail_rnd_scale_max = 0.9f;
+ 
+@@ -877,6 +884,12 @@ void		xrRender_initconsole	()
+ 	CMD3(CCC_Mask32, "r4_translucent_shadows", &ps_r2_ls_flags_ext, R4FLAG_TSHDOWS);
+ 	CMD4(CCC_Float, "r4_cas_sharpening", &ps_r4_cas_sharpening, 0.0f, 1.0f);
+ 
++	CMD4(CCC_Integer, "r4_ssgi", &ps_r4_ssgi, 0, 1);
++	CMD4(CCC_Integer, "r4_ssgi_debug", &ps_r4_ssgi_debug, 0, 1); // 1 = show raw GI buffer only
++	CMD4(CCC_Integer, "r4_ssgi_samples", &ps_r4_ssgi_samples, 8, 16);
++	CMD4(CCC_Float, "r4_ssgi_intensity", &ps_r4_ssgi_intensity, 0.0f, 10.0f);
++	CMD4(CCC_Float, "r4_ssgi_radius", &ps_r4_ssgi_radius, 0.5f, 8.0f);
++
+ 	CMD3(CCC_Mask32, "r4_puddles", &ps_r2_ls_flags_ext, R4FLAG_PUDDLES);
+ 
+ 	CMD2(CCC_Boolean, "r4_use_gasmask", &UseGasmak);
+diff --git a/src/Layers/xrRender/xrRender_console.h b/src/Layers/xrRender/xrRender_console.h
+index 86c60405d8..864efde2fb 100644
+--- a/src/Layers/xrRender/xrRender_console.h
++++ b/src/Layers/xrRender/xrRender_console.h
+@@ -126,6 +126,11 @@ extern ECORE_API float			ps_r3_dyn_wet_surf_far;		// 30.0f
+ extern ECORE_API int			ps_r3_dyn_wet_surf_sm_res;	// 256
+ 
+ extern ECORE_API float			ps_r4_cas_sharpening;
++extern ECORE_API int ps_r4_ssgi;
++extern ECORE_API int ps_r4_ssgi_debug;
++extern ECORE_API int ps_r4_ssgi_samples;
++extern ECORE_API float ps_r4_ssgi_intensity;
++extern ECORE_API float ps_r4_ssgi_radius;
+ 
+ // Test float exported to shaders for development
+ extern  float					ps_r__test_exp_to_shaders_1;
+diff --git a/src/Layers/xrRenderPC_R4/blender_combine.cpp b/src/Layers/xrRenderPC_R4/blender_combine.cpp
+index 3057331e6a..1ddad61401 100644
+--- a/src/Layers/xrRenderPC_R4/blender_combine.cpp
++++ b/src/Layers/xrRenderPC_R4/blender_combine.cpp
+@@ -95,6 +95,8 @@ void	CBlender_combine::Compile(CBlender_Compile& C)
+ 		C.r_dx10Texture("s_image", r2_RT_generic);
+ 		C.r_dx10Texture("s_tonemap", r2_RT_luminance_cur);
+ 		C.r_dx10Texture("s_bloom", r2_RT_bloomA2);
++		C.r_dx10Texture("s_diffuse", r2_RT_albedo);
++		C.r_dx10Texture("t_ssgi_blur", "$user$ssgi_blur");
+ 
+ 		if (is_loot_present)
+ 		{
+diff --git a/src/Layers/xrRenderPC_R4/blender_ssgi.cpp b/src/Layers/xrRenderPC_R4/blender_ssgi.cpp
+new file mode 100644
+index 0000000000..a11789ecfd
+--- /dev/null
++++ b/src/Layers/xrRenderPC_R4/blender_ssgi.cpp
+@@ -0,0 +1,32 @@
++#include "stdafx.h"
++#include "blender_ssgi.h"
++
++CBlender_ssgi::CBlender_ssgi() { description.CLS = 0; }
++CBlender_ssgi::~CBlender_ssgi() {}
++
++void CBlender_ssgi::Compile(CBlender_Compile& C)
++{
++	IBlender::Compile(C);
++
++	switch (C.iElement)
++	{
++	case 0: // raymarch (half-res)
++		C.r_Pass("stub_fullscreen_triangle", "ssgi", false, false, false);
++		C.r_dx10Texture("s_position", r2_RT_P);
++		C.r_dx10Texture("s_normal", r2_RT_N);
++		C.r_dx10Texture("s_image", r2_RT_generic0); // lit scene (direct light + flashlight + GTAO), pre-tonemap
++		C.r_dx10Sampler("smp_rtlinear");
++		C.r_dx10Sampler("smp_nofilter");
++		C.r_End();
++		break;
++	case 1: // bilateral denoise (half-res)
++		C.r_Pass("stub_fullscreen_triangle", "ssgi_denoise", false, false, false);
++		C.r_dx10Texture("t_ssgi", "$user$ssgi_raw");
++		C.r_dx10Texture("s_position", r2_RT_P);
++		C.r_dx10Texture("s_normal", r2_RT_N);
++		C.r_dx10Sampler("smp_rtlinear");
++		C.r_dx10Sampler("smp_nofilter");
++		C.r_End();
++		break;
++	}
++}
+diff --git a/src/Layers/xrRenderPC_R4/blender_ssgi.h b/src/Layers/xrRenderPC_R4/blender_ssgi.h
+new file mode 100644
+index 0000000000..58f639aefa
+--- /dev/null
++++ b/src/Layers/xrRenderPC_R4/blender_ssgi.h
+@@ -0,0 +1,14 @@
++#pragma once
++
++class CBlender_ssgi : public IBlender
++{
++public:
++	virtual		const char*		getComment()	{ return "INTERNAL: screen-space global illumination (FEAT-001)"; }
++	virtual		bool		canBeDetailed()	{ return false; }
++	virtual		bool		canBeLMAPped()	{ return false; }
++
++	virtual		void		Compile(CBlender_Compile& C);
++
++	CBlender_ssgi();
++	virtual ~CBlender_ssgi();
++};
+diff --git a/src/Layers/xrRenderPC_R4/r4_rendertarget.cpp b/src/Layers/xrRenderPC_R4/r4_rendertarget.cpp
+index 8b029fb98d..3f4ced62b5 100644
+--- a/src/Layers/xrRenderPC_R4/r4_rendertarget.cpp
++++ b/src/Layers/xrRenderPC_R4/r4_rendertarget.cpp
+@@ -13,6 +13,7 @@
+ #include "blender_scale.h"
+ #include "blender_cas.h"
+ #include "blender_gtao.h"
++#include "blender_ssgi.h"
+ #include "blender_taa.h"
+ #include "BlenderGasMask.h"
+ #include "blender_nvg.h"
+@@ -620,6 +621,15 @@ CRenderTarget::CRenderTarget()
+ 		rt_gtao_0.create("$user$gtao_0", s_dwWidth, s_dwHeight, ERHI_FORMAT::R32_UINT); //AO.view-z
+ 	}
+ 
++	// FEAT-001: Screen-space GI (half-res)
++	{
++		b_ssgi = new CBlender_ssgi();
++		s_ssgi.create(b_ssgi);
++
++		rt_ssgi_raw.create("$user$ssgi_raw", s_dwWidth / 2, s_dwHeight / 2, ERHI_FORMAT::R16G16B16A16_FLOAT);
++		rt_ssgi_blur.create("$user$ssgi_blur", s_dwWidth / 2, s_dwHeight / 2, ERHI_FORMAT::R16G16B16A16_FLOAT);
++	}
++
+ 	//Puddles
+ 	{
+ 		s_puddles.create("effects_water_puddles");
+@@ -1145,6 +1155,7 @@ CRenderTarget::~CRenderTarget	()
+ 	xr_delete(b_occq);
+ 	xr_delete(b_cas);
+ 	xr_delete(b_gtao);
++	xr_delete(b_ssgi);
+ 	xr_delete(b_taa);
+ 	xr_delete(b_nvg);
+ 	xr_delete(b_bloom_downsample);
+diff --git a/src/Layers/xrRenderPC_R4/r4_rendertarget.h b/src/Layers/xrRenderPC_R4/r4_rendertarget.h
+index 1859613525..1c1f2cc104 100644
+--- a/src/Layers/xrRenderPC_R4/r4_rendertarget.h
++++ b/src/Layers/xrRenderPC_R4/r4_rendertarget.h
+@@ -58,6 +58,7 @@ public:
+ 	IBlender* b_scale = nullptr;
+ 	IBlender* b_cas = nullptr;
+ 	IBlender* b_gtao = nullptr;
++	IBlender* b_ssgi = nullptr;
+ 	IBlender* b_taa = nullptr;
+ 	IBlender* b_gamma = nullptr;
+ 	IBlender* b_nvg = nullptr;
+@@ -192,6 +193,9 @@ private:
+ 	ref_shader					s_scale;
+ 	ref_shader					s_cas;
+ 	ref_shader					s_gtao;
++	ref_shader					s_ssgi;
++	ref_rt						rt_ssgi_raw;
++	ref_rt						rt_ssgi_blur;
+ 	ref_shader					s_puddles;
+ 	ref_shader					s_taa;
+ 	ref_shader					s_nvg;
+@@ -360,6 +364,7 @@ public:
+ 	void						phase_ui_postprocess_copy();
+ 
+ 	void						phase_gtao				();
++	void						phase_ssgi				();
+ 	void						phase_sslr				();
+ 	void						pharse_velocity			();
+ 
+diff --git a/src/Layers/xrRenderPC_R4/r4_rendertarget_phase_combine.cpp b/src/Layers/xrRenderPC_R4/r4_rendertarget_phase_combine.cpp
+index 26c76d8e89..de9f0ed71f 100644
+--- a/src/Layers/xrRenderPC_R4/r4_rendertarget_phase_combine.cpp
++++ b/src/Layers/xrRenderPC_R4/r4_rendertarget_phase_combine.cpp
+@@ -196,6 +196,9 @@ void CRenderTarget::phase_combine()
+ 
+ 	copy_position();
+ 
++	// FEAT-001: SSGI on lit HDR scene (after direct light/flashlight accumulation, before AA and tonemap)
++	phase_ssgi();
++
+ 	if(ps_r_scale_mode < 2) 
+ 	{
+ 		if(ps_r2_aa_type == 1) 
+@@ -294,6 +297,7 @@ void CRenderTarget::phase_combine()
+ 		RCache.set_c("dof_kernel", vDofKernel.x, vDofKernel.y, ps_r2_dof_kernel_size, 0);
+ 		RCache.set_c("autoexposure_params", ps_r2_autoexposure_key, ps_r2_autoexposure_min, ps_r2_autoexposure_max, ps_r2_autoexposure_bias);
+ 		RCache.set_c("bloom_params", ps_r2_bloom_amount, ps_r2_bloom_desaturation, ps_r2_bloom_tint_amount, 0.f);
++		RCache.set_c("ssgi_params", (ps_r4_ssgi && rt_ssgi_blur) ? ps_r4_ssgi_intensity : 0.f, (float)ps_r4_ssgi_debug, 0.f, 0.f);
+ 		RCache.set_c("tonemap_params", ps_r2_tonemap_compression, ps_r2_tonemap_desaturation, ps_r2_tonemap_crossfeed, ps_r2_tonemap_vibrance);
+ 		RCache.set_c("bloom_tint", ps_r2_bloom_tint_color.x, ps_r2_bloom_tint_color.y, ps_r2_bloom_tint_color.z, 1.f);
+ 		RCache.set_Geometry(FSTriangleGeom);
+diff --git a/src/Layers/xrRenderPC_R4/r4_rendertarget_phase_ssgi.cpp b/src/Layers/xrRenderPC_R4/r4_rendertarget_phase_ssgi.cpp
+new file mode 100644
+index 0000000000..b67158f5fc
+--- /dev/null
++++ b/src/Layers/xrRenderPC_R4/r4_rendertarget_phase_ssgi.cpp
+@@ -0,0 +1,39 @@
++#include "stdafx.h"
++
++#include "r4_rendertarget.h"
++
++// FEAT-001: Screen-Space GI. Runs on the lit HDR scene (rt_Generic_0) AFTER combine_1 (sun + accum_spot/accum_point
++// incl. flashlight + GTAO) and forward pass, BEFORE AA/scale/bloom/combine_2 (tonemap, LA filmic, Technicolor).
++void CRenderTarget::phase_ssgi()
++{
++	if (!ps_r4_ssgi || !rt_ssgi_raw || !rt_ssgi_blur)
++		return;
++
++	GPU_EVENT(phase_ssgi);
++
++	GRHI->StateManager->SetCullMode(ERHI_CULLMODE::NONE);
++	RCache.set_Stencil(false);
++
++	{
++		GPU_EVENT(ssgi_raymarch);
++		u_setrt(rt_ssgi_raw, nullptr, nullptr, nullptr);
++		RImplementation.rmNormal(); // viewport = half-res RT
++		RCache.set_Element(s_ssgi->E[0]);
++		RCache.set_c("ssgi_params", ps_r4_ssgi_intensity, ps_r4_ssgi_radius, (float)ps_r4_ssgi_samples, 0.f);
++		RCache.set_Geometry(FSTriangleGeom);
++		RCache.Render(ERHI_PRIMITIVE_TOPOLOGY::TRIANGLE_LIST, 0, 0, 3, 0, 1);
++	}
++
++	{
++		GPU_EVENT(ssgi_denoise);
++		u_setrt(rt_ssgi_blur, nullptr, nullptr, nullptr);
++		RImplementation.rmNormal();
++		RCache.set_Element(s_ssgi->E[1]);
++		RCache.set_Geometry(FSTriangleGeom);
++		RCache.Render(ERHI_PRIMITIVE_TOPOLOGY::TRIANGLE_LIST, 0, 0, 3, 0, 1);
++	}
++
++	// restore state expected by AA / scale phases
++	u_setrt(rt_Generic_0, nullptr, nullptr, nullptr);
++	RImplementation.rmNormal();
++}

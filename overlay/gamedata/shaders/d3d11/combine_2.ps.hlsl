@@ -4,6 +4,10 @@
 
 Texture3D s_lut;
 
+// FEAT-001: denoised SSGI (half-res). ssgi_params.x = r4_ssgi ? r4_ssgi_intensity : 0 (0 => fully bypassed)
+Texture2D t_ssgi_blur;
+float4 ssgi_params; // y = r4_ssgi_debug (1 = show GI buffer only)
+
 float4 autoexposure_params; // x - ps_r2_autoexposure_key, y - ps_r2_autoexposure_min, z - ps_r2_autoexposure_max, w - ps_r2_autoexposure_bias
 float4 bloom_params;        // x - ps_r2_bloom_amount, y - ps_r2_bloom_desaturation, z - ps_r2_bloom_tint_amount
 float4 tonemap_params;      // x - ps_r2_tonemap_compression, y - ps_r2_tonemap_desaturation, z - ps_r2_tonemap_crossfeed
@@ -46,6 +50,40 @@ float3 main(PSInputFullscreen I) : SV_Target
     float3 Color = max(0.0f, dof(I.texcoord));
     float4 Bloom = s_bloom.Sample(smp_rtlinear, I.texcoord);
 
+    // FEAT-001: SSGI indirect bounce * surface albedo (before bloom / tonemap / LA filmic & Technicolor)
+    [branch]
+    if (ssgi_params.x > 0.0f)
+    {
+        // s_position in combine_2 is r2_RT_upscaled_depth = (1.0 - hardware_depth)
+        float ssgi_depth = 1.0f - s_position.SampleLevel(smp_nofilter, I.texcoord, 0.0f).x;
+        bool ssgi_valid = (ssgi_depth < 0.9999f && ssgi_depth >= 0.02f);
+
+        if (ssgi_params.y > 0.5f)
+        {
+            // r4_ssgi_debug 1: pure denoised GI buffer * intensity, no original scene or bloom bleed
+            float3 ssgi_dbg = ssgi_valid ? (t_ssgi_blur.SampleLevel(smp_rtlinear, I.texcoord, 0.0f).rgb * ssgi_params.x) : 0.0f;
+            Bloom = 0.0f;
+    #ifdef USE_LEGACY_LIGHT
+            Color.xyz = sqrt(max(ssgi_dbg, 0.0f));
+    #else
+            Color.xyz = ssgi_dbg;
+    #endif
+        }
+        else if (ssgi_valid)
+        {
+            float3 ssgi_gi = t_ssgi_blur.SampleLevel(smp_rtlinear, I.texcoord, 0.0f).rgb;
+            float3 ssgi_albedo = s_diffuse.SampleLevel(smp_rtlinear, I.texcoord, 0.0f).rgb;
+            float3 ssgi_add = ssgi_gi * ssgi_albedo * ssgi_params.x;
+
+    #ifdef USE_LEGACY_LIGHT
+            // Color is still in sqrt space here, bring the addition into the same space
+            Color.xyz = sqrt(Color.xyz * Color.xyz + ssgi_add);
+    #else
+            Color.xyz += ssgi_add;
+    #endif
+        }
+    }
+
     float Exposure = s_tonemap.Load(uint3(0, 0, 0)).x;
 
 #ifndef USE_NEW_BLOOM
@@ -73,7 +111,7 @@ float3 main(PSInputFullscreen I) : SV_Target
     float3 Tinted_Bloom = Bloom_Desat * bloom_tint.rgb / Tint_Luma;
 
     Bloom.rgb = lerp(Bloom_Desat, Tinted_Bloom, bloom_params.z);
-    Color.rgb += bloom_params.x * Bloom.rgb;
+    Color.rgb += (ssgi_params.y > 0.5f ? 0.0f : bloom_params.x) * Bloom.rgb;
 #endif
 
 #ifdef USE_NEW_ADAPT
