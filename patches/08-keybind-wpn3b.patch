@@ -1,0 +1,207 @@
+diff --git a/src/xrEngine/xr_level_controller.cpp b/src/xrEngine/xr_level_controller.cpp
+index e9eef5630e..c75d2379bc 100644
+--- a/src/xrEngine/xr_level_controller.cpp
++++ b/src/xrEngine/xr_level_controller.cpp
+@@ -4,6 +4,7 @@
+ #include "xr_level_controller.h"
+ #include "string_table.h"
+ #include "UIGamepadButtons.h"
++#include "../xrCore/EngineExternal.h"
+ 
+ #ifdef IXR_WINDOWS
+ #include "Platform/Windows/KeyboardNames.h"
+@@ -648,6 +649,12 @@ ENGINE_API EGameActions action_name_to_id(const char* _name)
+ 
+ ENGINE_API _action* action_name_to_ptr(const char* _name)
+ {
++	if (!_name)
++		return nullptr;
++
++	if (EngineExternal().LostAlphaMode() && !_stricmp(_name, "wpn_3b"))
++		_name = "wpn_7";
++
+ 	int idx				= 0;
+ 	while( actions[idx].action_name )
+ 	{
+@@ -1375,6 +1382,8 @@ public:
+ 	virtual void Execute(const char* args)
+ 	{
+ 		int action_id						= action_name_to_id			(args);
++		if (action_id == kNOTBINDED || action_id < 0 || action_id >= bindings_count)
++			return;
+ 		_binding*	pbinding				= &g_key_bindings[action_id];
+ 		pbinding->m_keyboard[m_work_idx]	= nullptr;
+ 
+@@ -1408,6 +1417,8 @@ public:
+ 	virtual void Execute(const char* args)
+ 	{
+ 		int action_id						= action_name_to_id			(args);
++		if (action_id == kNOTBINDED || action_id < 0 || action_id >= bindings_count)
++			return;
+ 		_binding*	pbinding				= &g_key_bindings[action_id];
+ 		pbinding->m_gamepad[m_work_idx] = nullptr;
+ 
+diff --git a/src/xrGame/ui/UIKeyBinding.cpp b/src/xrGame/ui/UIKeyBinding.cpp
+index 57f95b676e..b5342085ea 100644
+--- a/src/xrGame/ui/UIKeyBinding.cpp
++++ b/src/xrGame/ui/UIKeyBinding.cpp
+@@ -61,6 +61,13 @@ void CUIKeyBinding::FillUpList(CUIXml& xml_doc_ui, const char* path_ui)
+ 
+ 		for (int j = 0; j<commandsCount; ++j)
+ 		{
++			shared_str exe					= xml_doc.ReadAttrib("command",j,"exe");
++			if ( kNOTBINDED == action_name_to_id(*exe) )
++			{
++				Msg("! UIKeyBinding: skipping unknown action [%s]", exe.c_str());
++				continue;
++			}
++
+ 			// first field of list item
+ 			shared_str command_id			= xml_doc.ReadAttrib("command",j,"id");
+ 
+@@ -68,16 +75,6 @@ void CUIKeyBinding::FillUpList(CUIXml& xml_doc_ui, const char* path_ui)
+ 			CUIXmlInit::InitStatic			(xml_doc_ui, xr_strconcat(buf,path_ui,":scroll_view:item_key"),	0, pItem);
+ 			pItem->TextItemControl()->SetTextST				(command_id.c_str());
+ 			m_scroll_wnd->AddWindow			(pItem, true);
+-
+-			shared_str exe					= xml_doc.ReadAttrib("command",j,"exe");
+-
+-#ifdef DEBUG
+-			if ( kNOTBINDED == action_name_to_id(*exe) )
+-			{
+-				Msg("action [%s] not exist. update data",exe.c_str());
+-				continue;
+-			}
+-#endif
+ 			
+ 			float item_width				= m_header[1].GetWidth() - 3.0f - 2.0f * ColumnPadding;
+ 			float item_pos					= m_header[1].GetWndPos().x + ColumnPadding;
+diff --git a/src/xrUI/Widgets/UIEditKeyBind.cpp b/src/xrUI/Widgets/UIEditKeyBind.cpp
+index dcdecb5786..b258b12f09 100644
+--- a/src/xrUI/Widgets/UIEditKeyBind.cpp
++++ b/src/xrUI/Widgets/UIEditKeyBind.cpp
+@@ -17,6 +17,15 @@ CUIEditKeyBind::CUIEditKeyBind(bool bPrim)
+ 	m_action					= nullptr;
+ }
+ 
++CUIEditKeyBind::~CUIEditKeyBind()
++{
++	if (m_bIsEditMode && GetParent())
++	{
++		GetParent()->SetKeyboardCapture(this, false);
++		m_bIsEditMode = false;
++	}
++}
++
+ UI_API u32 cut_string_by_length(CGameFont* pFont, const char* src, LPSTR dst, u32 dst_size, float length)
+ {
+ 	if ( pFont->IsMultibyte() ) {
+@@ -96,6 +105,9 @@ void CUIEditKeyBind::OnFocusLost()
+ 
+ bool CUIEditKeyBind::OnMouseDown(int mouse_btn)
+ {
++	if (!m_action)
++		return CUIStatic::OnMouseDown(mouse_btn);
++
+ 	if (m_bIsEditMode)
+ 	{		
+ 		string64 message;
+@@ -116,11 +128,14 @@ bool CUIEditKeyBind::OnMouseDown(int mouse_btn)
+ 	if (mouse_btn == MOUSE_1)
+ 	{
+ 		SetEditMode(m_bCursorOverWindow);
++		if (m_bIsEditMode)
++			return true;
+ 	}
+ 	else if (mouse_btn == MOUSE_2 && m_bCursorOverWindow)
+ 	{
+ 		m_keyboard = nullptr;
+ 		SetValue();
++		return true;
+ 	}
+ 
+ 	return CUIStatic::OnMouseDown(mouse_btn);
+@@ -137,8 +152,17 @@ bool CUIEditKeyBind::OnKeyboardAction(int dik, EUIMessages keyboard_action)
+ 
+ 	string64 message;
+ 	if (m_bIsEditMode)
+-	{		
++	{
++		if (keyboard_action != WINDOW_KEY_PRESSED)
++			return true;
++
++		if (!m_action)
++		{
++			OnFocusLost		();
++			return			true;
++		}
+ 		m_keyboard			= dik_to_ptr(dik, true);
++		Msg("~ [KeyBind] OnKeyboardAction action=[%s] dik=%d kb=[%s]", m_action->action_name, dik, m_keyboard ? m_keyboard->key_name : "null");
+ 		if(!m_keyboard)		return true;
+ 
+ 		SetValue			();
+@@ -161,14 +185,23 @@ void CUIEditKeyBind::Update()
+ 
+ void CUIEditKeyBind::SetEditMode(bool b)
+ {
++	const bool wasEditMode = m_bIsEditMode;
+ 	m_bIsEditMode = b;
+ 
+ 	if(b)
+ 	{
++		if (!wasEditMode)
++		{
++			Msg("~ [KeyBind] SetEditMode(1) action=[%s]", m_action ? m_action->action_name : "null");
++			if (GetParent())
++				GetParent()->SetKeyboardCapture(this, true);
++		}
+ 		SetColorAnimation	("ui_map_area_anim", LA_CYCLIC|LA_ONLYALPHA|LA_TEXTCOLOR);
+ 		TextureOn			();
+ 	}else
+ 	{
++		if (wasEditMode && GetParent())
++			GetParent()->SetKeyboardCapture(this, false);
+ 		SetColorAnimation	(nullptr, 0);
+ 		TextureOff			();
+ 	}
+@@ -232,6 +265,9 @@ bool CUIEditKeyBind::IsChangedOptValue() const
+ 
+ void CUIEditKeyBind::BindAction2Key()
+ {
++	if (!m_action)
++		return;
++
+ 	xr_string comm_unbind	= (m_bPrimary)?"unbind ":"unbind_sec ";
+ 	comm_unbind				+= m_action->action_name;
+ 	Console->Execute		(comm_unbind.c_str());
+@@ -251,7 +287,7 @@ void CUIEditKeyBind::OnMessage(const char* message)
+ 	// message = "command=key"
+ 	int eq	= (int)strcspn(message,"=");
+ 	
+-	if(!m_keyboard)
++	if(!m_keyboard || !m_action)
+ 		return;
+ 
+ 	if( 0 != xr_strcmp(m_keyboard->key_name, message + eq + 1)  )
+@@ -265,7 +301,7 @@ void CUIEditKeyBind::OnMessage(const char* message)
+ 		return;// fuck
+ 
+ 	_action* other_action	= action_name_to_ptr(command);
+-	if( is_group_not_conflicted(m_action->key_group,other_action->key_group) )	
++	if( !other_action || is_group_not_conflicted(m_action->key_group,other_action->key_group) || !is_action_group_matching(m_action->action_group, other_action->action_group) )
+ 		return;
+ 
+ 	m_keyboard = nullptr;
+diff --git a/src/xrUI/Widgets/UIEditKeyBind.h b/src/xrUI/Widgets/UIEditKeyBind.h
+index f0d4fac87c..82535003fe 100644
+--- a/src/xrUI/Widgets/UIEditKeyBind.h
++++ b/src/xrUI/Widgets/UIEditKeyBind.h
+@@ -19,7 +19,7 @@ class UI_API CUIEditKeyBind :
+ 
+ public:
+ 					CUIEditKeyBind			(bool bPrim);
+-	virtual			~CUIEditKeyBind			() = default;
++	virtual			~CUIEditKeyBind			();
+ 
+ 	// options item
+ 	virtual void	AssignProps				(const shared_str& entry, const shared_str& group);

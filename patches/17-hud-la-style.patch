@@ -1,0 +1,79 @@
+diff --git a/src/xrGame/ui/UIHudStatesWnd.cpp b/src/xrGame/ui/UIHudStatesWnd.cpp
+index 656351553c..7d780584d6 100644
+--- a/src/xrGame/ui/UIHudStatesWnd.cpp
++++ b/src/xrGame/ui/UIHudStatesWnd.cpp
+@@ -1565,6 +1565,27 @@ void CUIHudStatesWnd::SetAmmoIcon(const shared_str& sect_name)
+ 
+     m_ui_weapon_icon->SetShader(InventoryUtilities::GetEquipmentIconsShader(icons_struct.icons_texture));
+ 
++    if (EngineExternal().LostAlphaMode() && m_ui_weapon_icon_rect.width() > 0.0f && m_ui_weapon_icon_rect.height() > 0.0f)
++    {
++        const float kx = UI().get_current_kx();
++        const float base_w = texture_rect.width() * kx;
++        const float base_h = texture_rect.height();
++        const float box_w = m_ui_weapon_icon_rect.width();
++        const float box_h = m_ui_weapon_icon_rect.height();
++        if (base_w > EPS && base_h > EPS)
++        {
++            const float fit = std::min(box_w / base_w, box_h / base_h);
++            const float w = base_w * fit;
++            const float h = base_h * fit;
++            m_ui_weapon_icon->SetWidth(w);
++            m_ui_weapon_icon->SetHeight(h);
++            m_ui_weapon_icon->SetWndPos(Fvector2().set(
++                m_ui_weapon_icon_rect.left + (box_w - w) * 0.5f,
++                m_ui_weapon_icon_rect.top + (box_h - h) * 0.5f));
++            return;
++        }
++    }
++
+     float h = texture_rect.height() * EngineExternal().GetWeaponIconScaling();
+     float w = texture_rect.width() * EngineExternal().GetWeaponIconScaling();
+ 
+diff --git a/src/xrGame/ui/UIMainIngameWnd.h b/src/xrGame/ui/UIMainIngameWnd.h
+index 79f6ad1f05..8d12f48521 100644
+--- a/src/xrGame/ui/UIMainIngameWnd.h
++++ b/src/xrGame/ui/UIMainIngameWnd.h
+@@ -78,6 +78,8 @@ public:
+ 
+ 	//иконка, показывающая количество активных PDA
+ 	CUIStatic*			UIPdaOnline;
++	CUIStatic*			m_ui_static_time = nullptr;
++	CUIStatic*			m_ui_static_date = nullptr;
+ 
+ 	CUIHudStatesWnd* m_ui_hud_states;
+ 
+@@ -154,6 +156,33 @@ protected:
+ 	bool				useLegacyIndicators;
+ 	CUINavigationHudController* m_navigationHud = nullptr;
+ 
++	// Lost Alpha DC actor_state_icon_3_16.xml state indicators
++	enum ELaStateIcon
++	{
++		eLaIconRadiation = 0,
++		eLaIconBleeding,
++		eLaIconPsi,
++		eLaIconWeaponJam,
++		eLaIconHunger,
++		eLaIconThirst,
++		eLaIconSleep,
++		eLaIconGodmode,
++		eLaIconCount
++	};
++	struct SLaStateIcon
++	{
++		CUIStatic* states[4] = { nullptr, nullptr, nullptr, nullptr }; // 0:inactive, 1:green, 2:yellow, 3:red
++	};
++	SLaStateIcon		m_laStateIcons[eLaIconCount];
++	float				m_laThresholds[6][3] = {}; // rad, wounds, jammed, starvation, thirst, fatigue
++	bool				m_useLaStateIcons = false;
++	bool				m_laClockInitialized = false;
++
++	void				InitLaStateIcons();
++	void				UpdateLaClock();
++	void				UpdateLaStateIcons(CActor* pActor, bool bGod);
++	void				SetLaStateIconLevel(ELaStateIcon icon, int level);
++
+ protected:
+ 	bool				EnsureCompassBar();
+ 	bool				IsCompassBarInitialized() const;

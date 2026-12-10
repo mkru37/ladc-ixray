@@ -1,0 +1,13 @@
+diff --git a/src/xrGame/sound_memory_manager.cpp b/src/xrGame/sound_memory_manager.cpp
+index 78fa6a9928..8ce4d0ca72 100644
+--- a/src/xrGame/sound_memory_manager.cpp
++++ b/src/xrGame/sound_memory_manager.cpp
+@@ -195,7 +195,7 @@ void CSoundMemoryManager::feel_sound_new(CObject* object, int sound_type, CSound
+ 		if (is_sound_type(sound_type, SOUND_TYPE_WEAPON_SHOOTING)) {
+ 			// this is fake!
+ 			CEntityAlive* _entity_alive = object ? object->cast_entity_alive() : NULL;
+-			if (_entity_alive && (self->ID() != _entity_alive->ID()) && (_entity_alive->g_Team() != entity_alive->g_Team()))
++			if (_entity_alive && (self->ID() != _entity_alive->ID()) && (_entity_alive->g_Team() != entity_alive->g_Team()) && entity_alive->is_relation_enemy(_entity_alive))
+ 				m_object->memory().hit().add(_entity_alive);
+ 		}
+ 		if (!m_stalker || !m_stalker->memory().enemy().selected())

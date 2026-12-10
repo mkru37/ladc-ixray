@@ -1,0 +1,40 @@
+diff --git a/src/xrGame/ArmorBase.cpp b/src/xrGame/ArmorBase.cpp
+index 3b49f41..0add933 100644
+--- a/src/xrGame/ArmorBase.cpp
++++ b/src/xrGame/ArmorBase.cpp
+@@ -136,10 +136,15 @@ void CArmorBase::Load(const char* section)
+ 		Msg("! Unknown hud_gas_mask_type '%s' in [%s], using flat", GasMaskType, section);
+ 	}
+ 
++	GlassPresent = false;
+ 	if (pSettings->line_exist(section, "glass_present"))
+ 	{
+ 		GlassPresent = pSettings->r_bool(section, "glass_present");
+ 	}
++	else if (pSettings->line_exist(section, "casts_visor_effects"))
++	{
++		GlassPresent = pSettings->r_bool(section, "casts_visor_effects");
++	}
+ 
+ 	// Added by Axel, to enable optional condition use on any item
+ 	m_flags.set(FUsingCondition, READ_IF_EXISTS(pSettings, r_bool, section, "use_condition", true));
+diff --git a/src/xrGame/CustomOutfit.cpp b/src/xrGame/CustomOutfit.cpp
+index 64b2efa..5e81e92 100644
+--- a/src/xrGame/CustomOutfit.cpp
++++ b/src/xrGame/CustomOutfit.cpp
+@@ -33,7 +33,14 @@ void CCustomOutfit::Load(const char* section)
+ 
+ 	m_full_icon_name = pSettings->r_string(section, "full_icon_name");
+ 	m_artefact_count = READ_IF_EXISTS(pSettings, r_u32, section, "artefact_count", 0);
+-	bIsHelmetAvaliable = !!READ_IF_EXISTS(pSettings, r_bool, section, "helmet_avaliable", true);
++	if (pSettings->line_exist(section, "helmet_avaliable"))
++	{
++		bIsHelmetAvaliable = !!pSettings->r_bool(section, "helmet_avaliable");
++	}
++	else
++	{
++		bIsHelmetAvaliable = !READ_IF_EXISTS(pSettings, r_bool, section, "block_helmet_slot", false);
++	}
+ 
+ 	IsExo = READ_IF_EXISTS(pSettings, r_bool, section, "is_exo", false);
+ 	IsExoProto = READ_IF_EXISTS(pSettings, r_bool, section, "is_exo_proto", false);

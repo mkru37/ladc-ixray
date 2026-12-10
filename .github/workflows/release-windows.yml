@@ -1,0 +1,151 @@
+name: Build & Release (Windows x64)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (e.g. v0.1.0). Leave empty for a dry-run artifact build only.'
+        required: false
+        default: ''
+      prerelease:
+        description: 'Mark release as pre-release'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IXRAY_REPO: ixray-team/ixray-1.6-stcop
+  IXRAY_BASE_COMMIT: f2e49121954384ee0c57ec878b29fc3b5287b460
+  IXRAY_DIR: _work/engine/ixray-1.6-stcop
+  BUILD_CONFIG: RelWithDebInfo
+
+jobs:
+  build-and-release:
+    name: Build Windows x64 Release Package
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout LostAlphaIX
+        uses: actions/checkout@v4
+
+      - name: Resolve release metadata
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $tag = "${{ github.ref_name }}"
+            $createRelease = "true"
+          } elseif ("${{ inputs.tag }}" -ne "") {
+            $tag = "${{ inputs.tag }}"
+            $createRelease = "true"
+          } else {
+            $shortSha = "${{ github.sha }}".Substring(0, 7)
+            $tag = "dev-$shortSha"
+            $createRelease = "false"
+          }
+
+          $isPrerelease = "false"
+          if ("${{ inputs.prerelease }}" -eq "true" -or $tag -match "-") {
+            $isPrerelease = "true"
+          }
+
+          "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CREATE_RELEASE=$createRelease" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "IS_PRERELEASE=$isPrerelease" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "ARCHIVE_NAME=LostAlphaIX_${tag}.zip" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "RELEASE_TAG=$tag | CREATE_RELEASE=$createRelease | IS_PRERELEASE=$isPrerelease"
+
+      - name: Checkout IX-Ray Engine (pinned base commit)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.IXRAY_REPO }}
+          ref: ${{ env.IXRAY_BASE_COMMIT }}
+          path: ${{ env.IXRAY_DIR }}
+          fetch-depth: 0
+
+      - name: Apply modular Lost Alpha DC C++ patches
+        run: |
+          $repoRoot = (Get-Location).Path
+          $ixrayPath = Join-Path $repoRoot $env:IXRAY_DIR
+          $seriesPath = Join-Path $repoRoot "patches/series"
+
+          $patches = Get-Content -Path $seriesPath | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith("#") }
+          foreach ($patch in $patches) {
+            $patchFile = Join-Path $repoRoot "patches/$patch"
+            Write-Host "Applying patch: $patch"
+            git -C $ixrayPath apply --whitespace=nowarn $patchFile
+            if ($LASTEXITCODE -ne 0) {
+              throw "Failed to apply patch: $patch"
+            }
+          }
+          Write-Host "Successfully applied $($patches.Count) patches."
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          key: Engine-NuGet-${{ hashFiles('_work/engine/ixray-1.6-stcop/**/Packages.config') }}
+          restore-keys: |
+            Engine-NuGet-
+          path: |
+            ~/.nuget/packages
+
+      - name: Configure IX-Ray Engine (CMake x64)
+        working-directory: ${{ env.IXRAY_DIR }}
+        run: |
+          cmake --preset Engine-x64-Windows
+
+      - name: Build IX-Ray Engine (RelWithDebInfo)
+        working-directory: ${{ env.IXRAY_DIR }}
+        run: |
+          cmake --build --preset Engine-x64-Windows-RelWithDebInfo --parallel
+
+      - name: Assemble release package & ZIP archive
+        run: |
+          python tools/build_release.py `
+            --ixray-dir "${{ env.IXRAY_DIR }}" `
+            --config "${{ env.BUILD_CONFIG }}" `
+            --out "dist/LostAlphaIX" `
+            --zip "dist/${{ env.ARCHIVE_NAME }}"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LostAlphaIX-${{ env.RELEASE_TAG }}
+          retention-days: 14
+          path: |
+            dist/${{ env.ARCHIVE_NAME }}
+            dist/${{ env.ARCHIVE_NAME }}.sha256
+
+      - name: Create GitHub Release
+        if: env.CREATE_RELEASE == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: LostAlphaIX ${{ env.RELEASE_TAG }}
+          prerelease: ${{ env.IS_PRERELEASE == 'true' }}
+          generate_release_notes: true
+          body: |
+            ## LostAlphaIX ${{ env.RELEASE_TAG }} (Windows x64)
+
+            ### Quick Installation
+            1. Prepare a clean installation of **S.T.A.L.K.E.R.: Lost Alpha DC 1.4007**.
+            2. Back up or delete the original `bins` folder in your Lost Alpha DC directory to avoid conflicts with legacy 32-bit DLLs.
+            3. Download **`${{ env.ARCHIVE_NAME }}`** below and extract **all files** directly into your Lost Alpha DC 1.4007 root directory, overwriting existing files when prompted.
+            4. Launch the game via **`Play_LostAlpha_IXRay.bat`** (or `bins\xrEngine.exe -r4`).
+            5. Start a **New Game** (saves from the original 32-bit 1.4007 engine are not compatible).
+
+            > **Zero-Assets Policy:** This archive contains only compiled x64 IX-Ray engine binaries, open-source IX-Ray runtime shaders/fonts/configs, and the LostAlphaIX overlay. Zero original Lost Alpha DC game assets are included.
+          files: |
+            dist/${{ env.ARCHIVE_NAME }}
+            dist/${{ env.ARCHIVE_NAME }}.sha256

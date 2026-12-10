@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<w>
+	<left_btn_texture_name>ui_spiner_button_b</left_btn_texture_name>
+	<right_btn_texture_name>ui_spiner_button_t</right_btn_texture_name>
+	<track_texture_name>ui_slider_e</track_texture_name>
+	<ib_pos>30</ib_pos>
+</w>

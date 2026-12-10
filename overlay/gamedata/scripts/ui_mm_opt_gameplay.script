@@ -1,0 +1,48 @@
+--[[ -----------------------------------------------------------------------------------------------
+ File       : ui_mm_opt_gameplay.script
+ Description: options gameplay dialog (adapted for Lost Alpha DC on IX-Ray x64)
+--]] -----------------------------------------------------------------------------------------------
+
+class "opt_gameplay" (CUIWindow)
+
+function opt_gameplay:__init() super()
+end
+
+function opt_gameplay:__finalize()
+end
+
+function opt_gameplay:InitControls(x, y, xml, handler)
+	self:Init(x, y, 738, 416)
+	self:SetAutoDelete(true)
+
+	self.bk = xml:InitFrame("frame", self)
+
+	xml:InitStatic("tab_gameplay:cap_difficulty",     self)
+	xml:InitStatic("tab_gameplay:cap_language",       self)
+	xml:InitStatic("tab_gameplay:cap_hud_type",       self)
+	xml:InitStatic("tab_gameplay:cap_crosshair_type", self)
+
+	xml:InitCheck("tab_gameplay:check_crosshair",     self)
+	xml:InitCheck("tab_gameplay:check_show_clock",    self)
+	xml:InitCheck("tab_gameplay:check_show_weapon",   self)
+	xml:InitCheck("tab_gameplay:check_show_hud",      self)
+	xml:InitCheck("tab_gameplay:check_dist",          self)
+	xml:InitCheck("tab_gameplay:check_tips",          self)
+	xml:InitCheck("tab_gameplay:check_head_bobbing",  self)
+
+	xml:InitStatic  ("tab_gameplay:cap_FOV",          self)
+	xml:InitTrackBar("tab_gameplay:track_FOV",        self)
+
+	xml:InitStatic  ("tab_gameplay:cap_HUD_FOV",      self)
+	xml:InitTrackBar("tab_gameplay:track_HUD_FOV",    self)
+
+	-- Bottom-to-top order ensures ComboBox dropdowns always render above lower controls
+	xml:InitComboBox("tab_gameplay:list_crosshair_type", self)
+	xml:InitComboBox("tab_gameplay:list_hud_type",       self)
+	self.language = xml:InitComboBox("tab_gameplay:list_language", self)
+	if level.present() and db.actor and db.actor:alive() then
+		self.language:Enable(false)
+		self.language:SetText(game.translate_string(get_console():get_string("language")))
+	end
+	xml:InitComboBox("tab_gameplay:list_difficulty",     self)
+end

@@ -1,0 +1,1830 @@
+diff --git a/src/xrGame/PhraseScript.cpp b/src/xrGame/PhraseScript.cpp
+index 251dae63a5..c160031558 100644
+--- a/src/xrGame/PhraseScript.cpp
++++ b/src/xrGame/PhraseScript.cpp
+@@ -11,6 +11,30 @@
+ #include "../../xrUI/xrUIXmlParser.h"
+ #include "Actor.h"
+ 
++namespace
++{
++	// Lost Alpha DC dialog XMLs support ".ReturnReverse" suffix on <precondition> functors
++	// to negate the boolean result of the underlying Lua function (e.g. agroprom_tasks.have_quest_case_02.ReturnReverse).
++	bool ParsePreconditionFunctor(const char* raw_name, xr_string& out_name)
++	{
++		if (!raw_name || !raw_name[0])
++		{
++			out_name.clear();
++			return false;
++		}
++		constexpr const char* kReverseSuffix = ".ReturnReverse";
++		const size_t suffix_len = xr_strlen(kReverseSuffix);
++		const size_t raw_len = xr_strlen(raw_name);
++		if (raw_len > suffix_len && _stricmp(raw_name + raw_len - suffix_len, kReverseSuffix) == 0)
++		{
++			out_name.assign(raw_name, raw_len - suffix_len);
++			return true;
++		}
++		out_name = raw_name;
++		return false;
++	}
++}
++
+ 
+ //загрузка из XML файла
+ void CDialogScriptHelper::Load		(CUIXml* uiXml, XML_NODE* phrase_node)
+@@ -112,9 +136,18 @@ bool CDialogScriptHelper::Precondition	(const CGameObject* pSpeakerGO, const cha
+ 	{
+ 		luabind::functor<bool>	lua_function;
+ 		THROW(*Preconditions()[i]);
+-		bool functor_exists = ai().script_engine().functor(*Preconditions()[i] ,lua_function);
++		xr_string functor_name;
++		const bool reverse_result = ParsePreconditionFunctor(*Preconditions()[i], functor_name);
++		bool functor_exists = ai().script_engine().functor(functor_name.c_str(), lua_function);
+ 		THROW3(functor_exists, "Cannot find precondition", *Preconditions()[i]);
++		if (!functor_exists)
++		{
++			Msg("[ERROR] Cannot find dialog precondition %s", *Preconditions()[i]);
++			return false;
++		}
+ 		predicate_result = lua_function	(pSpeakerGO->lua_game_object());
++		if (reverse_result)
++			predicate_result = !predicate_result;
+ 		if(!predicate_result){
+ 		#ifdef DEBUG
+ 			if (psAI_Flags.test(aiDialogs))
+@@ -159,9 +192,18 @@ bool CDialogScriptHelper::Precondition	(	const CGameObject* pSpeakerGO1,
+ 	{
+ 		luabind::functor<bool>	lua_function;
+ 		THROW(*Preconditions()[i]);
+-		bool functor_exists = ai().script_engine().functor(*Preconditions()[i] ,lua_function);
++		xr_string functor_name;
++		const bool reverse_result = ParsePreconditionFunctor(*Preconditions()[i], functor_name);
++		bool functor_exists = ai().script_engine().functor(functor_name.c_str(), lua_function);
+ 		THROW3(functor_exists, "Cannot find phrase precondition", *Preconditions()[i]);
++		if (!functor_exists)
++		{
++			Msg("[ERROR] Cannot find phrase precondition %s", *Preconditions()[i]);
++			return false;
++		}
+ 		predicate_result = lua_function	(pSpeakerGO1->lua_game_object(), pSpeakerGO2->lua_game_object(), dialog_id, phrase_id, next_phrase_id);
++		if (reverse_result)
++			predicate_result = !predicate_result;
+ 		if(!predicate_result)
+ 		{
+ 		#ifdef DEBUG
+diff --git a/src/xrGame/ScriptsSubsystems/Compability/LostAlphaLuaLayer.cpp b/src/xrGame/ScriptsSubsystems/Compability/LostAlphaLuaLayer.cpp
+new file mode 100644
+index 0000000000..8cc8792913
+--- /dev/null
++++ b/src/xrGame/ScriptsSubsystems/Compability/LostAlphaLuaLayer.cpp
+@@ -0,0 +1,1231 @@
++// Lost Alpha DC 1.4007 -> IX-Ray C++ <-> Lua Compatibility Layer
++// Keeps IX-Ray vanilla SoC/CS/CoP behavior 100% intact while exposing LA DC APIs.
++
++#include "StdAfx.h"
++#include "pch_script.h"
++
++#include "LostAlphaLuaLayer.h"
++
++#include "ai_space.h"
++#include "Level.h"
++#include "Actor.h"
++#include "ActorCondition.h"
++#include "Inventory.h"
++#include "inventory_item.h"
++#include "inventory_item_object.h"
++#include "eatable_item.h"
++#include "Torch.h"
++#include "Weapon.h"
++#include "WeaponMagazined.h"
++#include "WeaponMagazinedWGrenade.h"
++#include "Car.h"
++#include "WeaponStatMgun.h"
++#include "InventoryBox.h"
++#include "CustomDetector.h"
++#include "patrol_path_storage.h"
++#include "patrol_path.h"
++#include "patrol_point.h"
++#include "script_game_object.h"
++#include "alife_simulator.h"
++#include "alife_object_registry.h"
++#include "map_manager.h"
++#include "map_location.h"
++#include "InfoPortion.h"
++#include "player_hud.h"
++#include "holder_custom.h"
++#include "helicopter.h"
++#include "character_info.h"
++#include "trade_parameters.h"
++#include "xr_time.h"
++#include "xrServer_Objects_ALife.h"
++#include "xrServer_Objects_ALife_Monsters.h"
++#include "xrServer_Objects_ALife_Items.h"
++#include "UIGameSP.h"
++#include "HUDManager.h"
++#include "../xrEngine/CameraBase.h"
++#include "../xrEngine/IGame_Persistent.h"
++#include "../xrEngine/Environment.h"
++#include "../xrEngine/xr_input.h"
++#include "../xrEngine/XR_IOConsole.h"
++#include "../Include/xrRender/Kinematics.h"
++
++using namespace luabind;
++
++namespace LostAlphaCompat
++{
++	// Persistent LA runtime state flags
++	static bool g_SaveAllowed = true;
++	static bool g_AiIgnoreActor = false;
++	static bool g_PdaSkillsEnabled = true;
++	static bool g_PdaDownloadsEnabled = true;
++	static bool g_LevelSoundEnabled = true;
++	static bool g_SlotsAndInvBlocked = false;
++	static const CActor* g_SlotsBlockedActor = nullptr;
++	static bool g_AnomalyDetectorEnabled = true;
++
++	// Per-entity LA metadata (safe boxes, torch battery, HUD icon states, skill factors)
++	struct SafeBoxData
++	{
++		bool IsSafe = false;
++		xr_string Code;
++		xr_string UnlockInfo;
++	};
++	static xr_hash_map<u16, SafeBoxData> g_SafeBoxes;
++	static xr_hash_map<u16, float> g_TorchBattery;
++	static xr_hash_map<int, int> g_IconStates;
++
++	static float g_ActorDispersionFactor = 1.0f;
++	static float g_ActorHitImmunityFactor = 1.0f;
++	static float g_ActorPriceFactor = 1.0f;
++	static float g_ActorZoomInertFactor = 1.0f;
++
++	// -----------------------------------------------------------------------
++	// DynamicPatrolPoint & DynamicPatrolPath (used by la_patrols.script)
++	// -----------------------------------------------------------------------
++	class CDynamicPatrolPoint
++	{
++	public:
++		shared_str m_name;
++		Fvector m_position = { 0.f, 0.f, 0.f };
++		u32 m_level_vertex_id = u32(-1);
++		GameGraph::_GRAPH_ID m_game_vertex_id = GameGraph::_GRAPH_ID(-1);
++		u32 m_flags = 0;
++
++		CDynamicPatrolPoint() = default;
++		CDynamicPatrolPoint(CPatrolPath*, CDynamicPatrolPoint* other)
++		{
++			if (other)
++			{
++				*this = *other;
++			}
++		}
++
++		void set_name(const char* name) { m_name = name ? name : ""; }
++		void set_position(const Fvector& pos) { m_position = pos; }
++		void set_level_vertex_id(u32 lvid) { m_level_vertex_id = lvid; }
++		void set_game_vertex_id(u16 gvid) { m_game_vertex_id = gvid; }
++		void set_flags(u32 flags) { m_flags = flags; }
++	};
++
++	class CDynamicPatrolPath
++	{
++	public:
++		shared_str m_name;
++		xr_vector<CDynamicPatrolPoint> m_points;
++		xr_vector<std::tuple<u32, u32, float>> m_links;
++
++		explicit CDynamicPatrolPath(const char* name) : m_name(name ? name : "") {}
++
++		void AddPoint(CDynamicPatrolPoint* pt)
++		{
++			if (pt)
++			{
++				m_points.push_back(*pt);
++			}
++		}
++
++		void AddLink(u32 from_idx, u32 to_idx, float prob = 1.0f)
++		{
++			m_links.emplace_back(from_idx, to_idx, prob);
++		}
++	};
++
++	static void LevelAddPatrol(CDynamicPatrolPath* dyn_path)
++	{
++		if (!dyn_path || !dyn_path->m_name.size())
++			return;
++
++		CPatrolPath* path = new CPatrolPath(dyn_path->m_name);
++		for (u32 i = 0; i < dyn_path->m_points.size(); ++i)
++		{
++			const auto& pt = dyn_path->m_points[i];
++			CPatrolPoint pp(
++				ai().get_level_graph(),
++				ai().get_cross_table(),
++				ai().get_game_graph(),
++				path,
++				pt.m_position,
++				pt.m_level_vertex_id,
++				pt.m_flags,
++				pt.m_name
++			);
++			path->add_vertex(pp, i);
++		}
++		for (const auto& [from_id, to_id, prob] : dyn_path->m_links)
++		{
++			if (from_id < dyn_path->m_points.size() && to_id < dyn_path->m_points.size())
++			{
++				path->add_edge(from_id, to_id, prob);
++			}
++		}
++		ai().patrol_paths_raw().add_path(dyn_path->m_name, path);
++	}
++
++	// -----------------------------------------------------------------------
++	// Level / Game / Global LA Helpers
++	// -----------------------------------------------------------------------
++	static void SetSaveAllowed(bool val) { g_SaveAllowed = val; }
++	static bool IsSaveAllowed() { return g_SaveAllowed; }
++	static void SetAiIgnoreActor(bool val) { g_AiIgnoreActor = val; }
++	static bool GetAiIgnoreActor() { return g_AiIgnoreActor; }
++	static void EnableKeyboardInput() { if (g_pGameLevel) Level().IR_Capture(); }
++	static void DisableKeyboardInput() { if (g_pGameLevel) Level().IR_Release(); }
++	static void EnablePdaSkills(bool val)
++	{
++		g_PdaSkillsEnabled = val;
++		if (CActor* actor = Actor())
++		{
++			if (val)
++			{
++				if (!actor->HasInfo("pda_skills_enabled"))
++					actor->GiveInfoPortion("pda_skills_enabled");
++			}
++			else
++			{
++				if (actor->HasInfo("pda_skills_enabled"))
++					actor->DisableInfoPortion("pda_skills_enabled");
++			}
++		}
++	}
++	static void EnablePdaDownloads(bool val)
++	{
++		g_PdaDownloadsEnabled = val;
++		if (CActor* actor = Actor())
++		{
++			if (val)
++			{
++				if (!actor->HasInfo("pda_downloads_enabled"))
++					actor->GiveInfoPortion("pda_downloads_enabled");
++			}
++			else
++			{
++				if (actor->HasInfo("pda_downloads_enabled"))
++					actor->DisableInfoPortion("pda_downloads_enabled");
++			}
++		}
++	}
++	static void SetLevelSoundEnabled(bool val) { g_LevelSoundEnabled = val; }
++	static bool IsLevelSoundEnabled() { return g_LevelSoundEnabled; }
++
++	static const char* MapGetSpotHint(u16 id, const char* spot_type)
++	{
++		if (!g_pGameLevel || !spot_type) return "";
++		CMapLocation* ml = Level().MapManager().GetMapLocation(spot_type, id);
++		return ml ? ml->GetHint() : "";
++	}
++
++	static void MapHighlightSpot(u16 id, const char* spot_type, bool state)
++	{
++		if (!g_pGameLevel || !spot_type) return;
++		if (CMapLocation* ml = Level().MapManager().GetMapLocation(spot_type, id))
++		{
++			ml->HighlightSpot(state, Fcolor().set(1.f, 1.f, 1.f, 1.f));
++		}
++	}
++
++	static void MapAddPositionSpotSer(const Fvector& /*pos*/, const char* /*level_name*/, const char* /*spot_type*/, const char* /*hint*/)
++	{
++		// Stubbed cleanly until full position-spot UI integration in Phase 5
++	}
++
++	static void AnimationDraw()
++	{
++		if (CActor* actor = Actor()) actor->SetWeaponHideState(INV_STATE_BLOCK_ALL, false);
++	}
++
++	static void AnimationHolster()
++	{
++		if (CActor* actor = Actor()) actor->SetWeaponHideState(INV_STATE_BLOCK_ALL, true);
++	}
++
++	static bool IsMixedMode()
++	{
++#ifdef DEBUG
++		return true;
++#else
++		return false;
++#endif
++	}
++
++	static bool IsR2Active() { return psDeviceFlags.test(rsR2) && !psDeviceFlags.test(rsR4); }
++	static bool IsR3Active() { return psDeviceFlags.test(rsR4); }
++	static bool IsR4Active() { return psDeviceFlags.test(rsR4); }
++
++	static bool GameDeveloperMode() { return !!strstr(Core.Params, "-developer") || !!strstr(Core.Params, "-dbg"); }
++	static bool GameIsInfoportionValid(const char* info_id)
++	{
++		if (!info_id || !*info_id) return false;
++		return CInfoPortion::IdToIndex(info_id, u16(-1), true) != u16(-1);
++	}
++
++	static xrTime GameConvertTime(u32 ms)
++	{
++		return xrTime(ALife::_TIME_ID(ms));
++	}
++
++	static int RandomI2(int min_v, int max_v) { return ::Random.randI(min_v, max_v); }
++	static int RandomI1(int max_v) { return ::Random.randI(max_v); }
++	static float RandomF2(float min_v, float max_v) { return ::Random.randF(min_v, max_v); }
++	static float RandomF1(float max_v) { return ::Random.randF(max_v); }
++	static float RandomF0() { return ::Random.randF(); }
++
++	static int KeyboardGetPressedKey() { return 0; }
++	static int KeyboardGetReleasedKey() { return 0; }
++	static bool KeyboardIsActive() { return pInput != nullptr; }
++
++	// -----------------------------------------------------------------------
++	// CScriptGameObject LA Extension Methods
++	// -----------------------------------------------------------------------
++	static u16 MapLaSlotToEngine(u32 slot_id)
++	{
++		if (slot_id == u32(-1)) return NO_ACTIVE_SLOT;
++		if (EngineExternal().LostAlphaMode())
++		{
++			return static_cast<u16>(slot_id + 1);
++		}
++		return static_cast<u16>(slot_id);
++	}
++
++	static void MoveToSlot(CScriptGameObject* self, CScriptGameObject* item_obj, bool bNotActivate)
++	{
++		if (!self || !item_obj) return;
++		if (CInventoryOwner* owner = self->object().cast_inventory_owner())
++		{
++			if (CInventoryItem* item = item_obj->object().cast_inventory_item())
++			{
++				u16 slot = item->BaseSlot();
++				if (slot != NO_ACTIVE_SLOT)
++				{
++					owner->inventory().Slot(slot, item, bNotActivate, false);
++				}
++			}
++		}
++	}
++
++	static void MoveToSlot1(CScriptGameObject* self, CScriptGameObject* item_obj)
++	{
++		MoveToSlot(self, item_obj, false);
++	}
++
++	static void MoveToRuck(CScriptGameObject* self, CScriptGameObject* item_obj)
++	{
++		if (!self || !item_obj) return;
++		if (CInventoryOwner* owner = self->object().cast_inventory_owner())
++		{
++			if (CInventoryItem* item = item_obj->object().cast_inventory_item())
++			{
++				owner->inventory().Ruck(item, false);
++			}
++		}
++	}
++
++	static void RemoveFromInventory(CScriptGameObject* self, CScriptGameObject* item_obj)
++	{
++		if (!self || !item_obj) return;
++		if (CInventoryOwner* owner = self->object().cast_inventory_owner())
++		{
++			if (CInventoryItem* item = item_obj->object().cast_inventory_item())
++			{
++				owner->inventory().DropItem(&item->object(), false, false);
++			}
++		}
++	}
++
++	static void RemoveFromInventoryById(CScriptGameObject* self, u32 obj_id)
++	{
++		if (!self) return;
++		NET_Packet P;
++		CGameObject::u_EventGen(P, GE_OWNERSHIP_REJECT, self->object().ID());
++		P.w_u16((u16)obj_id);
++		P.w_u8(1); // just_before_destroy flag
++		CGameObject::u_EventSend(P);
++		CGameObject::u_EventGen(P, GE_DESTROY, (u16)obj_id);
++		CGameObject::u_EventSend(P);
++	}
++
++	static void DeactivateSlot(CScriptGameObject* self)
++	{
++		if (!self) return;
++		if (CInventoryOwner* owner = self->object().cast_inventory_owner())
++		{
++			owner->inventory().Activate(NO_ACTIVE_SLOT);
++		}
++	}
++
++	static bool IsWeaponHidden(CScriptGameObject* self)
++	{
++		if (!self) return false;
++		if (CActor* actor = self->object().cast_actor())
++		{
++			return actor->inventory().IsSlotBlocked(INV_SLOT_2) || actor->inventory().IsSlotBlocked(INV_SLOT_3);
++		}
++		return false;
++	}
++
++	static void BlockSlotsAndInventory(CScriptGameObject* self, bool block)
++	{
++		if (self)
++		{
++			if (CActor* actor = self->object().cast_actor())
++			{
++				if (g_SlotsBlockedActor != actor)
++				{
++					g_SlotsBlockedActor = actor;
++					g_SlotsAndInvBlocked = false;
++				}
++				if (g_SlotsAndInvBlocked != block)
++				{
++					g_SlotsAndInvBlocked = block;
++					actor->SetWeaponHideState(INV_STATE_BLOCK_ALL, block);
++				}
++				return;
++			}
++		}
++		g_SlotsAndInvBlocked = block;
++	}
++
++	static bool IsBlockedSlotsAndInventory(CScriptGameObject* self)
++	{
++		if (self)
++		{
++			if (CActor* actor = self->object().cast_actor())
++			{
++				if (g_SlotsBlockedActor != actor)
++					return false;
++			}
++		}
++		return g_SlotsAndInvBlocked;
++	}
++
++	static u32 ObjectOnBeltCount(CScriptGameObject* self)
++	{
++		if (!self) return 0;
++		if (CInventoryOwner* owner = self->object().cast_inventory_owner())
++		{
++			return static_cast<u32>(owner->inventory().m_belt.size());
++		}
++		return 0;
++	}
++
++	static CScriptGameObject* ObjectOnBelt(CScriptGameObject* self, u32 idx)
++	{
++		if (!self) return nullptr;
++		if (CInventoryOwner* owner = self->object().cast_inventory_owner())
++		{
++			const auto& belt = owner->inventory().m_belt;
++			if (idx < belt.size() && belt[idx])
++			{
++				return belt[idx]->object().lua_game_object();
++			}
++		}
++		return nullptr;
++	}
++
++	static CScriptGameObject* ObjectOnBeltById(CScriptGameObject* self, u16 id)
++	{
++		if (!self) return nullptr;
++		if (CInventoryOwner* owner = self->object().cast_inventory_owner())
++		{
++			for (PIItem item : owner->inventory().m_belt)
++			{
++				if (item && item->object_id() == id)
++				{
++					return item->object().lua_game_object();
++				}
++			}
++		}
++		return nullptr;
++	}
++
++	static void SetActorLegsVisible(CScriptGameObject*, bool visible)
++	{
++		if (g_player_hud)
++		{
++			g_player_hud->m_show_legs = visible ? 1 : 0;
++		}
++	}
++
++	static void SetActorWalkAccel(CScriptGameObject* self, float val)
++	{
++		if (self)
++		{
++			if (CActor* actor = self->object().cast_actor())
++				actor->m_fWalkAccel = val;
++		}
++	}
++
++	static void SetActorSprintFactor(CScriptGameObject* self, float val)
++	{
++		if (self)
++		{
++			if (CActor* actor = self->object().cast_actor())
++				actor->m_fSprintFactor = val;
++		}
++	}
++
++	static void SetActorWalkWeight(CScriptGameObject* self, float val)
++	{
++		if (self)
++		{
++			if (CActor* actor = self->object().cast_actor())
++				actor->conditions().m_MaxWalkWeight = val;
++		}
++	}
++
++	static float GetActorWalkWeight(CScriptGameObject* self)
++	{
++		if (self)
++		{
++			if (CActor* actor = self->object().cast_actor())
++				return actor->MaxWalkWeight();
++		}
++		return 50.f;
++	}
++
++	static void SetActorDispersionFactor(CScriptGameObject*, float val) { g_ActorDispersionFactor = val; }
++	static void SetActorHitImmunityFactor(CScriptGameObject*, float val) { g_ActorHitImmunityFactor = val; }
++	static void SetActorPriceFactor(CScriptGameObject*, float val) { g_ActorPriceFactor = val; }
++	static void SetActorZoomInertFactor(CScriptGameObject*, float val) { g_ActorZoomInertFactor = val; }
++
++	static void SetActorCamera(CScriptGameObject* self, u32 cam_type)
++	{
++		if (self)
++		{
++			if (CActor* actor = self->object().cast_actor())
++				actor->cam_Set(static_cast<EActorCameras>(cam_type));
++		}
++	}
++
++	static bool IsFirstEye(CScriptGameObject* self)
++	{
++		if (self)
++		{
++			if (CActor* actor = self->object().cast_actor())
++				return actor->active_cam() == eacFirstEye;
++		}
++		return true;
++	}
++
++	static void SetActorLookAtPosition(CScriptGameObject* self, const Fvector& target_pos, float /*speed*/)
++	{
++		if (!self) return;
++		if (CActor* actor = self->object().cast_actor())
++		{
++			if (CCameraBase* cam = actor->cam_Active())
++			{
++				Fvector dir;
++				dir.sub(target_pos, cam->vPosition);
++				float h = 0.f, p = 0.f;
++				dir.getHP(h, p);
++				cam->yaw = -h;
++				cam->pitch = -p;
++			}
++		}
++	}
++
++	static void SetActorLookAtPosition1(CScriptGameObject* self, const Fvector& target_pos)
++	{
++		SetActorLookAtPosition(self, target_pos, 1.0f);
++	}
++
++	static void SetActorDirectionVector(CScriptGameObject* self, const Fvector& dir)
++	{
++		if (!self) return;
++		if (CActor* actor = self->object().cast_actor())
++		{
++			if (CCameraBase* cam = actor->cam_Active())
++			{
++				float h = 0.f, p = 0.f;
++				dir.getHP(h, p);
++				cam->yaw = -h;
++				cam->pitch = -p;
++			}
++		}
++	}
++
++	static CScriptGameObject* GetActorCar(CScriptGameObject* self)
++	{
++		if (!self) return nullptr;
++		if (CActor* actor = self->object().cast_actor())
++		{
++			if (CHolderCustom* holder = actor->Holder())
++			{
++				if (CGameObject* go = smart_cast<CGameObject*>(holder))
++					return go->lua_game_object();
++			}
++		}
++		return nullptr;
++	}
++
++	static u16 GetCurrentHolderId(CScriptGameObject* self)
++	{
++		if (!self) return u16(-1);
++		if (CActor* actor = self->object().cast_actor())
++		{
++			if (CHolderCustom* holder = actor->Holder())
++			{
++				if (CGameObject* go = smart_cast<CGameObject*>(holder))
++					return go->ID();
++			}
++		}
++		return u16(-1);
++	}
++
++	// Torch & Battery
++	static CTorch* FindTorch(CScriptGameObject* self)
++	{
++		if (!self) return nullptr;
++		if (CTorch* t = smart_cast<CTorch*>(&self->object()))
++			return t;
++		if (CInventoryOwner* owner = self->object().cast_inventory_owner())
++		{
++			if (PIItem item = owner->inventory().ItemFromSlot(TORCH_SLOT))
++				return smart_cast<CTorch*>(item);
++		}
++		return nullptr;
++	}
++
++	static void SetTorchState(CScriptGameObject* self, bool state)
++	{
++		if (CTorch* t = FindTorch(self)) t->Switch(state);
++	}
++
++	static bool GetTorchState(CScriptGameObject* self)
++	{
++		if (CTorch* t = FindTorch(self)) return t->IsSwitched();
++		return false;
++	}
++
++	static void SetTorchBatteryStatus(CScriptGameObject* self, float val)
++	{
++		if (CTorch* t = FindTorch(self)) g_TorchBattery[t->ID()] = val;
++	}
++
++	static float GetTorchBatteryStatus(CScriptGameObject* self)
++	{
++		if (CTorch* t = FindTorch(self))
++		{
++			auto it = g_TorchBattery.find(t->ID());
++			return (it != g_TorchBattery.end()) ? it->second : 100.0f;
++		}
++		return 100.0f;
++	}
++
++	static CScriptGameObject* CurrentDetector(CScriptGameObject* self)
++	{
++		if (!self) return nullptr;
++		if (CInventoryOwner* owner = self->object().cast_inventory_owner())
++		{
++			if (PIItem item = owner->inventory().ItemFromSlot(DEVICE_SLOT))
++				return item->object().lua_game_object();
++		}
++		return nullptr;
++	}
++
++	static void AnomalyDetectorEnable(CScriptGameObject*, bool val) { g_AnomalyDetectorEnabled = val; }
++	static bool AnomalyDetectorEnabled(CScriptGameObject*) { return g_AnomalyDetectorEnabled; }
++
++	// Consumables / Portions
++	static u32 GetPortionsNum(CScriptGameObject* self)
++	{
++		if (!self) return 0;
++		if (CEatableItem* eat = smart_cast<CEatableItem*>(&self->object()))
++			return eat->GetRemainingUses();
++		return 1;
++	}
++
++	static void SetPortionsNum(CScriptGameObject* self, u32 val)
++	{
++		if (!self) return;
++		if (CEatableItem* eat = smart_cast<CEatableItem*>(&self->object()))
++			eat->SetRemainingUses(static_cast<u8>(val));
++	}
++
++	// Weapons & Addons
++	static int GetAmmoMagSize(CScriptGameObject* self)
++	{
++		if (!self) return 0;
++		if (CWeapon* wpn = self->object().cast_weapon())
++			return wpn->GetAmmoMagSize();
++		return 0;
++	}
++
++	static const char* GetAmmoSection(CScriptGameObject* self, u8 ammo_type)
++	{
++		if (!self) return "";
++		if (CWeapon* wpn = self->object().cast_weapon())
++		{
++			if (ammo_type < wpn->m_ammoTypes.size())
++				return wpn->m_ammoTypes[ammo_type].c_str();
++		}
++		return "";
++	}
++
++	static const char* InstalledScopeName(CScriptGameObject* self)
++	{
++		if (!self) return "";
++		if (CWeapon* wpn = self->object().cast_weapon())
++		{
++			if (wpn->IsScopeAttached())
++				return wpn->GetScopeName().c_str();
++		}
++		return "";
++	}
++
++	static bool HasScopeInstalled(CScriptGameObject* self)
++	{
++		if (!self) return false;
++		if (CWeapon* wpn = self->object().cast_weapon()) return wpn->IsScopeAttached();
++		return false;
++	}
++
++	static bool HasSilencerInstalled(CScriptGameObject* self)
++	{
++		if (!self) return false;
++		if (CWeapon* wpn = self->object().cast_weapon()) return wpn->IsSilencerAttached();
++		return false;
++	}
++
++	static bool HasGrenadeLauncherInstalled(CScriptGameObject* self)
++	{
++		if (!self) return false;
++		if (CWeapon* wpn = self->object().cast_weapon()) return wpn->IsGrenadeLauncherAttached();
++		return false;
++	}
++
++	static void AttachAddon(CScriptGameObject* self, CScriptGameObject* addon_obj)
++	{
++		if (!self || !addon_obj) return;
++		if (CWeapon* wpn = self->object().cast_weapon())
++		{
++			if (CInventoryItem* addon = addon_obj->object().cast_inventory_item())
++				wpn->Attach(addon, true);
++		}
++	}
++
++	// Safe boxes / inventory boxes
++	static void SetStashAsSafe(CScriptGameObject* self, bool val)
++	{
++		if (self) g_SafeBoxes[self->ID()].IsSafe = val;
++	}
++
++	static bool IsStashASafe(CScriptGameObject* self)
++	{
++		if (!self) return false;
++		auto it = g_SafeBoxes.find(self->ID());
++		return it != g_SafeBoxes.end() && it->second.IsSafe;
++	}
++
++	static void SetSafeCode(CScriptGameObject* self, const char* code)
++	{
++		if (self) g_SafeBoxes[self->ID()].Code = code ? code : "";
++	}
++
++	static const char* GetSafeCode(CScriptGameObject* self)
++	{
++		if (!self) return "";
++		auto it = g_SafeBoxes.find(self->ID());
++		return it != g_SafeBoxes.end() ? it->second.Code.c_str() : "";
++	}
++
++	static void SetUnlockInfo(CScriptGameObject* self, const char* info)
++	{
++		if (self) g_SafeBoxes[self->ID()].UnlockInfo = info ? info : "";
++	}
++
++	static const char* GetUnlockInfo(CScriptGameObject* self)
++	{
++		if (!self) return "";
++		auto it = g_SafeBoxes.find(self->ID());
++		return it != g_SafeBoxes.end() ? it->second.UnlockInfo.c_str() : "";
++	}
++
++	static void OpenSafeBox(CScriptGameObject* self)
++	{
++		if (!self) return;
++		if (CInventoryBox* box = smart_cast<CInventoryBox*>(&self->object()))
++		{
++			box->set_closed(false, nullptr);
++			if (CActor* actor = Actor())
++			{
++				if (CUIGameSP* ui = smart_cast<CUIGameSP*>(CurrentGameUI()))
++				{
++					ui->StartCarBody(actor, box);
++				}
++			}
++		}
++	}
++
++	static void InventoryBoxForeach(CScriptGameObject* self, const luabind::functor<void>& func)
++	{
++		if (!self || !func) return;
++		if (CInventoryBox* box = smart_cast<CInventoryBox*>(&self->object()))
++		{
++			for (u16 item_id : box->m_items)
++			{
++				if (CObject* obj = Level().Objects.net_Find(item_id))
++				{
++					if (CGameObject* go = obj->cast_game_object())
++						func(go->lua_game_object());
++				}
++			}
++		}
++	}
++
++	// Visual / Bones / Misc
++	static const char* GetVisual(CScriptGameObject* self)
++	{
++		return self ? self->object().cNameVisual().c_str() : "";
++	}
++
++	static void SetVisual(CScriptGameObject* self, const char* vis)
++	{
++		if (self && vis && *vis)
++			self->object().cNameVisual_set(vis);
++	}
++
++	static bool BoneExist(CScriptGameObject* self, const char* bone_name)
++	{
++		if (!self || !bone_name || !self->object().Visual()) return false;
++		if (IKinematics* kin = self->object().Visual()->dcast_PKinematics())
++			return kin->LL_BoneID(bone_name) != BI_NONE;
++		return false;
++	}
++
++	static u16 BoneNameToId(CScriptGameObject* self, const char* bone_name)
++	{
++		if (!self || !bone_name || !self->object().Visual()) return BI_NONE;
++		if (IKinematics* kin = self->object().Visual()->dcast_PKinematics())
++			return kin->LL_BoneID(bone_name);
++		return BI_NONE;
++	}
++
++	static CHelicopter* CastHelicopter(CScriptGameObject* self)
++	{
++		return self ? smart_cast<CHelicopter*>(&self->object()) : nullptr;
++	}
++
++	static const char* CharacterBio(CScriptGameObject* self)
++	{
++		if (!self) return "";
++		if (CInventoryOwner* owner = self->object().cast_inventory_owner())
++		{
++			shared_str bio = owner->CharacterInfo().Bio();
++			return bio.size() ? bio.c_str() : "";
++		}
++		return "";
++	}
++
++	static const char* GetCharacterIcon(CScriptGameObject* self)
++	{
++		if (!self) return "";
++		if (CInventoryOwner* owner = self->object().cast_inventory_owner())
++		{
++			shared_str icon = owner->IconName();
++			return icon.size() ? icon.c_str() : "";
++		}
++		return "";
++	}
++
++	static void SetFastUpdate(CScriptGameObject*, const luabind::functor<void>&) {}
++	static void RemoveFastUpdate(CScriptGameObject*) {}
++	static void DefaultInvulnerable(CScriptGameObject* self, bool val) { if (self) self->invulnerable(val); }
++	static bool GetIconState(CScriptGameObject*, int id)
++	{
++		return LA_GetIconState(id);
++	}
++	static void SetIconState(CScriptGameObject*, int id, bool state)
++	{
++		LA_SetIconState(id, state);
++	}
++	static void SetYaw(CScriptGameObject* self, float yaw)
++	{
++		if (!self) return;
++		if (CActor* actor = self->object().cast_actor())
++		{
++			if (CCameraBase* cam = actor->cam_Active())
++				cam->yaw = yaw;
++		}
++	}
++
++	// X-Ray 1.0007 / Lost Alpha global bitwise helpers
++	static u32 BitAnd(double a, double b)
++	{
++		return static_cast<u32>(static_cast<s64>(a)) & static_cast<u32>(static_cast<s64>(b));
++	}
++	static u32 BitOr(double a, double b)
++	{
++		return static_cast<u32>(static_cast<s64>(a)) | static_cast<u32>(static_cast<s64>(b));
++	}
++	static u32 BitXor(double a, double b)
++	{
++		return static_cast<u32>(static_cast<s64>(a)) ^ static_cast<u32>(static_cast<s64>(b));
++	}
++	static u32 BitNot(double a)
++	{
++		return ~static_cast<u32>(static_cast<s64>(a));
++	}
++	static u32 BitLShift(double a, double b)
++	{
++		return static_cast<u32>(static_cast<s64>(a)) << (static_cast<u32>(static_cast<s64>(b)) & 31u);
++	}
++	static u32 BitRShift(double a, double b)
++	{
++		return static_cast<u32>(static_cast<s64>(a)) >> (static_cast<u32>(static_cast<s64>(b)) & 31u);
++	}
++
++	// Lost Alpha DC trade_manager Lua table overloads for buy_condition / sell_condition / show_condition
++	template <typename ActionType>
++	static void ProcessTradeTable(CTradeParameters& params, ActionType actionType, luabind::object tbl)
++	{
++		if (tbl.type() != LUA_TTABLE)
++			return;
++
++		std::string iniBuf = "[la_trade]\n";
++		iniBuf.reserve(4096);
++
++		for (luabind::object::iterator it = tbl.begin(); it != tbl.end(); ++it)
++		{
++			luabind::object key = it.key();
++			if (key.type() != LUA_TSTRING)
++				continue;
++
++			const char* keyStr = luabind::object_cast<const char*>(key);
++			if (!keyStr || !*keyStr)
++				continue;
++
++			luabind::object val = *it;
++			if (val.type() == LUA_TSTRING)
++			{
++				const char* str = luabind::object_cast<const char*>(val);
++				if (!str || !*str || _stricmp(str, "NO TRADE") == 0)
++				{
++					iniBuf += keyStr;
++					iniBuf += " =\n";
++				}
++				else
++				{
++					iniBuf += keyStr;
++					iniBuf += " = ";
++					iniBuf += str;
++					iniBuf += "\n";
++				}
++			}
++			else if (val.type() == LUA_TNUMBER)
++			{
++				char numBuf[64] = {};
++				float f = luabind::object_cast<float>(val);
++				xr_sprintf(numBuf, "%.4f, %.4f", f, f);
++				iniBuf += keyStr;
++				iniBuf += " = ";
++				iniBuf += numBuf;
++				iniBuf += "\n";
++			}
++			else if (val.type() == LUA_TBOOLEAN)
++			{
++				if (!luabind::object_cast<bool>(val))
++				{
++					iniBuf += keyStr;
++					iniBuf += " =\n";
++				}
++			}
++		}
++
++		IReader memReader(iniBuf.data(), static_cast<int>(iniBuf.size()));
++		CInifile memIni(&memReader);
++		params.process(actionType, memIni, "la_trade");
++	}
++
++	static void BuyConditionTable(CScriptGameObject* self, luabind::object tbl)
++	{
++		if (!self) return;
++		if (CInventoryOwner* io = self->object().cast_inventory_owner())
++			ProcessTradeTable(io->trade_parameters(), CTradeParameters::action_buy(0), tbl);
++	}
++
++	static void BuyConditionBool(CScriptGameObject* self, bool enabledByDefault)
++	{
++		if (!self || enabledByDefault) return;
++		if (CInventoryOwner* io = self->object().cast_inventory_owner())
++		{
++			const char emptyIni[] = "[la_trade]\n";
++			IReader memReader((void*)emptyIni, sizeof(emptyIni) - 1);
++			CInifile memIni(&memReader);
++			io->trade_parameters().process(CTradeParameters::action_buy(0), memIni, "la_trade");
++		}
++	}
++
++	static void SellConditionTable(CScriptGameObject* self, luabind::object tbl)
++	{
++		if (!self) return;
++		if (CInventoryOwner* io = self->object().cast_inventory_owner())
++			ProcessTradeTable(io->trade_parameters(), CTradeParameters::action_sell(0), tbl);
++	}
++
++	static void SellConditionBool(CScriptGameObject* self, bool enabledByDefault)
++	{
++		if (!self || enabledByDefault) return;
++		if (CInventoryOwner* io = self->object().cast_inventory_owner())
++		{
++			const char emptyIni[] = "[la_trade]\n";
++			IReader memReader((void*)emptyIni, sizeof(emptyIni) - 1);
++			CInifile memIni(&memReader);
++			io->trade_parameters().process(CTradeParameters::action_sell(0), memIni, "la_trade");
++		}
++	}
++
++	static void ShowConditionTable(CScriptGameObject* self, luabind::object tbl)
++	{
++		if (!self || tbl.type() != LUA_TTABLE) return;
++		if (CInventoryOwner* io = self->object().cast_inventory_owner())
++			ProcessTradeTable(io->trade_parameters(), CTradeParameters::action_show(0), tbl);
++	}
++
++	static void GlobalBuyConditionTable(luabind::object tbl)
++	{
++		ProcessTradeTable(default_trade_parameters(), CTradeParameters::action_buy(0), tbl);
++	}
++
++	static void GlobalSellConditionTable(luabind::object tbl)
++	{
++		ProcessTradeTable(default_trade_parameters(), CTradeParameters::action_sell(0), tbl);
++	}
++
++	static bool XrRenderTestHw() { return true; }
++	static CWeaponStatMgun* GetTurret(CScriptGameObject* self)
++	{
++		if (!self) return nullptr;
++		return smart_cast<CWeaponStatMgun*>(&self->object());
++	}
++
++	static void TurretSetNpcOwner(CWeaponStatMgun* turret, CScriptGameObject* npc)
++	{
++		if (!turret) return;
++		turret->SetNpcOwner(npc ? &npc->object() : nullptr);
++	}
++
++	static void TurretSetEnemy(CWeaponStatMgun* turret, CScriptGameObject* enemy)
++	{
++		if (!turret || !enemy) return;
++		Fvector pos;
++		enemy->object().Center(pos);
++		turret->SetDesiredEnemyPos(pos);
++	}
++
++	static void TurretAction(CWeaponStatMgun* turret, int id, u32 flags)
++	{
++		if (!turret) return;
++		turret->Action(static_cast<u16>(id), flags);
++	}
++
++} // namespace LostAlphaCompat
++
++#pragma optimize("s", on)
++void ExportLostAlphaLayer(lua_State* L)
++{
++	using namespace LostAlphaCompat;
++
++	module(L)
++	[
++		class_<CInventoryItemObject, CGameObject>("CInventoryItemObject")
++			.def(constructor<>()),
++
++		class_<CDynamicPatrolPoint>("DynamicPatrolPoint")
++			.def(constructor<>())
++			.def(constructor<CPatrolPath*, CDynamicPatrolPoint*>())
++			.def("set_name", &CDynamicPatrolPoint::set_name)
++			.def("set_position", &CDynamicPatrolPoint::set_position)
++			.def("set_level_vertex_id", &CDynamicPatrolPoint::set_level_vertex_id)
++			.def("set_game_vertex_id", &CDynamicPatrolPoint::set_game_vertex_id)
++			.def("set_flags", &CDynamicPatrolPoint::set_flags),
++
++		class_<CDynamicPatrolPath>("DynamicPatrolPath")
++			.def(constructor<const char*>())
++			.def("add_point", &CDynamicPatrolPath::AddPoint)
++			.def("add_link", &CDynamicPatrolPath::AddLink),
++
++		def("IsMixedMode", &IsMixedMode),
++		def("is_r2_active", &IsR2Active),
++		def("is_r3_active", &IsR3Active),
++		def("is_r4_active", &IsR4Active),
++		def("xrRender_test_hw", &XrRenderTestHw),
++		def("bit_and", &BitAnd),
++		def("bit_or", &BitOr),
++		def("bit_xor", &BitXor),
++		def("bit_not", &BitNot),
++		def("bit_lshift", &BitLShift),
++		def("bit_rshift", &BitRShift),
++		def("buy_condition", &GlobalBuyConditionTable),
++		def("sell_condition", &GlobalSellConditionTable)
++	];
++
++	module(L, "level")
++	[
++		def("save_allowed", &SetSaveAllowed),
++		def("is_save_allowed", &IsSaveAllowed),
++		def("ai_ignore_actor", &SetAiIgnoreActor),
++		def("enable_keyboard_input", &EnableKeyboardInput),
++		def("disable_keyboard_input", &DisableKeyboardInput),
++		def("enable_pda_skills", &EnablePdaSkills),
++		def("enable_pda_downloads", &EnablePdaDownloads),
++		def("set_level_sound_enabled", &SetLevelSoundEnabled),
++		def("level_sound_enabled", &IsLevelSoundEnabled),
++		def("map_get_spot_hint", &MapGetSpotHint),
++		def("map_highlight_spot", &MapHighlightSpot),
++		def("map_add_position_spot_ser", &MapAddPositionSpotSer),
++		def("animation_draw", &AnimationDraw),
++		def("animation_holster", &AnimationHolster),
++		def("add_patrol", &LevelAddPatrol)
++	];
++
++	module(L, "game")
++	[
++		def("developer_mode", &GameDeveloperMode),
++		def("is_infoportion_valid", &GameIsInfoportionValid),
++		def("convert_time", &GameConvertTime)
++	];
++
++	module(L, "Random")
++	[
++		def("I", &RandomI2),
++		def("I", &RandomI1),
++		def("F", &RandomF2),
++		def("F", &RandomF1),
++		def("F", &RandomF0)
++	];
++
++	module(L, "keyboard")
++	[
++		def("get_pressed_key", &KeyboardGetPressedKey),
++		def("get_released_key", &KeyboardGetReleasedKey),
++		def("IsActive", &KeyboardIsActive)
++	];
++
++	module(L)
++	[
++		class_<CWeaponStatMgun, bases<CGameObject, CHolderCustom>>("CMountedTurret")
++			.def("Action", &TurretAction)
++			.def("SetEnemy", &TurretSetEnemy)
++			.def("SetNpcOwner", &TurretSetNpcOwner)
++			.def("GetFirePoint", &CWeaponStatMgun::GetFirePoint)
++			.def("GetFireDir", &CWeaponStatMgun::GetFireDir)
++			.def("SetParam", (void (CWeaponStatMgun::*)(int, Fvector2)) &CWeaponStatMgun::SetParam)
++			.def("SetParam", (void (CWeaponStatMgun::*)(int, Fvector)) &CWeaponStatMgun::SetParam)
++			.enum_("turret_action")
++			[
++				value("eActivate", int(CWeaponStatMgun::eActivate)),
++				value("eDeactivate", int(CWeaponStatMgun::eDeactivate)),
++				value("eDesiredDir", int(CWeaponStatMgun::eDesiredDir)),
++				value("eDesiredEnemyDir", int(CWeaponStatMgun::eDesiredEnemyDir)),
++				value("eDesiredEnemyPos", int(CWeaponStatMgun::eDesiredEnemyPos)),
++				value("eFireStart", int(CWeaponStatMgun::eFireStart)),
++				value("eFireStop", int(CWeaponStatMgun::eFireStop))
++			]
++	];
++
++	// Register LA client class aliases in _G so LA DC's class_registrator.script works unmodified
++	luabind::object globals = luabind::get_globals(L);
++	auto alias_class = [&globals](const char* la_name, const char* ix_name)
++	{
++		if (globals[la_name].type() == LUA_TNIL && globals[ix_name].type() != LUA_TNIL)
++		{
++			globals[la_name] = globals[ix_name];
++		}
++	};
++
++	alias_class("CWeaponZoomable", "CWeaponMagazined");
++	alias_class("CZoneGalantine", "CMincer");
++	alias_class("CZoneMine", "CMosquitoBald");
++	alias_class("CKarlik", "CFracture");
++	alias_class("CAI_SwampBeast", "CAI_Flesh");
++	alias_class("CGhostBoss", "CPoltergeist");
++}
++
++luabind::class_<CScriptGameObject> script_register_game_object_la(luabind::class_<CScriptGameObject>&& instance)
++{
++	using namespace LostAlphaCompat;
++
++	return std::move(instance)
++		.def("move_to_slot", &MoveToSlot)
++		.def("move_to_slot", &MoveToSlot1)
++		.def("move_to_ruck", &MoveToRuck)
++		.def("remove_from_inventory", &RemoveFromInventory)
++		.def("remove_from_inventory", &RemoveFromInventoryById)
++		.def("deactivate_slot", &DeactivateSlot)
++		.def("is_weapon_hidden", &IsWeaponHidden)
++		.def("block_slots_and_inventory", &BlockSlotsAndInventory)
++		.def("is_blocked_slots_and_inventory", &IsBlockedSlotsAndInventory)
++		.def("object_on_belt_count", &ObjectOnBeltCount)
++		.def("object_on_belt", &ObjectOnBelt)
++		.def("object_on_belt_by_id", &ObjectOnBeltById)
++		.def("set_actor_legs_visible", &SetActorLegsVisible)
++		.def("set_actor_walk_accel", &SetActorWalkAccel)
++		.def("set_actor_sprint_factor", &SetActorSprintFactor)
++		.def("set_actor_walk_weight", &SetActorWalkWeight)
++		.def("get_actor_walk_weight", &GetActorWalkWeight)
++		.def("set_actor_dispersion_factor", &SetActorDispersionFactor)
++		.def("set_actor_hit_immunity_factor", &SetActorHitImmunityFactor)
++		.def("set_actor_price_factor", &SetActorPriceFactor)
++		.def("set_actor_zoom_inert_factor", &SetActorZoomInertFactor)
++		.def("set_actor_camera", &SetActorCamera)
++		.def("is_first_eye", &IsFirstEye)
++		.def("set_actor_look_at_position", &SetActorLookAtPosition)
++		.def("set_actor_look_at_position", &SetActorLookAtPosition1)
++		.def("set_actor_direction_vector", &SetActorDirectionVector)
++		.def("get_actor_car", &GetActorCar)
++		.def("get_current_holder_id", &GetCurrentHolderId)
++		.def("set_torch_state", &SetTorchState)
++		.def("get_torch_state", &GetTorchState)
++		.def("set_torch_battery_status", &SetTorchBatteryStatus)
++		.def("get_torch_battery_status", &GetTorchBatteryStatus)
++		.def("current_detector", &CurrentDetector)
++		.def("anomaly_detector_enable", &AnomalyDetectorEnable)
++		.def("anomaly_detector_enabled", &AnomalyDetectorEnabled)
++		.def("get_portions_num", &GetPortionsNum)
++		.def("set_portions_num", &SetPortionsNum)
++		.def("get_ammo_magsize", &GetAmmoMagSize)
++		.def("get_ammo_section", &GetAmmoSection)
++		.def("installed_scope_name", &InstalledScopeName)
++		.def("has_scope_installed", &HasScopeInstalled)
++		.def("has_silencer_installed", &HasSilencerInstalled)
++		.def("has_grenade_launcher_installed", &HasGrenadeLauncherInstalled)
++		.def("attach_addon", &AttachAddon)
++		.def("set_stash_as_safe", &SetStashAsSafe)
++		.def("is_stash_a_safe", &IsStashASafe)
++		.def("set_safe_code", &SetSafeCode)
++		.def("get_safe_code", &GetSafeCode)
++		.def("set_unlock_info", &SetUnlockInfo)
++		.def("get_unlock_info", &GetUnlockInfo)
++		.def("open_safe_box", &OpenSafeBox)
++		.def("inventory_box_foreach", &InventoryBoxForeach)
++		.def("get_visual", &GetVisual)
++		.def("set_visual", &SetVisual)
++		.def("bone_exist", &BoneExist)
++		.def("bone_name_to_id", &BoneNameToId)
++		.def("cast_helicopter", &CastHelicopter)
++		.def("get_turret", &GetTurret)
++		.def("character_bio", &CharacterBio)
++		.def("get_icon", &GetCharacterIcon)
++		.def("set_fast_update", &SetFastUpdate)
++		.def("remove_fast_update", &RemoveFastUpdate)
++		.def("default_invulnerable", &DefaultInvulnerable)
++		.def("get_icon_state", &GetIconState)
++		.def("set_icon_state", &SetIconState)
++		.def("set_yaw", &SetYaw)
++		.def("buy_condition", &BuyConditionTable)
++		.def("buy_condition", &BuyConditionBool)
++		.def("sell_condition", &SellConditionTable)
++		.def("sell_condition", &SellConditionBool)
++		.def("show_condition", &ShowConditionTable);
++}
++
++bool LA_GetIconState(int id)
++{
++	auto it = LostAlphaCompat::g_IconStates.find(id);
++	return it != LostAlphaCompat::g_IconStates.end() && it->second != 0;
++}
++
++void LA_SetIconState(int id, bool active)
++{
++	LostAlphaCompat::g_IconStates[id] = active ? 1 : 0;
++}
+diff --git a/src/xrGame/ScriptsSubsystems/Compability/LostAlphaLuaLayer.h b/src/xrGame/ScriptsSubsystems/Compability/LostAlphaLuaLayer.h
+new file mode 100644
+index 0000000000..b7049e915a
+--- /dev/null
++++ b/src/xrGame/ScriptsSubsystems/Compability/LostAlphaLuaLayer.h
+@@ -0,0 +1,7 @@
++#pragma once
++
++void ExportLostAlphaLayer(lua_State* L);
++luabind::class_<CScriptGameObject> script_register_game_object_la(luabind::class_<CScriptGameObject>&& instance);
++
++bool LA_GetIconState(int id);
++void LA_SetIconState(int id, bool active);
+diff --git a/src/xrGame/alife_simulator_script.cpp b/src/xrGame/alife_simulator_script.cpp
+index 341e2ad2a8..791b0b0134 100644
+--- a/src/xrGame/alife_simulator_script.cpp
++++ b/src/xrGame/alife_simulator_script.cpp
+@@ -187,6 +187,27 @@ CSE_Abstract *CALifeSimulator__spawn_item		(CALifeSimulator *self_, const char*
+ 	return								(self_->spawn_item(section,position,level_vertex_id,game_vertex_id,ALife::_OBJECT_ID(-1)));
+ }
+ 
++CSE_Abstract *CALifeSimulator__spawn_item_story_id(CALifeSimulator *self_, const char* section, ALife::_STORY_ID story_id, const Fvector &position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id)
++{
++	THROW								(self_);
++	if (!pSettings->section_exist(section))
++	{
++		Msg("! Section [%s] not found in game configs!", section);
++		g_pScriptEngine->print_stack();
++	}
++
++	CSE_Abstract *abstract				= self_->spawn_item(section, position, level_vertex_id, game_vertex_id, ALife::_OBJECT_ID(-1));
++	if (abstract && story_id != INVALID_STORY_ID)
++	{
++		if (CSE_ALifeDynamicObject *dynamic_object = abstract->cast_alife_dynamic_object())
++		{
++			dynamic_object->m_story_id	= story_id;
++			self_->story_objects().add	(story_id, dynamic_object, true);
++		}
++	}
++	return								(abstract);
++}
++
+ CSE_Abstract *CALifeSimulator__spawn_item2		(CALifeSimulator *self_, const char* section, const Fvector &position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id, ALife::_OBJECT_ID id_parent)
+ {
+ 	if (!pSettings->section_exist(section))
+@@ -410,6 +431,20 @@ void teleport_object(CALifeSimulator* alife, ALife::_OBJECT_ID id, GameGraph::_G
+ 	alife->teleport_object(id, game_vertex_id, level_vertex_id, position);
+ }
+ 
++void teleport_entity_by_obj(CALifeSimulator* alife, CSE_Abstract* obj, const Fvector& position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id)
++{
++	if (!alife || !obj)
++		return;
++	alife->teleport_object(obj->ID, game_vertex_id, level_vertex_id, position);
++}
++
++void teleport_entity_by_id(CALifeSimulator* alife, ALife::_OBJECT_ID id, const Fvector& position, u32 level_vertex_id, GameGraph::_GRAPH_ID game_vertex_id)
++{
++	if (!alife)
++		return;
++	alife->teleport_object(id, game_vertex_id, level_vertex_id, position);
++}
++
+ void IterateInfo(const CALifeSimulator* alife, const ALife::_OBJECT_ID& id, const luabind::functor<bool>& functor)
+ {
+ 	const auto known_info = registry(alife, id);
+@@ -536,6 +571,7 @@ void CALifeSimulator::script_register			(lua_State *L)
+ 			.def("create",					&CALifeSimulator__create)
+ 			.def("create",					&CALifeSimulator__spawn_item2)
+ 			.def("create",					&CALifeSimulator__spawn_item)
++			.def("create",					&CALifeSimulator__spawn_item_story_id)
+ 			.def("create",					&CALifeSimulator__spawn_item3)												
+ 			.def("create_ammo",				&CALifeSimulator__spawn_ammo)
+ 			.def("release",					&CALifeSimulator__release)
+@@ -552,6 +588,11 @@ void CALifeSimulator::script_register			(lua_State *L)
+ 			.def("jump_to_level",			(void (CALifeSimulator::*) (const char*))(&CALifeSimulator::jump_to_level))
+ 
+ 			.def("teleport_object", &::teleport_object)
++			.def("teleport_entity", &::teleport_entity_by_obj)
++			.def("teleport_entity", &::teleport_entity_by_id)
++			.def("teleport_entity", &::teleport_object)
++			.def("switch_online", +[](CALifeSimulator* sim, ALife::_OBJECT_ID id) { if (sim) sim->set_switch_online(id, true); })
++			.def("switch_offline", +[](CALifeSimulator* sim, ALife::_OBJECT_ID id) { if (sim) sim->set_switch_offline(id, true); })
+ 			.def("iterate_info", &IterateInfo)
+ 			.def("clone_weapon", &try_to_clone_object)
+ 			.def("register", &reprocess_spawn)
+diff --git a/src/xrGame/console_registrator_script.cpp b/src/xrGame/console_registrator_script.cpp
+index 7a70b2cce5..df90ee1a59 100644
+--- a/src/xrGame/console_registrator_script.cpp
++++ b/src/xrGame/console_registrator_script.cpp
+@@ -134,6 +134,19 @@ void registerLuaCommand(CConsole* c, const char* command_name, luabind::functor<
+ 	c->AddCommand(Stored->second.get());
+ }
+ 
++static bool is_console_active(CConsole* c)
++{
++	return c && c->bVisible;
++}
++
++static const char* get_console_string(CConsole* c, const char* cmd)
++{
++	const char* val = c ? c->GetString(cmd) : nullptr;
++	if (!val && EngineExternal().LostAlphaMode())
++		return "";
++	return val;
++}
++
+ #pragma optimize("s",on)
+ void console_registrator::script_register(lua_State *L)
+ {
+@@ -146,10 +159,11 @@ void console_registrator::script_register(lua_State *L)
+ 			.def("execute_script",			&CConsole::ExecuteScript)
+ 			.def("show",					&CConsole::Show)
+ 			.def("hide",					&CConsole::Hide)
++			.def("is_active",				&is_console_active)
+ 
+ 			.def("register_lua_command",	&registerLuaCommand)
+ 
+-			.def("get_string",				&CConsole::GetString)
++			.def("get_string",				&get_console_string)
+ 			.def("get_integer",				&get_console_integer)
+ 			.def("get_bool",				&get_console_bool)
+ 			.def("get_float",				&get_console_float)
+diff --git a/src/xrGame/level_script.cpp b/src/xrGame/level_script.cpp
+index 1f3b310faf..38d3f2a14e 100644
+--- a/src/xrGame/level_script.cpp
++++ b/src/xrGame/level_script.cpp
+@@ -696,6 +696,8 @@ void disable_input()
+ {
+ 	g_bDisableAllInput = true;
+ 	g_bDisableMouseMove = true;
++	if (EngineExternal().LostAlphaMode())
++		Msg("~ [LA_INPUT] disable_input()");
+ #ifdef DEBUG
+ 	Msg("input disabled");
+ #endif // #ifdef DEBUG
+@@ -705,6 +707,8 @@ void enable_input()
+ {
+ 	g_bDisableAllInput = false;
+ 	g_bDisableMouseMove = false;
++	if (EngineExternal().LostAlphaMode())
++		Msg("~ [LA_INPUT] enable_input()");
+ #ifdef DEBUG
+ 	Msg("input enabled");
+ #endif // #ifdef DEBUG
+@@ -1980,6 +1984,8 @@ void CLevel::script_register(lua_State *L)
+ 		def("set_weather_fx",					set_weather_fx),
+ 		def("set_past_weather", set_past_wdesc),
+ 		def("set_next_weather", set_next_wdesc),
++		def("set_past_wdesc", set_past_wdesc),
++		def("set_next_wdesc", set_next_wdesc),
+ 		def("get_weather_keyframe_cycle", GetWeatherKeyframeCycle),
+ 		def("restore_weather_cycle", RestoreWeatherCycle),
+ 		def("get_weather_game_time", get_weather_game_time),
+@@ -1987,6 +1993,8 @@ void CLevel::script_register(lua_State *L)
+ 		def("get_next_wdesc_execution_time", get_next_wdesc_execution_time),
+ 		def("get_past_weather", get_past_wdesc),
+ 		def("get_next_weather", get_next_wdesc),
++		def("get_past_wdesc", get_past_wdesc),
++		def("get_next_wdesc", get_next_wdesc),
+ 		def("enable_rain", +[](bool Value) 
+ 			{
+ 				g_pGamePersistent->Environment().eff_Rain->Enable(Value);
+diff --git a/src/xrGame/script_game_object_script.cpp b/src/xrGame/script_game_object_script.cpp
+index c27143693c..7172d5cc2e 100644
+--- a/src/xrGame/script_game_object_script.cpp
++++ b/src/xrGame/script_game_object_script.cpp
+@@ -12,6 +12,7 @@
+ #include "game_object_space.h"
+ #include "sight_manager_space.h"
+ #include "ScriptsSubsystems/Compability/EnhancementEditionLuaLayer.h"
++#include "ScriptsSubsystems/Compability/LostAlphaLuaLayer.h"
+ #include "../xrScripts/exports/script_ini_file.h"
+ 
+ using namespace luabind;
+@@ -49,11 +50,11 @@ void CScriptGameObject::script_register(lua_State *L)
+ 			.def_readonly("m_vector",		&CSightParams::m_vector)
+ 			.def_readonly("m_sight_type",	&CSightParams::m_sight_type),
+ 		
+-		script_register_game_object_ee(script_register_game_object2(
++		script_register_game_object_la(script_register_game_object_ee(script_register_game_object2(
+ 			script_register_game_object1(
+ 				script_register_game_object_trader(std::move(instance))
+ 			)
+-		)),
++		))),
+ 
+ 		class_<enum_exporter<GameObject::ECallbackType> >("callback")
+ 			.enum_("callback_types")
+@@ -110,6 +111,9 @@ void CScriptGameObject::script_register(lua_State *L)
+ 				value("item_to_belt",				int(GameObject::eItemToBelt)),
+ 				value("item_to_slot",				int(GameObject::eItemToSlot)),
+ 				value("item_to_ruck",				int(GameObject::eItemToRuck)),
++				value("on_move_to_belt",			int(GameObject::eItemToBelt)),
++				value("on_move_to_slot",			int(GameObject::eItemToSlot)),
++				value("on_move_to_ruck",			int(GameObject::eItemToRuck)),
+ 				value("on_foot_step",				int(GameObject::eOnFootStep)),
+ 				
+ 				// car
+@@ -120,6 +124,11 @@ void CScriptGameObject::script_register(lua_State *L)
+ 				value("key_press",					int(GameObject::eKeyPress)),
+ 				value("key_release",				int(GameObject::eKeyRelease)),
+ 				value("key_hold",					int(GameObject::eKeyHold)),
++				value("on_button_press",			int(GameObject::eKeyPress)),
++				value("on_button_release",			int(GameObject::eKeyRelease)),
++				value("on_button_hold",				int(GameObject::eKeyHold)),
++				value("actor_hud_anim_starts",		int(GameObject::eActorHudAnimationEnd)),
++				value("actor_hud_anim_ends",		int(GameObject::eActorHudAnimationEnd)),
+ 				value("mouse_move",                 int(GameObject::eMouseMove)),
+                 value("mouse_wheel",                int(GameObject::eMouseWheel)),
+                 value("on_enemy_selected",          int(GameObject::eOnBestEnemySelected)),
+diff --git a/src/xrGame/script_render_device_script.cpp b/src/xrGame/script_render_device_script.cpp
+index c9f55f8956..0977fed831 100644
+--- a/src/xrGame/script_render_device_script.cpp
++++ b/src/xrGame/script_render_device_script.cpp
+@@ -34,6 +34,10 @@ u32 time_global(const CRenderDeviceData *self_)
+ 	return		(self_->dwTimeGlobal);
+ }
+ 
++static bool dev_is_r2_active(const CRenderDeviceData*) { return psDeviceFlags.test(rsR2); }
++static bool dev_is_r3_active(const CRenderDeviceData*) { return psDeviceFlags.test(rsR4); }
++static bool dev_is_r4_active(const CRenderDeviceData*) { return psDeviceFlags.test(rsR4); }
++
+ #pragma optimize("s",on)
+ template<>
+ void CScriptRenderDevice::script_register(lua_State *L)
+@@ -55,6 +59,9 @@ void CScriptRenderDevice::script_register(lua_State *L)
+ 			.def_readonly("fov",			static_cast<float CRenderDeviceData::*>(&CRenderDeviceData::fFOV))
+ 			.def_readonly("aspect_ratio",	static_cast<float CRenderDeviceData::*>(&CRenderDeviceData::fASPECT))
+ 			.def("time_global",				&time_global)
++			.def("is_r2_active",			&dev_is_r2_active)
++			.def("is_r3_active",			&dev_is_r3_active)
++			.def("is_r4_active",			&dev_is_r4_active)
+ 			.def_readonly("precache_frame",	static_cast<u32 CRenderDeviceData::*>(&CRenderDeviceData::dwPrecacheFrame))
+ 			.def_readonly("frame",			static_cast<u32 CRenderDeviceData::*>(&CRenderDeviceData::dwFrame))
+ 			.def_readonly("ftime_delta",		static_cast<float CRenderDeviceData::*>(&CRenderDeviceData::fTimeDelta))
+diff --git a/src/xrGame/script_sound_script.cpp b/src/xrGame/script_sound_script.cpp
+index 5a6df1ab7e..ececc8e6d6 100644
+--- a/src/xrGame/script_sound_script.cpp
++++ b/src/xrGame/script_sound_script.cpp
+@@ -30,6 +30,7 @@ void CScriptSound::script_register(lua_State *L)
+ 			[
+ 				value("looped",					sm_Looped),
+ 				value("s2d",					sm_2D),
++				value("looped_s2d",				sm_Looped | sm_2D),
+ 				value("s3d",					0)
+ 			]
+ 			.property("frequency",				&CScriptSound::GetFrequency,	&CScriptSound::SetFrequency)
+diff --git a/src/xrScripts/script_engine.cpp b/src/xrScripts/script_engine.cpp
+index 77c1adef55..865665a9ac 100644
+--- a/src/xrScripts/script_engine.cpp
++++ b/src/xrScripts/script_engine.cpp
+@@ -61,6 +61,7 @@ int CScriptEngine::lua_panic			(lua_State *L)
+ 
+ void CScriptEngine::lua_error			(lua_State *L)
+ {
++	g_pScriptEngine->print_stack();
+ 	print_output(L, "", LUA_ERRRUN);
+ 
+ 	g_pScriptEngine->on_error	(L);
+@@ -100,7 +101,7 @@ int CScriptEngine::lua_pcall_message(lua_State* L)
+ {
+ 	const char* message = lua_isstring(L, 1) ? lua_tostring(L, 1) : "(error object is not a string)";
+ 
+-	if (Core.ParamsData.test(ECoreParams::use_callstack))
++	if (Core.ParamsData.test(ECoreParams::use_callstack) || strstr(message, "C++ exception"))
+ 		g_pScriptEngine->print_stack();
+ 
+ 	lua_getglobal(L, "debug");
+@@ -155,11 +156,32 @@ int auto_load(lua_State* L)
+ 	}
+ 
+ 	xr_string file_name_space = lua_tostring(L, 2);
++	xr_string lookup_name = file_name_space;
++	if (!g_pScriptEngine->xray_scripts.contains(lookup_name))
++	{
++		std::transform(lookup_name.begin(), lookup_name.end(), lookup_name.begin(),
++			[](unsigned char c) { return static_cast<char>(std::tolower(c)); });
++	}
+ 
+-	if (g_pScriptEngine->xray_scripts.contains(file_name_space))
++	if (g_pScriptEngine->xray_scripts.contains(lookup_name))
+ 	{
+-		g_pScriptEngine->process_file_if_exists(file_name_space.c_str(), false);
+-		lua_rawget(L, 1);
++		g_pScriptEngine->process_file_if_exists(lookup_name.c_str(), false);
++		if (lookup_name != file_name_space)
++		{
++			// Alias requested mixed-case name (e.g. pdaSkills -> pdaskills) to the canonical module table
++			lua_pushstring(L, lookup_name.c_str());
++			lua_rawget(L, 1);
++			if (!lua_isnil(L, -1))
++			{
++				lua_pushvalue(L, 2);
++				lua_pushvalue(L, -2);
++				lua_rawset(L, 1);
++			}
++		}
++		else
++		{
++			lua_rawget(L, 1);
++		}
+ 	}
+ 	else
+ 	{
+@@ -355,12 +377,21 @@ void CScriptEngine::process_file_if_exists(const char* file_name, bool warn_if_n
+ 		return;
+ 
+ 	script_list_type::iterator it = xray_scripts.find(xr_string(file_name));
++	if (it == xray_scripts.end())
++	{
++		xr_string lower_name(file_name);
++		std::transform(lower_name.begin(), lower_name.end(), lower_name.begin(),
++			[](unsigned char c) { return static_cast<char>(std::tolower(c)); });
++		it = xray_scripts.find(lower_name);
++		if (it != xray_scripts.end() && !m_reload_modules && namespace_loaded(it->first.c_str()))
++			return;
++	}
+ 	if (it != xray_scripts.end())
+ 	{
+-		Msg("* loading script %s.script", file_name);
++		Msg("* loading script %s.script", it->first.c_str());
+ 		m_reload_modules = false;
+ 
+-		load_file_into_namespace(it->second.c_str(), strcmp(file_name, "_g") == 0 ? "_G" : file_name);
++		load_file_into_namespace(it->second.c_str(), strcmp(it->first.c_str(), "_g") == 0 ? "_G" : it->first.c_str());
+ 		return;
+ 	}
+ 
+diff --git a/src/xrScripts/script_storage.cpp b/src/xrScripts/script_storage.cpp
+index 7e3f5d76d8..c9345ae6b4 100644
+--- a/src/xrScripts/script_storage.cpp
++++ b/src/xrScripts/script_storage.cpp
+@@ -227,9 +227,7 @@ void CScriptStorage::print_stack() {
+ 		//lua_pop(L, 1);
+ 	}
+ 
+-	if (!Core.ParamsData.test(ECoreParams::use_callstack))
+-		return;
+-
++	const bool dumpLocals = Core.ParamsData.test(ECoreParams::use_callstack);
+ 	lua_Debug LuaDebugInfo;
+ 	const char* LocalVarName;
+ 
+@@ -243,6 +241,9 @@ void CScriptStorage::print_stack() {
+ 			script_log(ScriptStorage::eLuaMessageTypeError, "%2d : [%s] %s(%d) : %s", i, LuaDebugInfo.what, LuaDebugInfo.short_src, LuaDebugInfo.currentline, LuaDebugInfo.name);
+ 		}
+ 
++		if (!dumpLocals)
++			continue;
++
+ 		bool bPringName = true;
+ 		int Iter = 1;
+ 		while ((LocalVarName = lua_getlocal(L, &LuaDebugInfo, Iter++)) != nullptr) {
+diff --git a/src/xrServerEntities/script_engine_export.cpp b/src/xrServerEntities/script_engine_export.cpp
+index 1e03777081..eb279bba91 100644
+--- a/src/xrServerEntities/script_engine_export.cpp
++++ b/src/xrServerEntities/script_engine_export.cpp
+@@ -28,6 +28,7 @@
+ #	include "ScriptsSubsystems/Condlist/script_xr_logic.h"
+ #	include "ScriptsSubsystems/StoryID/StoryIDManager.h"
+ #	include "ScriptsSubsystems/Compability/EnhancementEditionLuaLayer.h"
++#	include "ScriptsSubsystems/Compability/LostAlphaLuaLayer.h"
+ #	include "ScriptsSubsystems/Crypto/Crypto_script.h"
+ #	include "InteractiveObject.h"
+ #	include "antigas_filter.h"
+@@ -285,6 +286,7 @@ void export_classes	(lua_State *L)
+ 
+ 	// Ехидна Эдишен
+ 	ExportEELayer(L);
++	ExportLostAlphaLayer(L);
+ 	CompatibilityBringeExport(L);
+ 	if (EngineExternal()[EEngineExternalSystem::EngineScriptStoryID]){
+ 		CScriptStoryIDManager::script_register(L); //-> Конфликт с оригинальные скриптами
+diff --git a/src/xrServerEntities/xrServer_Objects_ALife_Monsters_script4.cpp b/src/xrServerEntities/xrServer_Objects_ALife_Monsters_script4.cpp
+index 9776dcc2a1..e0db55c368 100644
+--- a/src/xrServerEntities/xrServer_Objects_ALife_Monsters_script4.cpp
++++ b/src/xrServerEntities/xrServer_Objects_ALife_Monsters_script4.cpp
+@@ -53,6 +53,12 @@ ALife::_OBJECT_ID smart_terrain_id	(CSE_ALifeMonsterAbstract *monster)
+ 	THROW						(monster);
+ 	return						(monster->m_smart_terrain_id);
+ }
++
++bool can_use_smart_terrain			(const CSE_ALifeMonsterAbstract *monster)
++{
++	THROW						(monster);
++	return						!!(monster->m_flags.test(CSE_ALifeObject::flUseSmartTerrains));
++}
+ #ifdef XRGAME_EXPORTS
+ float travel_speed					(CSE_ALifeMonsterAbstract *self_)
+ {
+@@ -100,6 +106,7 @@ void CSE_ALifeMonsterAbstract::script_register(lua_State *L)
+ 		.def("rank",							&CSE_ALifeMonsterAbstract::Rank)
+ 		.def("smart_terrain_task_activate",		&smart_terrain_task_activate)
+ 		.def("smart_terrain_task_deactivate",	&smart_terrain_task_deactivate)
++		.def("can_use_smart_terrain",			&can_use_smart_terrain)
+ #ifdef XRGAME_EXPORTS
+ 		.def("travel_speed",					&travel_speed)
+ 		.def("travel_speed",					&travel_speed2)
+diff --git a/src/xrServerEntities/xrServer_Objects_ALife_script.cpp b/src/xrServerEntities/xrServer_Objects_ALife_script.cpp
+index 02fcb510c5..1737c21252 100644
+--- a/src/xrServerEntities/xrServer_Objects_ALife_script.cpp
++++ b/src/xrServerEntities/xrServer_Objects_ALife_script.cpp
+@@ -104,6 +104,16 @@ void CSE_ALifePHSkeletonObject::script_register(lua_State *L)
+ 	];
+ }
+ 
++static u8 get_space_restrictor_type(const CSE_ALifeSpaceRestrictor* self)
++{
++	return self ? self->m_space_restrictor_type : 0;
++}
++
++static void set_space_restrictor_type(CSE_ALifeSpaceRestrictor* self, u8 val)
++{
++	if (self) self->m_space_restrictor_type = val;
++}
++
+ void CSE_ALifeSpaceRestrictor::script_register(lua_State *L)
+ {
+ 	module(L)[
+@@ -113,6 +123,8 @@ void CSE_ALifeSpaceRestrictor::script_register(lua_State *L)
+ 			CSE_ALifeDynamicObject,
+ 			CSE_Shape
+ 		)
++		.def("get_space_restrictor_type", &get_space_restrictor_type)
++		.def("set_space_restrictor_type", &set_space_restrictor_type)
+ 	];
+ }
+ 
+diff --git a/src/xrServerEntities/xrServer_Objects_ALife_script2.cpp b/src/xrServerEntities/xrServer_Objects_ALife_script2.cpp
+index 28c829132e..d6c1db8b0b 100644
+--- a/src/xrServerEntities/xrServer_Objects_ALife_script2.cpp
++++ b/src/xrServerEntities/xrServer_Objects_ALife_script2.cpp
+@@ -25,6 +25,23 @@ void CSE_ALifeObjectProjector::script_register(lua_State *L)
+ 	];
+ }
+ 
++static CSE_ALifeHelicopter* cast_alife_helicopter(CSE_Abstract* obj)
++{
++	return obj ? smart_cast<CSE_ALifeHelicopter*>(obj) : nullptr;
++}
++
++static void set_heli_engine_sound(CSE_ALifeHelicopter* heli, const char* snd)
++{
++	if (!heli)
++		return;
++	heli->engine_sound = snd ? snd : "";
++}
++
++static const char* get_heli_engine_sound(const CSE_ALifeHelicopter* heli)
++{
++	return (heli && heli->engine_sound.size()) ? *heli->engine_sound : "";
++}
++
+ void CSE_ALifeHelicopter::script_register(lua_State *L)
+ {
+ 	module(L)[
+@@ -35,6 +52,12 @@ void CSE_ALifeHelicopter::script_register(lua_State *L)
+ 			CSE_Motion,
+ 			CSE_PHSkeleton
+ 		)
++		.def("set_engine_sound", &set_heli_engine_sound)
++		.def("get_engine_sound", &get_heli_engine_sound)
++		.scope()
++		[
++			def("cast_helicopter", &cast_alife_helicopter)
++		]
+ 	];
+ }
+ 
+diff --git a/src/xrServerEntities/xrServer_Objects_script.cpp b/src/xrServerEntities/xrServer_Objects_script.cpp
+index b41514f3a2..847d495180 100644
+--- a/src/xrServerEntities/xrServer_Objects_script.cpp
++++ b/src/xrServerEntities/xrServer_Objects_script.cpp
+@@ -25,6 +25,26 @@ CScriptIniFile *get_spawn_ini(CSE_Abstract *abstract)
+ 	return static_cast<CScriptIniFile*>(&abstract->spawn_ini());
+ }
+ 
++void set_custom_data(CSE_Abstract *abstract, const char* data)
++{
++	if (!abstract)
++		return;
++	abstract->m_ini_string = data ? data : "";
++	xr_delete(abstract->m_ini_file);
++}
++
++void set_startup_animation(CSE_Visual *visual, const char* anim)
++{
++	if (!visual)
++		return;
++	visual->startup_animation = anim ? anim : "";
++}
++
++const char* get_startup_animation(const CSE_Visual *visual)
++{
++	return (visual && visual->startup_animation.size()) ? *visual->startup_animation : "";
++}
++
+ namespace xrServerObjectsScript
+ {
+ 	const char* get_name(const CSE_Abstract* abstract)
+@@ -117,6 +137,7 @@ void CSE_Abstract::script_register(lua_State *L)
+ 			.def			("name",			&xrServerObjectsScript::get_name)
+ 			.def			("clsid",			&BaseType::script_clsid)
+ 			.def			("spawn_ini",		&get_spawn_ini)
++			.def			("set_custom_data",	&set_custom_data)
+ 			.def			("STATE_Read",		&BaseType::STATE_Read, &WrapType::STATE_Read_static)
+ 			.def			("STATE_Write",		&BaseType::STATE_Write, &WrapType::STATE_Write_static)
+ 			.def			("UPDATE_Read",		&BaseType::UPDATE_Read, &WrapType::UPDATE_Read_static)
+@@ -139,6 +160,8 @@ void CSE_Visual::script_register(lua_State *L)
+ 	module(L)[
+ 		class_<CSE_Visual>
+ 			("cse_visual")
++			.def("set_startup_animation",	&set_startup_animation)
++			.def("get_startup_animation",	&get_startup_animation)
+ //			.def(		constructor<>())
+ //			.def(		constructor<const char*>())
+ 	];

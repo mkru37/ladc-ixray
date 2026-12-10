@@ -1,0 +1,55 @@
+--[[ -----------------------------------------------------------------------------------------------
+ File       : ui_mm_opt_video.script
+ Description: options video dialog (adapted for Lost Alpha DC on IX-Ray x64)
+--]] -----------------------------------------------------------------------------------------------
+
+class "opt_video" (CUIWindow)
+
+function opt_video:__init() super()
+end
+
+function opt_video:__finalize()
+end
+
+function opt_video:InitControls(x, y, xml, handler)
+	self:Init(x, y, 738, 416)
+	self:SetAutoDelete(true)
+
+	self.bk = xml:InitFrame("frame", self)
+
+	-- Bottom-to-top order ensures ComboBox dropdowns always render above lower controls
+	xml:InitStatic  ("tab_video:cap_fps_counter",     self)
+	xml:InitCheck   ("tab_video:check_fps_counter",   self)
+
+	xml:InitStatic  ("tab_video:cap_device_active",   self)
+	xml:InitCheck   ("tab_video:check_device_active", self)
+
+	xml:InitStatic  ("tab_video:cap_vsync",           self)
+	xml:InitCheck   ("tab_video:check_vsync",         self)
+
+	xml:InitStatic  ("tab_video:cap_fullscreen",      self)
+	xml:InitCheck   ("tab_video:check_fullscreen",    self)
+
+	xml:InitStatic  ("tab_video:cap_brightness",      self)
+	xml:InitTrackBar("tab_video:track_brightness",    self)
+
+	xml:InitStatic  ("tab_video:cap_contrast",        self)
+	xml:InitTrackBar("tab_video:track_contrast",      self)
+
+	xml:InitStatic  ("tab_video:cap_gamma",           self)
+	xml:InitTrackBar("tab_video:track_gamma",         self)
+
+	xml:InitStatic  ("tab_video:cap_resolution",      self)
+	xml:InitComboBox("tab_video:list_resolution",     self)
+
+	xml:InitStatic  ("tab_video:cap_preset",          self)
+	handler.combo_preset = xml:InitComboBox("tab_video:list_presets", self)
+	handler:Register(handler.combo_preset, "combo_preset")
+
+	xml:InitStatic  ("tab_video:cap_renderer",        self)
+	handler.combo_r2 = xml:InitComboBox("tab_video:list_renderer", self)
+	handler:Register(handler.combo_r2, "combo_r2")
+
+	local btn = xml:Init3tButton("tab_video:btn_advanced", self)
+	handler:Register(btn, "btn_advanced_graphic")
+end

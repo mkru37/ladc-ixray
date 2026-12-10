@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<!-- Quality preset token missing in LA DC -->
+	<string id="Ultra">
+		<text>Ultra</text>
+	</string>
+
+	<!-- Subsection headers -->
+	<string id="st_common_settings">
+		<text>General</text>
+	</string>
+	<string id="st_surface_options">
+		<text>Surface &amp; Textures</text>
+	</string>
+	<string id="st_aa_options">
+		<text>Anti-Aliasing &amp; Scaling</text>
+	</string>
+	<string id="st_lights_options">
+		<text>Lighting</text>
+	</string>
+	<string id="st_sunlight_options">
+		<text>Sunlight &amp; Shadows</text>
+	</string>
+	<string id="st_effects_options">
+		<text>Effects</text>
+	</string>
+	<string id="st_postprocess_options">
+		<text>Postprocessing</text>
+	</string>
+
+	<!-- Basic Video & General -->
+	<string id="ui_rs_device_active">
+		<text>Always active</text>
+	</string>
+	<string id="ui_mm_fps_limit">
+		<text>FPS limit (0 = off)</text>
+	</string>
+	<string id="ui_mm_geometry_lod">
+		<text>Object detail</text>
+	</string>
+	<string id="ui_mm_screenshot_format">
+		<text>Screenshot format</text>
+	</string>
+	<string id="ss_jpg">
+		<text>.jpg</text>
+	</string>
+	<string id="ss_tga">
+		<text>.tga</text>
+	</string>
+	<string id="ss_png">
+		<text>.png</text>
+	</string>
+
+	<!-- Surface -->
+	<string id="ui_mm_r1_detail_textures">
+		<text>Detail textures</text>
+	</string>
+
+	<!-- Anti-Aliasing & Upscaling (DLSS / FSR3 / TAA / SMAA / FXAA / CAS) -->
+	<string id="ui_mm_r_scale_mode">
+		<text>Upscaling</text>
+	</string>
+	<string id="st_filter_point">
+		<text>Point</text>
+	</string>
+	<string id="st_filter_linear">
+		<text>Standard (Linear)</text>
+	</string>
+	<string id="st_filter_dlss">
+		<text>NVIDIA DLSS</text>
+	</string>
+	<string id="st_filter_fsr">
+		<text>AMD FSR 3</text>
+	</string>
+	<string id="st_filter_xess">
+		<text>Intel XeSS</text>
+	</string>
+	<string id="ui_mm_r_scale_preset">
+		<text>Scaling quality</text>
+	</string>
+	<string id="st_scale_native">
+		<text>Native (AA)</text>
+	</string>
+	<string id="st_scale_quality">
+		<text>Quality</text>
+	</string>
+	<string id="st_scale_balanced">
+		<text>Balanced</text>
+	</string>
+	<string id="st_scale_performance">
+		<text>Performance</text>
+	</string>
+	<string id="st_scale_ultraperformance">
+		<text>Ultra Performance</text>
+	</string>
+	<string id="st_scale_custom">
+		<text>Custom</text>
+	</string>
+	<string id="ui_mm_vid_scale">
+		<text>Render scale (%)</text>
+	</string>
+	<string id="ui_mm_cas_sharpening">
+		<text>CAS sharpening (%)</text>
+	</string>
+	<string id="ui_mm_hashed_alpha_test">
+		<text>Hashed alpha test</text>
+	</string>
+	<string id="fxaa">
+		<text>FXAA</text>
+	</string>
+	<string id="smaa">
+		<text>SMAA</text>
+	</string>
+	<string id="taa">
+		<text>TAA</text>
+	</string>
+
+	<!-- Lighting & Sunlight -->
+	<string id="ui_mm_sun_quality">
+		<text>Shadow quality</text>
+	</string>
+	<string id="ui_mm_volumetric_light">
+		<text>Volumetric light</text>
+	</string>
+	<string id="ui_mm_r4_hud_shadows">
+		<text>HUD shadows</text>
+	</string>
+	<string id="ui_mm_r_actor_shadow">
+		<text>Protagonist shadow</text>
+	</string>
+	<string id="ui_mm_lights_details">
+		<text>Extended grass shadows</text>
+	</string>
+	<string id="ui_mm_r2_cloud_shadows">
+		<text>Cloud shadows</text>
+	</string>
+
+	<!-- Effects (GTAO / SSLR / Puddles / Smoke / Wallmarks) -->
+	<string id="ui_mm_gtao">
+		<text>GTAO</text>
+	</string>
+	<string id="ui_mm_sslr_water">
+		<text>Water reflections</text>
+	</string>
+	<string id="ui_mm_r3_volumetric_smoke">
+		<text>Volumetric smoke</text>
+	</string>
+	<string id="ui_mm_puddles">
+		<text>Volumetric puddles</text>
+	</string>
+	<string id="ui_mm_dynamic_wallmarks">
+		<text>Dynamic wallmarks</text>
+	</string>
+
+	<!-- Postprocessing -->
+	<string id="ui_mm_bloom_amount">
+		<text>Bloom intensity</text>
+	</string>
+	<string id="ui_mm_vignette">
+		<text>Vignette</text>
+	</string>
+	<string id="ui_mm_aberration">
+		<text>Chromatic aberration</text>
+	</string>
+	<string id="ui_mm_saturation">
+		<text>Saturation</text>
+	</string>
+	<string id="ui_mm_r4_use_gasmask">
+		<text>Glass mask effect</text>
+	</string>
+	<string id="ui_mm_r2_use_rain_drops">
+		<text>Rain drops on glass</text>
+	</string>
+	<string id="ui_mm_r2_rain_drops_mode">
+		<text>Rain drops style</text>
+	</string>
+	<string id="texture">
+		<text>Texture</text>
+	</string>
+	<string id="procedural">
+		<text>Procedural</text>
+	</string>
+	<string id="ui_mm_dof_reload">
+		<text>DoF on reload</text>
+	</string>
+	<string id="ui_mm_dof_talk">
+		<text>DoF on talk</text>
+	</string>
+	<string id="st_motion_blur_quality">
+		<text>Motion blur quality</text>
+	</string>
+	<string id="st_motion_blur_power">
+		<text>Motion blur power</text>
+	</string>
+
+	<!-- Vehicle Controls -->
+	<string id="kb_grp_vehicle">
+		<text>Vehicle</text>
+	</string>
+	<string id="kb_car_brake">
+		<text>Handbrake</text>
+	</string>
+	<string id="kb_car_transmission_up">
+		<text>Gear up</text>
+	</string>
+	<string id="kb_car_transmission_down">
+		<text>Gear down</text>
+	</string>
+</string_table>

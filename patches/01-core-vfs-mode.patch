@@ -1,0 +1,246 @@
+diff --git a/src/xrCore/EngineExternal.h b/src/xrCore/EngineExternal.h
+index 5f1fdbde08..c99580b9d5 100644
+--- a/src/xrCore/EngineExternal.h
++++ b/src/xrCore/EngineExternal.h
+@@ -64,6 +64,7 @@ enum class EEngineExternalGame
+ 	EnableSaveOnNewGame,
+ 	EnableSuicideByController,
+ 	Enable3DIcons,
++	EnableLostAlphaMode,
+ 	None
+ };
+ 
+@@ -159,6 +160,7 @@ public:
+ 	bool ClearSkyMode() const;
+ 	bool CallOfPripyatMode() const;
+ 	bool ShadowOfChernobylMode() const;
++	bool LostAlphaMode() const { return GetFlag(GameFlags, EEngineExternalGame::EnableLostAlphaMode); }
+ 	EEngineExternalBalance GetBalanceMode() const;
+ 	EEngineExternalBalance GetEffectiveBalanceMode() const;
+ 	Fvector4 GetTalkDof() const;
+diff --git a/src/xrCore/FormatParsers/XML/xrXMLParser.cpp b/src/xrCore/FormatParsers/XML/xrXMLParser.cpp
+index b5f1ae8091..74b4fcefb5 100644
+--- a/src/xrCore/FormatParsers/XML/xrXMLParser.cpp
++++ b/src/xrCore/FormatParsers/XML/xrXMLParser.cpp
+@@ -42,7 +42,7 @@ void CXml::ClearInternal()
+ 	m_Doc.Clear();
+ }
+ 
+-void ParseFile(const char* path, CMemoryWriter& W, IReader *F, CXml* xml )
++void ParseFile(const char* path, CMemoryWriter& W, IReader *F, CXml* xml, bool is_include = false)
+ {
+ 	string4096 str = {};
+ 
+@@ -56,6 +56,11 @@ void ParseFile(const char* path, CMemoryWriter& W, IReader *F, CXml* xml )
+ 			++Directive;
+ 		}
+ 
++		if (is_include && Directive[0] == '<' && Directive[1] == '?' && _strnicmp(Directive, "<?xml", 5) == 0)
++		{
++			continue;
++		}
++
+ 		if (Directive[0] == '#' && strstr(Directive, "#include"))
+ 		{
+ 			string256 inc_name = { };
+@@ -87,7 +92,7 @@ void ParseFile(const char* path, CMemoryWriter& W, IReader *F, CXml* xml )
+ 								R_ASSERT2(false, str);
+ 							}
+ 
+-							ParseFile(path, W, I, xml);
++							ParseFile(path, W, I, xml, true);
+ 							FS.r_close(I);
+ 						}
+ 						else
+@@ -102,7 +107,7 @@ void ParseFile(const char* path, CMemoryWriter& W, IReader *F, CXml* xml )
+ 								R_ASSERT2(false, str);
+ 							}
+ 
+-							ParseFile(path, W, I, xml);
++							ParseFile(path, W, I, xml, true);
+ 							FS.r_close(I);
+ 						}
+ 					}
+@@ -127,7 +132,7 @@ void ParseFile(const char* path, CMemoryWriter& W, IReader *F, CXml* xml )
+ 						xr_sprintf(str_, "XML file[%s] parsing failed. Can't find include file:[%s]", path, inc_name);
+ 						R_ASSERT2(false, str_);
+ 					}
+-					ParseFile(path, W, I, xml);
++					ParseFile(path, W, I, xml, true);
+ 					FS.r_close(I);
+ 				}
+ 			}
+diff --git a/src/xrCore/LocatorAPI.cpp b/src/xrCore/LocatorAPI.cpp
+index 6c1f0f9ee4..51dc5dff28 100644
+--- a/src/xrCore/LocatorAPI.cpp
++++ b/src/xrCore/LocatorAPI.cpp
+@@ -100,6 +100,10 @@ void CLocatorAPI::Register(const char* name, u32 vfs, u32 crc, u32 ptr, u32 size
+ 
+ 	if (I != m_files.end()) 
+ 	{
++		if (vfs != 0xffffffff && I->vfs == 0xffffffff && I->size_real > 0)
++		{
++			return;
++		}
+ 		desc.name		= I->name;
+ 
+ 		// sad but true, performance option
+@@ -281,6 +285,23 @@ void CLocatorAPI::LoadArchive(archive& A, const char* entrypoint)
+ 			xr_strcpy(fs_entry_point, sizeof fs_entry_point, root->m_Path);
+ 		}
+ 		xr_strcat(fs_entry_point, "gamedata\\");
++
++		// Lost Alpha DC mounts headerless .db archives inside gamedata\ into <archive_stem>\ (e.g. gamedata\textures.db0 -> gamedata\textures\)
++		const size_t gd_len = xr_strlen(fs_entry_point);
++		if (A.path.size() > gd_len && _strnicmp(A.path.c_str(), fs_entry_point, gd_len) == 0)
++		{
++			const char* db_ext = strstr(A.path.c_str() + gd_len, ".db");
++			if (db_ext && db_ext > A.path.c_str())
++			{
++				const size_t base_len = static_cast<size_t>(db_ext - A.path.c_str());
++				if (base_len + 2 < sizeof(fs_entry_point))
++				{
++					memcpy(fs_entry_point, A.path.c_str(), base_len);
++					fs_entry_point[base_len] = Platform::kPreferredSeparator[0];
++					fs_entry_point[base_len + 1] = 0;
++				}
++			}
++		}
+ 	}
+ 	if(entrypoint)
+ 		xr_strcpy				(fs_entry_point, sizeof(fs_entry_point), entrypoint);
+@@ -583,6 +604,14 @@ bool CLocatorAPI::Recurse(const char* path)
+ 	size_t newSize = GetScanCacheBuffer()->size();
+ 	if (newSize > oldSize)
+ 	{
++		std::sort(
++			GetScanCacheBuffer()->begin() + oldSize,
++			GetScanCacheBuffer()->begin() + newSize,
++			[](const scan_chache& a, const scan_chache& b)
++			{
++				return _stricmp(a.fileName.c_str(), b.fileName.c_str()) < 0;
++			}
++		);
+ 		for (size_t i = oldSize; i < newSize; i++)
+ 		{
+ 			auto& chache = GetScanCacheBuffer()->at(i);
+diff --git a/src/xrGame/alife_update_manager.cpp b/src/xrGame/alife_update_manager.cpp
+index 4b32a48022..43752bd9e6 100644
+--- a/src/xrGame/alife_update_manager.cpp
++++ b/src/xrGame/alife_update_manager.cpp
+@@ -21,6 +21,7 @@
+ #include "../xrEngine/x_ray.h"
+ #include "restriction_space.h"
+ #include "../xrEngine/string_table.h"
++#include "saved_game_wrapper.h"
+ 
+ using namespace ALife;
+ using namespace luabind; //Alundaio
+@@ -331,7 +332,7 @@ bool CALifeUpdateManager::load_game		(const char* game_name, bool no_assert)
+ {
+ 	{
+ 		string_path				temp,file_name;
+-		xr_strconcat(temp,game_name, IXRAY_DEF_SAVE_EXTENSION);
++		xr_strconcat(temp,game_name, CSavedGameWrapper::save_extension());
+ 		FS.update_path			(file_name,"$game_saves$",temp);
+ 		if (!FS.exist(file_name)) 
+ 		{
+diff --git a/src/xrGame/console_commands.cpp b/src/xrGame/console_commands.cpp
+index bb9bc7b713..4656125c57 100644
+--- a/src/xrGame/console_commands.cpp
++++ b/src/xrGame/console_commands.cpp
+@@ -612,7 +612,7 @@ public:
+ 
+ 	virtual void fill_tips(vecTips& tips, u32 mode)
+ 	{
+-			get_files_list(tips, "$game_saves$", IXRAY_DEF_SAVE_EXTENSION);
++			get_files_list(tips, "$game_saves$", CSavedGameWrapper::save_extension());
+ 	}
+ 
+ };//CCC_ALifeSave
+@@ -667,7 +667,7 @@ public:
+ 
+ 	virtual void fill_tips(vecTips& tips, u32 mode)
+ 	{
+-			get_files_list(tips, "$game_saves$", IXRAY_DEF_SAVE_EXTENSION);
++			get_files_list(tips, "$game_saves$", CSavedGameWrapper::save_extension());
+ 	}
+ 
+ };//CCC_ALifeLoadFrom
+diff --git a/src/xrGame/saved_game_wrapper.cpp b/src/xrGame/saved_game_wrapper.cpp
+index 85a3441546..8fbc52e04b 100644
+--- a/src/xrGame/saved_game_wrapper.cpp
++++ b/src/xrGame/saved_game_wrapper.cpp
+@@ -21,6 +21,11 @@
+ extern const char* alife_section;
+ extern bool valid_saved_game_name(const char* file_name);
+ 
++const char* CSavedGameWrapper::save_extension		()
++{
++	return EngineExternal().LostAlphaMode() ? ".sav" : IXRAY_DEF_SAVE_EXTENSION;
++}
++
+ const char* CSavedGameWrapper::saved_game_full_name	(const char* saved_game_name, string_path& result, const char* extension)
+ {
+ 	string_path					temp;
+@@ -32,7 +37,7 @@ const char* CSavedGameWrapper::saved_game_full_name	(const char* saved_game_name
+ bool CSavedGameWrapper::saved_game_exist		(const char* saved_game_name)
+ {
+ 	string_path					file_name;
+-	return FS.exist(saved_game_full_name(saved_game_name, file_name, IXRAY_DEF_SAVE_EXTENSION));
++	return FS.exist(saved_game_full_name(saved_game_name, file_name, save_extension()));
+ }
+ 
+ bool CSavedGameWrapper::valid_saved_game		(IReader &stream)
+@@ -52,7 +57,7 @@ bool CSavedGameWrapper::valid_saved_game		(IReader &stream)
+ bool CSavedGameWrapper::valid_saved_game		(const char* saved_game_name)
+ {
+ 	string_path					file_name;
+-	if (!FS.exist(saved_game_full_name(saved_game_name, file_name, IXRAY_DEF_SAVE_EXTENSION)))
++	if (!FS.exist(saved_game_full_name(saved_game_name, file_name, save_extension())))
+ 		return false;
+ 
+ 	IReader						*stream = FS.r_open(file_name);
+@@ -68,7 +73,7 @@ xr_string CSavedGameWrapper::FindLatest()
+ 	FS.rescan_pathes(false);
+ 
+ 	string32 Mask;
+-	xr_strconcat(Mask, "*", IXRAY_DEF_SAVE_EXTENSION);
++	xr_strconcat(Mask, "*", save_extension());
+ 
+ 	FS_FileSet Files;
+ 	FS.file_list(Files, "$game_saves$", FS_ListFiles | FS_RootOnly | FS_ClampExt, Mask);
+@@ -99,7 +104,7 @@ xr_string CSavedGameWrapper::FindLatest()
+ CSavedGameWrapper::CSavedGameWrapper			(const char* saved_game_name)
+ {
+ 	string_path					file_name;
+-    saved_game_full_name(saved_game_name, file_name, IXRAY_DEF_SAVE_EXTENSION);
++    saved_game_full_name(saved_game_name, file_name, save_extension());
+ 
+     R_ASSERT3(FS.exist(file_name), "There is no saved game ", saved_game_name);
+ 
+diff --git a/src/xrGame/saved_game_wrapper.h b/src/xrGame/saved_game_wrapper.h
+index ac275660d6..588caa0d25 100644
+--- a/src/xrGame/saved_game_wrapper.h
++++ b/src/xrGame/saved_game_wrapper.h
+@@ -25,6 +25,7 @@ private:
+ 
+ public:
+ 							CSavedGameWrapper	(const char* saved_game_name);
++	static	const char*			save_extension		();
+ 	static	const char*			saved_game_full_name(const char* saved_game_name, string_path& result, const char* extension);
+ 	static	bool			saved_game_exist	(const char* saved_game_name);
+ 	static	bool			valid_saved_game	(IReader &stream);
+diff --git a/src/xrGame/saved_game_wrapper_script.cpp b/src/xrGame/saved_game_wrapper_script.cpp
+index 2ceb048080..0ca4d13d64 100644
+--- a/src/xrGame/saved_game_wrapper_script.cpp
++++ b/src/xrGame/saved_game_wrapper_script.cpp
+@@ -22,7 +22,7 @@ xrTime CSavedGameWrapper__game_time		(const CSavedGameWrapper *self_)
+ 
+ const char* CSavedGameWrapper__save_extension()
+ {
+-	return IXRAY_DEF_SAVE_EXTENSION;
++	return CSavedGameWrapper::save_extension();
+ }
+ 
+ #pragma optimize("s",on)

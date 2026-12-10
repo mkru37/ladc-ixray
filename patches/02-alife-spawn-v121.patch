@@ -1,0 +1,1028 @@
+diff --git a/src/xrGame/alife_spawn_registry.cpp b/src/xrGame/alife_spawn_registry.cpp
+index 0ad9a39b0d..0868dd5e59 100644
+--- a/src/xrGame/alife_spawn_registry.cpp
++++ b/src/xrGame/alife_spawn_registry.cpp
+@@ -165,37 +165,8 @@ void CALifeSpawnRegistry::load				(IReader &file_stream, xrGUID *save_guid)
+ 	chunk->close				();
+ 	R_ASSERT2					(!save_guid || (*save_guid == header().guid()) || ignore_save_incompatibility(),"Saved game doesn't correspond to the spawn : DELETE SAVED GAME!");
+ 
+-	chunk						= file_stream.open_chunk(1);
+-	m_spawns.load				(*chunk);
+-	chunk->close				();
+-
+-#if 0
+-	SPAWN_GRAPH::vertex_iterator			I = m_spawns.vertices().begin();
+-	SPAWN_GRAPH::vertex_iterator			E = m_spawns.vertices().end();
+-	for ( ; I != E; ++I) {
+-		luabind::wrap_base		*base = smart_cast<luabind::wrap_base*>(&(*I).second->data()->object());
+-		if (!base)
+-			continue;
+-
+-		if (xr_strcmp((*I).second->data()->object().name_replace(),"rostok_stalker_outfit"))
+-			continue;
+-
+-		dummy					*_dummy = (dummy*)((void*)base->m_self.m_impl);
+-		lua_State				**_state = &_dummy->state;
+-		Msg						("0x%08x",*(int*)&_state);
+-		break;
+-	}
+-#endif
+-
+-	chunk						= file_stream.open_chunk(2);
+-	load_data					(m_artefact_spawn_positions,*chunk);
+-	chunk->close				();
+-
+-	chunk						= file_stream.open_chunk(3);
+-	R_ASSERT2					(chunk,"Spawn version mismatch - REBUILD SPAWN!");
+-	ai().patrol_path_storage	(*chunk);
+-	chunk->close				();
+-
++	// Load game graph and patrol paths BEFORE m_spawns.load() so script STATE_Read callbacks
++	// (e.g. Lost Alpha smart_terrain.script) can safely query ai().game_graph() and patrol paths.
+ 	VERIFY						(!m_chunk);
+ 	m_chunk						= file_stream.open_chunk(4);
+ 	if (!m_chunk)
+@@ -212,6 +183,19 @@ void CALifeSpawnRegistry::load				(IReader &file_stream, xrGUID *save_guid)
+ 
+ 	R_ASSERT2					((header().graph_guid() == ai().game_graph().header().guid()) || ignore_save_incompatibility(),"Spawn doesn't correspond to the graph : REBUILD SPAWN!");
+ 
++	chunk						= file_stream.open_chunk(3);
++	R_ASSERT2					(chunk,"Spawn version mismatch - REBUILD SPAWN!");
++	ai().patrol_path_storage	(*chunk);
++	chunk->close				();
++
++	chunk						= file_stream.open_chunk(1);
++	m_spawns.load				(*chunk);
++	chunk->close				();
++
++	chunk						= file_stream.open_chunk(2);
++	load_data					(m_artefact_spawn_positions,*chunk);
++	chunk->close				();
++
+ 	build_story_spawns			();
+ 
+ 	build_root_spawns			();
+diff --git a/src/xrGame/alife_storage_manager.cpp b/src/xrGame/alife_storage_manager.cpp
+index 788feb70f6..d52ff67207 100644
+--- a/src/xrGame/alife_storage_manager.cpp
++++ b/src/xrGame/alife_storage_manager.cpp
+@@ -35,14 +35,15 @@ void CALifeStorageManager::save(const char* save_name_no_check, bool update_name
+ {
+ 	const char* game_saves_path		= FS.get_path("$game_saves$")->m_Path;
+ 
++	const char* save_ext			= CSavedGameWrapper::save_extension();
+ 	string_path					save_name;
+-	strncpy_s					(save_name, sizeof(save_name), save_name_no_check, sizeof(save_name)-5-xr_strlen(IXRAY_DEF_SAVE_EXTENSION)-xr_strlen(game_saves_path));
++	strncpy_s					(save_name, sizeof(save_name), save_name_no_check, sizeof(save_name)-5-xr_strlen(save_ext)-xr_strlen(game_saves_path));
+ 
+ 	string_path					saveBackup;
+ 	xr_strcpy					(saveBackup,m_save_name);
+ 	if (save_name[0])
+ 	{
+-		xr_strconcat(m_save_name, save_name, IXRAY_DEF_SAVE_EXTENSION);
++		xr_strconcat(m_save_name, save_name, save_ext);
+ 	}
+ 	else
+ 	{
+@@ -77,6 +78,20 @@ void CALifeStorageManager::save(const char* save_name_no_check, bool update_name
+ 		objects().save(stream);
+ 		registry().save(stream);
+ 
++		// Lost Alpha DC CStoreHouse persistent Lua store chunk (STORE_CHUNK_DATA = 0x0006)
++		if (EngineExternal().LostAlphaMode() && pSettings->section_exist("lost_alpha_cfg") && pSettings->line_exist("lost_alpha_cfg", "on_save_store_callback"))
++		{
++			luabind::functor<const char*> la_save_store;
++			const char* fn = pSettings->r_string("lost_alpha_cfg", "on_save_store_callback");
++			if (ai().script_engine().functor<const char*>(fn, la_save_store))
++			{
++				const char* store_str = la_save_store();
++				stream.open_chunk(0x0006);
++				stream.w_stringZ(store_str ? store_str : "");
++				stream.close_chunk();
++			}
++		}
++
+ 		source_count = stream.tell();
+ 		void* source_data = stream.pointer();
+ 		dest_count = rtc_csize(source_count);
+@@ -140,15 +155,53 @@ void CALifeStorageManager::load(void* buffer, const u32& buffer_size, const char
+ 	CALifeObjectRegistry::OBJECT_REGISTRY::iterator	B = objects().objects().begin();
+ 	CALifeObjectRegistry::OBJECT_REGISTRY::iterator	E = objects().objects().end();
+ 	CALifeObjectRegistry::OBJECT_REGISTRY::iterator	I;
++	u32 repaired_positions = 0;
+ 	for (I = B; I != E; ++I) {
+-		ALife::_OBJECT_ID id = (*I).second->ID;
+-		(*I).second->ID = server().PerformIDgen(id);
+-		VERIFY(id == (*I).second->ID);
+-		register_object((*I).second, false);
++		CSE_ALifeDynamicObject* obj = (*I).second;
++		if (EngineExternal().LostAlphaMode() &&
++			obj->ID_Parent == ALife::_OBJECT_ID(-1) &&
++			obj->m_tSpawnID != ALife::_SPAWN_ID(-1) &&
++			(!_valid(obj->o_Position) || obj->o_Position.magnitude() > 100000.f))
++		{
++			if (const auto* vertex = spawns().spawns().vertex(obj->m_tSpawnID))
++			{
++				const CSE_Abstract& spawn_obj = vertex->data()->object();
++				obj->o_Position = spawn_obj.o_Position;
++				if (CSE_ALifeInventoryItem* inv_item = smart_cast<CSE_ALifeInventoryItem*>(obj))
++					inv_item->State.position = spawn_obj.o_Position;
++				++repaired_positions;
++			}
++		}
++		ALife::_OBJECT_ID id = obj->ID;
++		obj->ID = server().PerformIDgen(id);
++		VERIFY(id == obj->ID);
++		register_object(obj, false);
++	}
++	if (repaired_positions > 0)
++	{
++		Msg("* [LA_SAVE_FIX] Restored %u corrupted world item positions from all.spawn", repaired_positions);
+ 	}
+ 
+ 	registry().load(source);
+ 
++	// Lost Alpha DC CStoreHouse persistent Lua store chunk (STORE_CHUNK_DATA = 0x0006)
++	if (EngineExternal().LostAlphaMode() && pSettings->section_exist("lost_alpha_cfg") && pSettings->line_exist("lost_alpha_cfg", "on_load_store_callback"))
++	{
++		if (IReader* store_chunk = source.open_chunk(0x0006))
++		{
++			xr_string store_str;
++			store_chunk->r_stringZ(store_str);
++			store_chunk->close();
++
++			luabind::functor<void> la_load_store;
++			const char* fn = pSettings->r_string("lost_alpha_cfg", "on_load_store_callback");
++			if (ai().script_engine().functor<void>(fn, la_load_store))
++			{
++				la_load_store(store_str.c_str());
++			}
++		}
++	}
++
+ 	can_register_objects(true);
+ 
+ 	for (I = B; I != E; ++I)
+@@ -164,8 +217,9 @@ bool CALifeStorageManager::load(const char* save_name_no_check)
+ {
+ 	const char* game_saves_path		= FS.get_path("$game_saves$")->m_Path;
+ 
++	const char* save_ext			= CSavedGameWrapper::save_extension();
+ 	string_path					save_name;
+-	strncpy_s					(save_name, sizeof(save_name), save_name_no_check, sizeof(save_name)-5-xr_strlen(IXRAY_DEF_SAVE_EXTENSION)-xr_strlen(game_saves_path));
++	strncpy_s					(save_name, sizeof(save_name), save_name_no_check, sizeof(save_name)-5-xr_strlen(save_ext)-xr_strlen(game_saves_path));
+ 
+ 	CTimer timer;
+ 	timer.Start();
+@@ -181,7 +235,7 @@ bool CALifeStorageManager::load(const char* save_name_no_check)
+ 	}
+ 	else
+ 	{
+-		xr_strconcat(m_save_name, save_name, IXRAY_DEF_SAVE_EXTENSION);
++		xr_strconcat(m_save_name, save_name, save_ext);
+ 	}
+ 
+ 	string_path file_name;
+@@ -210,7 +264,7 @@ bool CALifeStorageManager::load(const char* save_name_no_check)
+ 	}
+ 
+ 	string512					temp;
+-	xr_strconcat(temp, g_pStringTable->translate("st_loading_saved_game").c_str(), " \"", save_name, IXRAY_DEF_SAVE_EXTENSION, "\"");
++	xr_strconcat(temp, g_pStringTable->translate("st_loading_saved_game").c_str(), " \"", save_name, save_ext, "\"");
+ 	g_pGamePersistent->SetLoadStageTitle(temp);
+ 	g_pGamePersistent->LoadTitle();
+ 
+diff --git a/src/xrGame/alife_trader_abstract.cpp b/src/xrGame/alife_trader_abstract.cpp
+index 52df3964ba..4b52855a28 100644
+--- a/src/xrGame/alife_trader_abstract.cpp
++++ b/src/xrGame/alife_trader_abstract.cpp
+@@ -10,6 +10,7 @@
+ #include "xrServer_Objects_ALife_Monsters.h"
+ #include "alife_simulator.h"
+ #include "specific_character.h"
++#include "xrServer_Objects_ALife_Items.h"
+ #include "ai_space.h"
+ #include "alife_object_registry.h"
+ #include "ai_debug.h"
+@@ -63,11 +64,169 @@ void CSE_ALifeTraderAbstract::spawn_supplies()
+ 		{
+ 			CSpecificCharacter selected_char;
+ 			selected_char.Load(m_SpecificCharacter);
++
++			// Lost Alpha DC XML-based supplies (<item>, <include>, <random_select>)
++			const SSpecificCharacterSupplies& sup = selected_char.Supplies();
++			if (!sup.m_items.empty() || !sup.m_templates.empty() || !sup.m_selects.empty())
++			{
++				spawn_supplies(dynamic_object, sup);
++			}
++
++			// Legacy LTX-based supplies
+ 			dynamic_object->spawn_supplies(selected_char.SupplySpawn());
+ 		}
+ 	}
+ }
+ 
++void CSE_ALifeTraderAbstract::SpawnTemplate(CSE_ALifeDynamicObject* dynamic_object, const SSpecificCharacterSupplies::TemplateRef& defn)
++{
++	static int nestLevel = 0;
++	if (nestLevel >= 30)
++	{
++		Msg("! [LA] Supply template recursion limit exceeded for '%s'", *defn.name);
++		return;
++	}
++
++	++nestLevel;
++	CSpecificCharacterSupplyTemplate tmpl;
++	tmpl.Load(defn.name);
++
++	for (int i = 0; i < defn.count; ++i)
++	{
++		if (defn.probability >= 1.f || ::Random.randF(1.f) < defn.probability)
++		{
++			spawn_supplies(dynamic_object, tmpl.Supplies());
++		}
++	}
++	--nestLevel;
++}
++
++static void SpawnSupplyAmmo(CSE_ALifeDynamicObject* dynamic_object, const SSpecificCharacterSupplies::Item::AmmoDef& ammoDefn)
++{
++	if (!ammoDefn.section.empty() && ammoDefn.spawnCount > 0 && pSettings->section_exist(ammoDefn.section.c_str()))
++	{
++		for (int j = 0; j < ammoDefn.spawnCount; ++j)
++		{
++			dynamic_object->alife().spawn_item(
++				ammoDefn.section.c_str(),
++				dynamic_object->o_Position,
++				dynamic_object->m_tNodeID,
++				dynamic_object->m_tGraphID,
++				dynamic_object->ID);
++		}
++	}
++}
++
++void CSE_ALifeTraderAbstract::SpawnItem(CSE_ALifeDynamicObject* dynamic_object, const SSpecificCharacterSupplies::Item& defn)
++{
++	if (!defn.section.size() || !pSettings->section_exist(defn.section.c_str()))
++	{
++		Msg("! [LA] Missing supply item section [%s] for npc [%s]", defn.section.size() ? *defn.section : "<empty>", dynamic_object->name());
++		return;
++	}
++
++	for (int i = 0; i < defn.count; ++i)
++	{
++		if (defn.probability >= 1.f || ::Random.randF(1.f) < defn.probability)
++		{
++			CSE_Abstract* E = dynamic_object->alife().spawn_item(
++				defn.section.c_str(),
++				dynamic_object->o_Position,
++				dynamic_object->m_tNodeID,
++				dynamic_object->m_tGraphID,
++				dynamic_object->ID);
++
++			if (!E)
++				continue;
++
++			if (CSE_ALifeInventoryItem* item = E->cast_inventory_item())
++			{
++				item->m_fCondition = defn.condition;
++				for (const shared_str& upgr : defn.upgrades)
++				{
++					item->add_upgrade(upgr);
++				}
++			}
++
++			if (CSE_ALifeItemWeapon* W = E->cast_item_weapon())
++			{
++				if (defn.hasScope && W->m_scope_status == ALife::eAddonAttachable)
++					W->m_addon_flags.set(CSE_ALifeItemWeapon::eWeaponAddonScope, TRUE);
++				if (defn.hasSilencer && W->m_silencer_status == ALife::eAddonAttachable)
++					W->m_addon_flags.set(CSE_ALifeItemWeapon::eWeaponAddonSilencer, TRUE);
++				if (defn.hasLauncher && W->m_grenade_launcher_status == ALife::eAddonAttachable)
++					W->m_addon_flags.set(CSE_ALifeItemWeapon::eWeaponAddonGrenadeLauncher, TRUE);
++
++				if (defn.ammo.idx > 0)
++				{
++					W->a_ammo_type.MagazinedType = static_cast<u8>(defn.ammo.idx);
++				}
++				if (defn.ammo.rounds >= 0)
++				{
++					W->a_elapsed.MagazineElapsed = static_cast<u16>(std::min<int>(W->get_ammo_magsize(), defn.ammo.rounds));
++				}
++				SpawnSupplyAmmo(dynamic_object, defn.ammo);
++
++				if (CSE_ALifeItemWeaponMagazinedWGL* WGL = E->cast_item_weapon_magazined_wgl())
++				{
++					if (defn.grenade.idx > 0)
++					{
++						WGL->a_ammo_type.GrenadeType = static_cast<u8>(defn.grenade.idx);
++					}
++					if (defn.grenade.rounds >= 0)
++					{
++						WGL->a_elapsed.GrenadesElapsed = static_cast<u16>(defn.grenade.rounds);
++					}
++					SpawnSupplyAmmo(dynamic_object, defn.grenade);
++				}
++			}
++		}
++	}
++}
++
++void CSE_ALifeTraderAbstract::spawn_supplies(
++	CSE_ALifeDynamicObject* dynamic_object,
++	const SSpecificCharacterSupplies::ITEMS& items,
++	const SSpecificCharacterSupplies::TEMPLATES& templates)
++{
++	for (const auto& tmplRef : templates)
++	{
++		SpawnTemplate(dynamic_object, tmplRef);
++	}
++	for (const auto& item : items)
++	{
++		SpawnItem(dynamic_object, item);
++	}
++}
++
++void CSE_ALifeTraderAbstract::spawn_supplies(CSE_ALifeDynamicObject* dynamic_object, const SSpecificCharacterSupplies& supplies)
++{
++	spawn_supplies(dynamic_object, supplies.m_items, supplies.m_templates);
++	for (const auto& select : supplies.m_selects)
++	{
++		if (select.options.empty() || select.totalWeight <= 0.f)
++			continue;
++
++		for (int i = 0; i < select.count; ++i)
++		{
++			if (!fsimilar(select.probability, 1.f) && ::Random.randF(1.f) > select.probability)
++				continue;
++
++			float rnd = ::Random.randF(select.totalWeight);
++			float current = 0.f;
++			for (const auto& opt : select.options)
++			{
++				current += opt.weight;
++				if (current >= rnd)
++				{
++					spawn_supplies(dynamic_object, opt.items, opt.templates);
++					break;
++				}
++			}
++		}
++	}
++}
++
+ void CSE_ALifeTraderAbstract::vfInitInventory()
+ {
+ }
+diff --git a/src/xrGame/xrgame_dll_detach.cpp b/src/xrGame/xrgame_dll_detach.cpp
+index 3808fcb6a6..89f68948e6 100644
+--- a/src/xrGame/xrgame_dll_detach.cpp
++++ b/src/xrGame/xrgame_dll_detach.cpp
+@@ -52,6 +52,8 @@ void init_game_globals()
+ 	};
+ 	CCharacterInfo::InitInternal					();
+ 	CSpecificCharacter::InitInternal				();
++	if (pSettings->section_exist("profiles") && pSettings->line_exist("profiles", "supplies_template_files"))
++		CSpecificCharacterSupplyTemplate::InitInternal();
+ 	CHARACTER_COMMUNITY::InitInternal				();
+ 	CHARACTER_RANK::InitInternal					();
+ 	CHARACTER_REPUTATION::InitInternal				();
+@@ -94,6 +96,8 @@ void clean_game_globals()
+ 	
+ 	CSpecificCharacter::DeleteSharedData			();
+ 	CSpecificCharacter::DeleteIdToIndexData			();
++	CSpecificCharacterSupplyTemplate::DeleteSharedData();
++	CSpecificCharacterSupplyTemplate::DeleteIdToIndexData();
+ 
+ 	CHARACTER_COMMUNITY::DeleteIdToIndexData		();
+ 	CHARACTER_RANK::DeleteIdToIndexData				();
+diff --git a/src/xrServerEntities/character_supplies.cpp b/src/xrServerEntities/character_supplies.cpp
+new file mode 100644
+index 0000000000..e27a22d5d0
+--- /dev/null
++++ b/src/xrServerEntities/character_supplies.cpp
+@@ -0,0 +1,187 @@
++#include "StdAfx.h"
++#include "character_supplies.h"
++
++static int ItemIndexOf(const char* haystack, const char* needle)
++{
++	int j = 0;
++	string128 item;
++	_GetItem(haystack, j, item);
++	while (xr_strlen(item) > 0)
++	{
++		if (xr_strcmp(item, needle) == 0)
++		{
++			return j;
++		}
++		_GetItem(haystack, ++j, item);
++	}
++	return -1;
++}
++
++static bool IsSupplyBool(const char* B)
++{
++	return B && (xr_strcmp(B, "1") == 0 || xr_strcmp(B, "true") == 0 || xr_strcmp(B, "on") == 0 || xr_strcmp(B, "yes") == 0);
++}
++
++static void LoadAmmoDefn(
++	CUIXml* pXML,
++	XML_NODE* itemNode,
++	SSpecificCharacterSupplies::Item::AmmoDef& defn,
++	const char* attrLeft,
++	const char* attrSect,
++	const char* attrIdx,
++	const char* attrSpawn,
++	const char* sect,
++	const char* opt)
++{
++	defn.rounds = pXML->ReadAttribInt(itemNode, attrLeft, -1);
++	defn.section = pXML->ReadAttrib(itemNode, attrSect, "");
++	defn.idx = pXML->ReadAttribInt(itemNode, attrIdx, 0);
++	const char* ammoClass = (sect && pSettings->section_exist(sect)) ? READ_IF_EXISTS(pSettings, r_string, sect, opt, "") : "";
++	if (ammoClass && ammoClass[0])
++	{
++		if (defn.section.length() > 1 && defn.idx == 0)
++		{
++			defn.idx = ItemIndexOf(ammoClass, defn.section.c_str());
++			if (defn.idx == -1)
++			{
++				defn.idx = 0;
++			}
++		}
++		else
++		{
++			string128 buf;
++			defn.section = _GetItem(ammoClass, defn.idx, buf);
++			if (defn.section.empty())
++			{
++				defn.section = _GetItem(ammoClass, 0, buf);
++			}
++		}
++	}
++	defn.spawnCount = pXML->ReadAttribInt(itemNode, attrSpawn, 0);
++}
++
++void SSpecificCharacterSupplies::LoadSupplies(CUIXml* pXML, XML_NODE* supplies, ITEMS& items, TEMPLATES& templates)
++{
++	int itemsNum = pXML->GetNodesNum(supplies, "item");
++	for (int i = 0; i < itemsNum; i++)
++	{
++		XML_NODE* itemNode = pXML->NavigateToNode(supplies, "item", i);
++		if (!itemNode) continue;
++
++		Item item;
++		item.section = pXML->ReadAttrib(itemNode, "s", "");
++		if (item.section.size() == 0) item.section = pXML->Read(itemNode, "");
++		if (item.section.size() == 0) continue;
++
++		item.count = pXML->ReadAttribInt(itemNode, "qty", 1);
++		item.probability = pXML->ReadAttribFlt(itemNode, "prob", 1.f);
++		item.condition = pXML->ReadAttribFlt(itemNode, "cond", 1.f);
++		item.hasScope = IsSupplyBool(pXML->ReadAttrib(itemNode, "scope", ""));
++		item.hasLauncher = IsSupplyBool(pXML->ReadAttrib(itemNode, "launcher", ""));
++		item.hasSilencer = IsSupplyBool(pXML->ReadAttrib(itemNode, "silencer", ""));
++		LoadAmmoDefn(pXML, itemNode, item.ammo,    "ammo_left", "ammo_s", "ammo_idx", "w_ammo", item.section.c_str(), "ammo_class");
++		LoadAmmoDefn(pXML, itemNode, item.grenade, "gren_left", "gren_s", "gren_idx", "w_gren", item.section.c_str(), "grenade_class");
++
++		const char* upgrades = pXML->ReadAttrib(itemNode, "upgrades", "");
++		int upgrNum = _GetItemCount(upgrades);
++		for (int j = 0; j < upgrNum; j++)
++		{
++			string256 upgr;
++			_GetItem(upgrades, j, upgr);
++			if (xr_strlen(upgr) > 0)
++			{
++				item.upgrades.push_back(upgr);
++			}
++		}
++		items.push_back(item);
++	}
++
++	itemsNum = pXML->GetNodesNum(supplies, "include");
++	for (int i = 0; i < itemsNum; i++)
++	{
++		XML_NODE* itemNode = pXML->NavigateToNode(supplies, "include", i);
++		if (!itemNode) continue;
++
++		TemplateRef tmplRef;
++		tmplRef.name = pXML->ReadAttrib(itemNode, "id", "");
++		if (tmplRef.name.size() == 0)
++		{
++			tmplRef.name = pXML->Read(itemNode, "");
++		}
++		if (tmplRef.name.size() > 0)
++		{
++			tmplRef.count = pXML->ReadAttribInt(itemNode, "qty", 1);
++			tmplRef.probability = pXML->ReadAttribFlt(itemNode, "prob", 1.f);
++			templates.push_back(tmplRef);
++		}
++	}
++}
++
++void SSpecificCharacterSupplies::LoadSupplies(CUIXml* pXML, XML_NODE* supplies)
++{
++	LoadSupplies(pXML, supplies, m_items, m_templates);
++
++	int selectNum = pXML->GetNodesNum(supplies, "random_select");
++	for (int i = 0; i < selectNum; i++)
++	{
++		XML_NODE* selectNode = pXML->NavigateToNode(supplies, "random_select", i);
++		if (!selectNode) continue;
++
++		RandomSelect selectDef;
++		selectDef.totalWeight = 0.f;
++		selectDef.count = pXML->ReadAttribInt(selectNode, "qty", 1);
++		selectDef.probability = pXML->ReadAttribFlt(selectNode, "prob", 1.f);
++
++		int optionNum = pXML->GetNodesNum(selectNode, "opt");
++		for (int j = 0; j < optionNum; j++)
++		{
++			XML_NODE* optionNode = pXML->NavigateToNode(selectNode, "opt", j);
++			if (!optionNode) continue;
++
++			RandomSelect::Option optionDef;
++			optionDef.weight = pXML->ReadAttribFlt(optionNode, "w", 1.f);
++			LoadSupplies(pXML, optionNode, optionDef.items, optionDef.templates);
++
++			selectDef.options.push_back(optionDef);
++			selectDef.totalWeight += optionDef.weight;
++		}
++		m_selects.push_back(selectDef);
++	}
++}
++
++void CSpecificCharacterSupplyTemplate::InitXmlIdToIndex()
++{
++	if (!id_to_index::tag_name)
++		id_to_index::tag_name = "template";
++	if (!id_to_index::file_str)
++		id_to_index::file_str = READ_IF_EXISTS(pSettings, r_string, "profiles", "supplies_template_files", "");
++}
++
++void CSpecificCharacterSupplyTemplate::Load(shared_str id)
++{
++	R_ASSERT(id.size());
++	m_OwnId = id;
++	inherited_shared::load_shared(m_OwnId, nullptr);
++}
++
++void CSpecificCharacterSupplyTemplate::load_shared(const char*)
++{
++	const ITEM_DATA* item_data = id_to_index::GetById(m_OwnId, true);
++	if (!item_data)
++	{
++		Msg("! [LA] Missing character supply template: %s", *m_OwnId);
++		return;
++	}
++	CUIXml* pXML = item_data->_xml;
++	pXML->SetLocalRoot(pXML->GetRoot());
++	XML_NODE* item_node = pXML->NavigateToNode(id_to_index::tag_name, item_data->pos_in_file);
++	if (item_node)
++	{
++		get_sd()->m_supplies.LoadSupplies(pXML, item_node);
++	}
++}
++
++const SSpecificCharacterSupplies& CSpecificCharacterSupplyTemplate::Supplies() const
++{
++	return get_sd()->m_supplies;
++}
+diff --git a/src/xrServerEntities/character_supplies.h b/src/xrServerEntities/character_supplies.h
+new file mode 100644
+index 0000000000..15d807d27c
+--- /dev/null
++++ b/src/xrServerEntities/character_supplies.h
+@@ -0,0 +1,87 @@
++#pragma once
++
++#include "shared_data.h"
++#include "xml_str_id_loader.h"
++
++//////////////////////////////////////////////////////////////////////////
++// Supply definition for specific characters (Lost Alpha DC XML supplies)
++//////////////////////////////////////////////////////////////////////////
++struct SSpecificCharacterSupplies
++{
++	struct Item
++	{
++		struct AmmoDef
++		{
++			int rounds = -1;
++			xr_string section;
++			int idx = 0;
++			int spawnCount = 0;
++		};
++
++		shared_str section;
++		int count = 1;
++		float probability = 1.f;
++		float condition = 1.f;
++		bool hasLauncher = false;
++		bool hasScope = false;
++		bool hasSilencer = false;
++		xr_vector<shared_str> upgrades;
++
++		AmmoDef ammo, grenade;
++	};
++
++	struct TemplateRef
++	{
++		shared_str name;
++		int count = 1;
++		float probability = 1.f;
++	};
++	typedef xr_vector<Item>			ITEMS;
++	typedef xr_vector<TemplateRef>	TEMPLATES;
++
++	struct RandomSelect
++	{
++		struct Option
++		{
++			float weight = 1.f;
++			ITEMS items;
++			TEMPLATES templates;
++		};
++		float totalWeight = 0.f;
++		xr_vector<Option> options;
++		int count = 1;
++		float probability = 1.f;
++	};
++	typedef xr_vector<RandomSelect>	SELECTS;
++
++	ITEMS m_items;
++	TEMPLATES m_templates;
++	SELECTS m_selects;
++
++	void LoadSupplies(CUIXml* pXML, XML_NODE* supplies);
++	void LoadSupplies(CUIXml* pXML, XML_NODE* supplies, ITEMS& items, TEMPLATES& templates);
++};
++
++struct SSpecificCharacterSupplyTemplateData : CSharedResource
++{
++	SSpecificCharacterSupplies m_supplies;
++};
++
++class CSpecificCharacterSupplyTemplate :
++	public CSharedClass<SSpecificCharacterSupplyTemplateData, shared_str, false>,
++	public CXML_IdToIndex<CSpecificCharacterSupplyTemplate>
++{
++	typedef CSharedClass<SSpecificCharacterSupplyTemplateData, shared_str, false>	inherited_shared;
++	typedef CXML_IdToIndex<CSpecificCharacterSupplyTemplate>						id_to_index;
++	friend id_to_index;
++
++	shared_str m_OwnId;
++
++protected:
++	virtual void load_shared(const char*);
++	static void InitXmlIdToIndex();
++
++public:
++	virtual void Load(shared_str id);
++	const SSpecificCharacterSupplies& Supplies() const;
++};
+diff --git a/src/xrServerEntities/clsid_game.h b/src/xrServerEntities/clsid_game.h
+index a295e8338c..12c5f327a2 100644
+--- a/src/xrServerEntities/clsid_game.h
++++ b/src/xrServerEntities/clsid_game.h
+@@ -249,4 +249,20 @@
+ 
+ #define CLSID_SMART_TERRAIN				MK_CLSID('S','M','R','T','T','R','R','N')
+ #define CLSID_SMART_COVER				MK_CLSID('S','M','R','T','_','C','_','S')
+-#define CLSID_SIM_FACTION				MK_CLSID('S','F','A','C','T','I','O','N')
+\ No newline at end of file
++#define CLSID_SIM_FACTION				MK_CLSID('S','F','A','C','T','I','O','N')
++
++// Lost Alpha DC extensions
++#define CLSID_AI_SWAMPBEAST				MK_CLSID('A','I','_','S','W','A','M','P')
++#define CLSID_AI_GHOSTBOSS				MK_CLSID('A','I','_','G','H','O','S','T')
++#define CLSID_AI_KARLIK					MK_CLSID('A','I','_','K','A','R','L','K')
++#define CLSID_W_ARTEFACT				MK_CLSID('W','A','R','T','E','F','C','T')
++#define CLSID_OBJECT_W_ZOOMABLE			MK_CLSID('W','_','Z','O','O','M',' ',' ')
++#define CLSID_OBJECT_W_FIRE				MK_CLSID('W','_','F','I','R','E','B','L')
++#define CLSID_OBJECT_W_MOUNTED			MK_CLSID('W','_','M','O','U','N','T','D')
++#define CLSID_OBJECT_W_TURRET			MK_CLSID('W','_','T','U','R','R','E','T')
++#define CLSID_Z_FOG						MK_CLSID('Z','_','R','U','S','T','Y','F')
++#define CLSID_Z_MINEF					MK_CLSID('Z','_','M','I','N','E','_','F')
++#define CLSID_AF_DET_SIMPLE				MK_CLSID('D','_','S','A','F','D','E','T')
++#define CLSID_AF_DET_ADV				MK_CLSID('D','_','A','A','F','D','E','T')
++#define CLSID_AF_DET_ELITE				MK_CLSID('D','_','E','A','F','D','E','T')
++#define CLSID_IITEM_BATTERY				MK_CLSID('I','I','_','B','A','T','T','E')
+\ No newline at end of file
+diff --git a/src/xrServerEntities/object_factory_register.cpp b/src/xrServerEntities/object_factory_register.cpp
+index 1aa729a531..f42c5d40f4 100644
+--- a/src/xrServerEntities/object_factory_register.cpp
++++ b/src/xrServerEntities/object_factory_register.cpp
+@@ -365,7 +365,7 @@ void CObjectFactory::register_classes	()
+ 	ADD(CStalkerOutfit			,CSE_ALifeItemCustomOutfit		,CLSID_EQUIPMENT_STALKER		,"equ_stalker");
+ 	ADD(CMilitaryOutfit			,CSE_ALifeItemCustomOutfit		,CLSID_EQUIPMENT_MILITARY		,"equ_military");
+ 	ADD(CExoOutfit				,CSE_ALifeItemCustomOutfit		,CLSID_EQUIPMENT_EXO			,"equ_exo");
+-	ADD(CHelmet					,CSE_ALifeItem					,CLSID_EQUIPMENT_HELMET			,"helmet");
++	ADD(CHelmet					,CSE_ALifeItemHelmet			,CLSID_EQUIPMENT_HELMET			,"helmet");
+ 
+ 	// Grenades
+ 	ADD(CF1						,CSE_ALifeItemGrenade			,CLSID_GRENADE_F1				,"wpn_grenade_f1");
+@@ -391,6 +391,7 @@ void CObjectFactory::register_classes	()
+ 	ADD(CMosquitoBald			,CSE_ALifeAnomalousZone			,CLSID_Z_DEAD					,"zone_dead");
+ 
+ 	ADD(CLevelChanger			,CSE_ALifeLevelChanger			,CLSID_LEVEL_CHANGER			,"level_changer");
++	ADD(CLevelChanger			,CSE_ALifeLevelChanger			,CLSID_LEVEL_CHANGER_LEGACY		,"level_changer_legacy");
+ 
+ 	ADD(CScriptZone				,CSE_ALifeSpaceRestrictor		,CLSID_SCRIPT_ZONE				,"script_zone");
+ 	ADD(CSmartZone				,CSE_ALifeSmartZone				,CLSID_SMART_ZONE				,"smart_zone");
+@@ -439,6 +440,22 @@ void CObjectFactory::register_classes	()
+ #endif // #ifndef NO_SINGLE
+ 	ADD(CShell					,CSE_Shell						,TEXT2CLSID("SHELL_S_")			,"shell");
+ 
++	// Lost Alpha DC CLSIDs
++	ADD(CInventoryItemObject	,CSE_ALifeItem					,CLSID_IITEM_BATTERY			,"obj_battery");
++	ADD(CMosquitoBald			,CSE_ALifeAnomalousZone			,CLSID_Z_MINEF					,"zone_minef");
++	ADD(CHairsZone				,CSE_ALifeZoneVisual			,CLSID_Z_FOG					,"zone_fog");
++	ADD(CSimpleDetector			,CSE_ALifeItemDetector			,CLSID_AF_DET_SIMPLE			,"af_det_simple");
++	ADD(CAdvancedDetector		,CSE_ALifeItemDetector			,CLSID_AF_DET_ADV				,"af_det_adv");
++	ADD(CEliteDetector			,CSE_ALifeItemDetector			,CLSID_AF_DET_ELITE				,"af_det_elite");
++	ADD(CWeaponMagazined		,CSE_ALifeItemWeaponMagazined	,CLSID_OBJECT_W_ZOOMABLE		,"wpn_zoomable");
++	ADD(CWeaponStatMgun			,CSE_ALifeStationaryMgun		,CLSID_OBJECT_W_MOUNTED			,"wpn_mounted");
++	ADD(CWeaponStatMgun			,CSE_ALifeStationaryMgun		,CLSID_OBJECT_W_TURRET			,"wpn_turret");
++#ifndef NO_SINGLE
++	ADD(CBurer					,CSE_ALifeMonsterBase			,CLSID_AI_KARLIK				,"karlik");
++	ADD(CAI_Flesh				,CSE_ALifeMonsterBase			,CLSID_AI_SWAMPBEAST			,"swampbeast");
++	ADD(CPoltergeist			,CSE_ALifeMonsterBase			,CLSID_AI_GHOSTBOSS				,"ghostboss");
++#endif
++
+ #ifndef NO_XR_GAME
+ 	// hack, for dedicated server only
+ 	// because we do not have scripts
+diff --git a/src/xrServerEntities/specific_character.cpp b/src/xrServerEntities/specific_character.cpp
+index 48fc3da007..c011e6f3cc 100644
+--- a/src/xrServerEntities/specific_character.cpp
++++ b/src/xrServerEntities/specific_character.cpp
+@@ -231,6 +231,11 @@ void CSpecificCharacter::load_shared	(const char*)
+ 		SupplySections::Expand(str, *m_OwnId);
+ 	}
+ 
++	if (XML_NODE* supplies_node = pXML->NavigateToNode("supplies", 0))
++	{
++		data()->m_supplies.LoadSupplies(pXML, supplies_node);
++	}
++
+ 	data()->m_sNpcConfigSect		= pXML->Read("npc_config", 0, "");
+ 	data()->m_sound_voice_prefix	= pXML->Read("snd_config", 0, "");
+ 
+@@ -341,6 +346,11 @@ const char* CSpecificCharacter::SupplySpawn	() const
+ 	return data()->m_sSupplySpawn.c_str();
+ }
+ 
++const SSpecificCharacterSupplies& CSpecificCharacter::Supplies() const
++{
++	return data()->m_supplies;
++}
++
+ const char* CSpecificCharacter::NpcConfigSect () const 
+ {
+ 	return data()->m_sNpcConfigSect.c_str();
+diff --git a/src/xrServerEntities/specific_character.h b/src/xrServerEntities/specific_character.h
+index bacd749752..678f9a05bd 100644
+--- a/src/xrServerEntities/specific_character.h
++++ b/src/xrServerEntities/specific_character.h
+@@ -8,6 +8,9 @@
+ 
+ #include "shared_data.h"
+ #include "xml_str_id_loader.h"
++#ifdef XRGAME_EXPORTS
++#include "character_supplies.h"
++#endif
+ 
+ 
+ #ifdef XRGAME_EXPORTS
+@@ -35,6 +38,8 @@ struct SSpecificCharacterData : CSharedResource
+ 	shared_str	m_sBioText;
+ 	//строка содержащая предметы, которые нужно проспавнить 
+ 	xr_string	m_sSupplySpawn;
++	// Lost Alpha DC XML-based supplies
++	SSpecificCharacterSupplies m_supplies;
+ 	//имя секции конфигурации настроек NPC для персонажа
+ 	xr_string	m_sNpcConfigSect;
+ 	//имя секции конфигурации звука для NPC персонажа
+@@ -151,6 +156,7 @@ public:
+ 
+ #ifdef  XRGAME_EXPORTS
+ 	const char*						SupplySpawn				() const ;
++	const SSpecificCharacterSupplies& Supplies				() const ;
+ 	const char*						NpcConfigSect			() const ;
+ 	const char*						sound_voice_prefix		() const ;
+ 	float						panic_threshold			() const ;
+diff --git a/src/xrServerEntities/xrServer_Object_Base.cpp b/src/xrServerEntities/xrServer_Object_Base.cpp
+index a75d70fe71..5d67c48c0a 100644
+--- a/src/xrServerEntities/xrServer_Object_Base.cpp
++++ b/src/xrServerEntities/xrServer_Object_Base.cpp
+@@ -286,7 +286,7 @@ bool CSE_Abstract::Spawn_Read				(NET_Packet	&tNetPacket)
+ 	if (s_flags.is(M_SPAWN_VERSION))
+ 		tNetPacket.r_u16		(m_wVersion);
+ 	
+-	if(m_wVersion > 120)
++	if (m_wVersion > 120 && !(EngineExternal().LostAlphaMode() && m_wVersion == 121))
+ 	{
+ 		u16 gt;
+ 		tNetPacket.r_u16			(gt);
+diff --git a/src/xrServerEntities/xrServer_Objects_ALife.cpp b/src/xrServerEntities/xrServer_Objects_ALife.cpp
+index e0d0f133b0..9178797740 100644
+--- a/src/xrServerEntities/xrServer_Objects_ALife.cpp
++++ b/src/xrServerEntities/xrServer_Objects_ALife.cpp
+@@ -1494,12 +1494,18 @@ void CSE_ALifeObjectHangingLamp::STATE_Read	(NET_Packet	&tNetPacket, u16 size)
+ 		light_ambient_bone			= light_main_bone;
+ 	}
+ 
+-	if (m_wVersion>118)
++	if (m_wVersion > 118 && !EngineExternal().LostAlphaMode())
+ 	{
+ 		tNetPacket.r_float			(m_volumetric_quality);
+ 		tNetPacket.r_float			(m_volumetric_intensity);
+ 		tNetPacket.r_float			(m_volumetric_distance);
+ 	}
++	else if (EngineExternal().LostAlphaMode())
++	{
++		m_volumetric_quality		= 0.5f;
++		m_volumetric_intensity		= 0.5f;
++		m_volumetric_distance		= 0.5f;
++	}
+ }
+ 
+ void CSE_ALifeObjectHangingLamp::STATE_Write(NET_Packet	&tNetPacket)
+@@ -1529,9 +1535,12 @@ void CSE_ALifeObjectHangingLamp::STATE_Write(NET_Packet	&tNetPacket)
+ 	
+ 	tNetPacket.w_stringZ		(light_ambient_bone);
+ 
+-	tNetPacket.w_float			(m_volumetric_quality);
+-	tNetPacket.w_float			(m_volumetric_intensity);
+-	tNetPacket.w_float			(m_volumetric_distance);
++	if (!EngineExternal().LostAlphaMode())
++	{
++		tNetPacket.w_float			(m_volumetric_quality);
++		tNetPacket.w_float			(m_volumetric_intensity);
++		tNetPacket.w_float			(m_volumetric_distance);
++	}
+ }
+ 
+ 
+@@ -1878,6 +1887,7 @@ CSE_ALifeCar::CSE_ALifeCar				(const char* caSection) : CSE_ALifeDynamicObjectVi
+ 	m_flags.set					(flUseSwitches,false);
+ 	m_flags.set					(flSwitchOffline,false);
+ 	health						=1.0f;
++	fuel						=1.0f;
+ }
+ 
+ CSE_ALifeCar::~CSE_ALifeCar				()
+@@ -1895,6 +1905,8 @@ void CSE_ALifeCar::STATE_Read			(NET_Packet	&tNetPacket, u16 size)
+ 	if(m_wVersion>92)
+ 			health=tNetPacket.r_float();
+ 	if(health>1.0f) health/=100.0f;
++	if (EngineExternal().LostAlphaMode() && m_wVersion > 118)
++		fuel = tNetPacket.r_float();
+ }
+ 
+ void CSE_ALifeCar::STATE_Write			(NET_Packet	&tNetPacket)
+@@ -1902,6 +1914,8 @@ void CSE_ALifeCar::STATE_Write			(NET_Packet	&tNetPacket)
+ 	inherited1::STATE_Write		(tNetPacket);
+ 	inherited2::STATE_Write		(tNetPacket);
+ 	tNetPacket.w_float(health);
++	if (EngineExternal().LostAlphaMode())
++		tNetPacket.w_float(fuel);
+ }
+ 
+ void CSE_ALifeCar::SyncRead(NET_Packet& P)
+diff --git a/src/xrServerEntities/xrServer_Objects_ALife.h b/src/xrServerEntities/xrServer_Objects_ALife.h
+index 6b0ae40c49..65051698b8 100644
+--- a/src/xrServerEntities/xrServer_Objects_ALife.h
++++ b/src/xrServerEntities/xrServer_Objects_ALife.h
+@@ -553,6 +553,7 @@ SERVER_ENTITY_DECLARE_BEGIN2(CSE_ALifeCar,CSE_ALifeDynamicObjectVisual,CSE_PHSke
+ 	xr_vector<SDoorState>			door_states;
+ 	xr_vector<SWheelState>			wheel_states;
+ 	float							health;
++	float							fuel;
+ 
+ 	u8 Engine;
+ 	u8 Light;
+diff --git a/src/xrServerEntities/xrServer_Objects_ALife_Items.cpp b/src/xrServerEntities/xrServer_Objects_ALife_Items.cpp
+index ac108b7f43..7cfd29f207 100644
+--- a/src/xrServerEntities/xrServer_Objects_ALife_Items.cpp
++++ b/src/xrServerEntities/xrServer_Objects_ALife_Items.cpp
+@@ -193,6 +193,21 @@ void CSE_ALifeInventoryItem::UPDATE_Write	(NET_Packet &tNetPacket)
+ 
+ void CSE_ALifeInventoryItem::UPDATE_Read	(NET_Packet &tNetPacket)
+ {
++	if (EngineExternal().LostAlphaMode() && base()->m_wVersion == 121)
++	{
++		// Lost Alpha DC all.spawn (m_wVersion == 121) writes quantized m_fCondition (u8)
++		// first with no m_u8NumItems / physics state in UPDATE packets. Reading it as
++		// CoP m_u8NumItems caused out-of-bounds reads into the reused M_SPAWN buffer,
++		// corrupting o_Position to ~1e32 for every spawned world item.
++		if (!tNetPacket.r_eof())
++			tNetPacket.r_float_q8		(m_fCondition, 0.0f, 1.0f);
++		m_u8NumItems					= 0;
++		State.position					= base()->o_Position;
++		prev_freezed					= freezed;
++		freezed							= false;
++		return;
++	}
++
+ 	tNetPacket.r_u8					(m_u8NumItems);
+ 	if (!m_u8NumItems) {
+ 		//Msg("--- Object [%d] has no sync items", this->cast_abstract()->ID);
+@@ -556,7 +571,8 @@ void CSE_ALifeItemWeapon::UPDATE_Read(NET_Packet	&tNetPacket)
+ {
+ 	inherited::UPDATE_Read		(tNetPacket);
+ 
+-	tNetPacket.r_float_q8		(m_fCondition,0.0f,1.0f);
++	if (!(EngineExternal().LostAlphaMode() && m_wVersion == 121))
++		tNetPacket.r_float_q8		(m_fCondition,0.0f,1.0f);
+ 	tNetPacket.r_u8				(wpn_flags);
+ 	if (m_wVersion > 134)
+ 	{
+@@ -805,6 +821,8 @@ void CSE_ALifeItemWeaponShotGun::UPDATE_Read		(NET_Packet& P)
+ 	inherited::UPDATE_Read(P);
+ 
+ 	m_AmmoIDs.clear();
++	if (EngineExternal().LostAlphaMode() && m_wVersion == 121)
++		return;
+ 	u8 AmmoCount = P.r_u8();
+ 	for (u8 i=0; i<AmmoCount; i++)
+ 	{
+@@ -885,6 +903,12 @@ void CSE_ALifeItemWeaponMagazined::UPDATE_Read		(NET_Packet& P)
+ {
+ 	inherited::UPDATE_Read(P);
+ 
++	if (EngineExternal().LostAlphaMode() && m_wVersion == 121)
++	{
++		m_u8CurFireMode = 0;
++		return;
++	}
++
+ 	m_u8CurFireMode = P.r_u8();
+ }
+ void CSE_ALifeItemWeaponMagazined::UPDATE_Write	(NET_Packet& P)
+@@ -922,6 +946,13 @@ CSE_ALifeItemWeaponMagazinedWGL::~CSE_ALifeItemWeaponMagazinedWGL	()
+ 
+ void CSE_ALifeItemWeaponMagazinedWGL::UPDATE_Read		(NET_Packet& P)
+ {
++	if (EngineExternal().LostAlphaMode() && m_wVersion == 121)
++	{
++		inherited::UPDATE_Read(P);
++		m_bGrenadeMode = false;
++		return;
++	}
++
+ 	m_bGrenadeMode = !!P.r_u8();
+ 	inherited::UPDATE_Read(P);
+ 
+@@ -1446,6 +1477,15 @@ void CSE_ALifeItemCustomOutfit::STATE_Write		(NET_Packet	&tNetPacket)
+ void CSE_ALifeItemCustomOutfit::UPDATE_Read		(NET_Packet	&tNetPacket)
+ {
+ 	inherited::UPDATE_Read			(tNetPacket);
++	if (EngineExternal().LostAlphaMode() && m_wVersion == 121)
++	{
++		if (!tNetPacket.r_eof())
++		{
++			u8 dummy = 0;
++			tNetPacket.r_u8			(dummy);
++		}
++		return;
++	}
+ 	tNetPacket.r_float_q8			(m_fCondition,0.0f,1.0f);
+ }
+ 
+@@ -1491,6 +1531,8 @@ void CSE_ALifeItemHelmet::STATE_Write		(NET_Packet	&tNetPacket)
+ void CSE_ALifeItemHelmet::UPDATE_Read		(NET_Packet	&tNetPacket)
+ {
+ 	inherited::UPDATE_Read			(tNetPacket);
++	if (EngineExternal().LostAlphaMode() && m_wVersion == 121)
++		return;
+ 	tNetPacket.r_float_q8			(m_fCondition,0.0f,1.0f);
+ }
+ 
+diff --git a/src/xrServerEntities/xrServer_Objects_ALife_Monsters.h b/src/xrServerEntities/xrServer_Objects_ALife_Monsters.h
+index f8b863ae0e..feccc62b29 100644
+--- a/src/xrServerEntities/xrServer_Objects_ALife_Monsters.h
++++ b/src/xrServerEntities/xrServer_Objects_ALife_Monsters.h
+@@ -11,6 +11,9 @@
+ 
+ #include "xrServer_Objects_ALife.h"
+ #include "xrServer_Objects_ALife_Items.h"
++#ifdef XRGAME_EXPORTS
++#include "character_supplies.h"
++#endif
+ #include "../xrCore/Containers/associative_vector.h"
+ #include "alife_movement_manager_holder.h"
+ #include "../xrPhysics/net_physics_state.h"
+@@ -93,6 +96,10 @@ public:
+ #endif
+ 			void					vfInitInventory				();
+ 	virtual void					spawn_supplies				();
++			void					spawn_supplies				(CSE_ALifeDynamicObject*, const SSpecificCharacterSupplies&);
++			void					spawn_supplies				(CSE_ALifeDynamicObject*, const SSpecificCharacterSupplies::ITEMS&, const SSpecificCharacterSupplies::TEMPLATES&);
++			void					SpawnItem					(CSE_ALifeDynamicObject*, const SSpecificCharacterSupplies::Item&);
++			void					SpawnTemplate				(CSE_ALifeDynamicObject*, const SSpecificCharacterSupplies::TemplateRef&);
+ #endif
+ SERVER_ENTITY_DECLARE_END
+ 

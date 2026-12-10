@@ -1,0 +1,14 @@
+<w>
+	<background width="1024" height="768">
+        <auto_static x="0" y="0" width="1024" height="768" stretch="1">
+            <texture x="0" y="0" width="1024" height="767.5">ui\ui_load</texture>
+        </auto_static>
+	</background>
+    <loading_logo x="257" y="369" width="512" height="256" stretch="1"/>
+    <loading_progress x="379" y="726" width="268" height="37" under_background="0" double_progress="1">
+        <texture x="0" y="768" width="268" height="37">ui\ui_load</texture>
+    </loading_progress>
+    <loading_stage x="310" y="700" width="405" height="20" stretch="1" always_show="1">
+        <text align="c" r="157" g="140" b="120" font="graffiti19"/>
+    </loading_stage>
+</w>

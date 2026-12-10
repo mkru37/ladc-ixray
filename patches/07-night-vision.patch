@@ -1,0 +1,260 @@
+diff --git a/src/xrGame/ActorInput.cpp b/src/xrGame/ActorInput.cpp
+index 210eb12c1f..725274eab0 100644
+--- a/src/xrGame/ActorInput.cpp
++++ b/src/xrGame/ActorInput.cpp
+@@ -1809,12 +1809,14 @@ void ActorActivateWeaponCycleSlot(CActor& actor, u16 slotId)
+ 	const u16 gameAction = InventoryWeaponSlotToGameAction(slotId);
+ 	if (gameAction != kWeaponCycleNoGameAction)
+ 	{
+-		actor.IR_OnKeyboardPress(get_action_dik(static_cast<EGameActions>(gameAction)));
+-	}
+-	else
+-	{
+-		actor.inventory().ActiveWeapon(slotId);
++		const int dik = get_action_dik(static_cast<EGameActions>(gameAction));
++		if (dik != 0)
++		{
++			actor.IR_OnKeyboardPress(dik);
++			return;
++		}
+ 	}
++	actor.inventory().ActiveWeapon(slotId);
+ }
+ } // namespace
+ 
+@@ -1952,8 +1954,9 @@ void CActor::SwitchNightVision()
+ {
+ 	PIItem item_from_slot = inventory().ItemFromSlot(NVG_SLOT);
+ 	CNVG* oNVG = item_from_slot != nullptr ? smart_cast<CNVG*>(item_from_slot) : nullptr;
++	const bool has_legacy_nvg = GetNightVisionEffector() && GetNightVisionEffector()->HasLegacySlotNV();
+ 
+-	bool has_nvg = GetOutfit() && GetOutfit()->GetNV_Sect().size() > 0 || GetHelmet() && GetHelmet()->GetNV_Sect().size() > 0 || oNVG;
++	bool has_nvg = (GetOutfit() && GetOutfit()->GetNV_Sect().size() > 0) || (GetHelmet() && GetHelmet()->GetNV_Sect().size() > 0) || oNVG || has_legacy_nvg;
+ 
+ 	if (!has_nvg)
+ 	{
+diff --git a/src/xrGame/Actor_Network.cpp b/src/xrGame/Actor_Network.cpp
+index 5e4253038d..3b33fe3d54 100644
+--- a/src/xrGame/Actor_Network.cpp
++++ b/src/xrGame/Actor_Network.cpp
+@@ -1539,7 +1539,8 @@ void CActor::save(NET_Packet &output_packet)
+ 		const CCustomOutfit* Outfit = GetOutfit();
+ 		// A standalone NVG already saves its own power state.
+ 		if (GetNightVisionEffector()->GetStatus() &&
+-			((Helmet && Helmet->GetNV_Sect().size()) || (Outfit && Outfit->GetNV_Sect().size())))
++			((Helmet && Helmet->GetNV_Sect().size()) || (Outfit && Outfit->GetNV_Sect().size()) ||
++			 GetNightVisionEffector()->HasLegacySlotNV()))
+ 		{
+ 			SaveFlags |= SaveNightVision;
+ 		}
+diff --git a/src/xrGame/EffectorNightVision.cpp b/src/xrGame/EffectorNightVision.cpp
+index 77f69ef938..6e7109e4be 100644
+--- a/src/xrGame/EffectorNightVision.cpp
++++ b/src/xrGame/EffectorNightVision.cpp
+@@ -27,6 +27,28 @@ void CNightVisionEffector::SwitchNightVision()
+ 	SwitchNightVision(!m_bNightVisionOn);	
+ }
+ 
++shared_str CNightVisionEffector::GetLegacySlotNVSection() const
++{
++	if (!m_pActor || !EngineExternal()[EEngineExternalGame::EnableLostAlphaMode])
++	{
++		return nullptr;
++	}
++
++	PIItem pnv_item = m_pActor->inventory().ItemFromSlot(BACKPACK_SLOT);
++	if (!pnv_item)
++	{
++		return nullptr;
++	}
++
++	const shared_str& item_sect = pnv_item->object().cNameSect();
++	if (item_sect.size() && pSettings->line_exist(item_sect, "nightvision_sect"))
++	{
++		return pSettings->r_string(item_sect, "nightvision_sect");
++	}
++
++	return nullptr;
++}
++
+ void CNightVisionEffector::SwitchNightVision(bool vision_on, bool use_sounds)
+ {
+ 	PIItem item_nvg_slot = Actor()->inventory().ItemFromSlot(NVG_SLOT);
+@@ -50,8 +72,9 @@ void CNightVisionEffector::SwitchNightVision(bool vision_on, bool use_sounds)
+ 
+ 	CCustomOutfit* outfit = m_pActor->GetOutfit();
+ 	CHelmet* helmet = m_pActor->GetHelmet();
++	const shared_str legacy_pnv_sect = GetLegacySlotNVSection();
+ 
+-	bool has_nvs = helmet && helmet->GetNV_Sect().size() || outfit && outfit->GetNV_Sect().size() || oCNVG;
++	bool has_nvs = (helmet && helmet->GetNV_Sect().size()) || (outfit && outfit->GetNV_Sect().size()) || oCNVG || legacy_pnv_sect.size();
+ 
+ 	if (!has_nvs)
+ 	{
+@@ -76,7 +99,13 @@ void CNightVisionEffector::SwitchNightVision(bool vision_on, bool use_sounds)
+ 		return;
+ 	}
+ 
+-	if (helmet && helmet->GetNV_Sect().size())
++	if (legacy_pnv_sect.size())
++	{
++		const Fcolor color = READ_IF_EXISTS(pSettings, r_fcolor, legacy_pnv_sect, "shader_nvg_color", Fcolor(0.3f, 1.0f, 0.2f));
++		Start(legacy_pnv_sect, use_sounds, color);
++		m_bNightVisionOn = true;
++	}
++	else if (helmet && helmet->GetNV_Sect().size())
+ 	{
+ 		Start(helmet->GetNV_Sect(), use_sounds, helmet->GetNV_Color());
+ 		m_bNightVisionOn = true;
+@@ -158,7 +187,8 @@ CNightVisionEffector::~CNightVisionEffector()
+ void CNightVisionEffector::Start(const shared_str& sect, bool play_sound, const Fcolor& color)
+ {
+ 	nvg_color = color;
+-	const u32 Generation = std::min(READ_IF_EXISTS(pSettings, r_u32, sect, "shader_effect_range", 1u), 3u);
++	const u32 DefaultGeneration = EngineExternal()[EEngineExternalGame::EnableLostAlphaMode] ? 0u : 1u;
++	const u32 Generation = std::min(READ_IF_EXISTS(pSettings, r_u32, sect, "shader_effect_range", DefaultGeneration), 3u);
+ 	ShaderNightVision = Generation != 0;
+ 	m_bNightVisionOn = true;
+ 
+@@ -215,7 +245,10 @@ void CNightVisionEffector::Stop(const float factor, bool play_sound)
+ 				PlaySounds(eStopSound);
+ 			}
+ 
+-			m_sounds.StopSound("NightVisionIdleSnd");
++			if (m_sounds.FindSoundItem("NightVisionIdleSnd", false))
++			{
++				m_sounds.StopSound("NightVisionIdleSnd");
++			}
+ 		}
+ 		ShaderNightVision = false;
+ 	}
+@@ -231,7 +264,10 @@ void CNightVisionEffector::Stop(const float factor, bool play_sound)
+ 				PlaySounds(eStopSound);
+ 			}
+ 
+-			m_sounds.StopSound("NightVisionIdleSnd");
++			if (m_sounds.FindSoundItem("NightVisionIdleSnd", false))
++			{
++				m_sounds.StopSound("NightVisionIdleSnd");
++			}
+ 		}
+ 	}
+ }
+@@ -246,7 +282,7 @@ void CNightVisionEffector::UpdateMask(CUIGameCustom& GameUI)
+ {
+ 	// Interference suppresses the shader, while the powered device keeps its UI mask.
+ 	const bool MenuActive = g_pGamePersistent && g_pGamePersistent->m_pMainMenu && g_pGamePersistent->m_pMainMenu->IsActive();
+-	if (!MenuActive && m_bNightVisionOn && IsActive() && m_pActor->g_Alive() && m_pActor->HUDview())
++	if (ShaderNightVision && !MenuActive && m_bNightVisionOn && IsActive() && m_pActor->g_Alive() && m_pActor->HUDview() && GameUI.HasCustomStaticDef("nv_tunnel"))
+ 	{
+ 		GameUI.AddCustomStatic("nv_tunnel", true);
+ 	}
+diff --git a/src/xrGame/EffectorNightVision.h b/src/xrGame/EffectorNightVision.h
+index 7ce57b9bda..1d939e5e7d 100644
+--- a/src/xrGame/EffectorNightVision.h
++++ b/src/xrGame/EffectorNightVision.h
+@@ -32,6 +32,8 @@ public:
+ 	void	SwitchNightVision();
+ 	void	SwitchNightVision(bool vision_on, bool use_sounds = true);
+ 	bool	GetStatus() const { return m_bNightVisionOn; }
++	shared_str GetLegacySlotNVSection() const;
++	bool	HasLegacySlotNV() const { return GetLegacySlotNVSection().size() > 0; }
+ 	void RefreshNightVision();
+ 	void UpdateMask(CUIGameCustom& GameUI);
+ };
+diff --git a/src/xrGame/InventoryOwner.cpp b/src/xrGame/InventoryOwner.cpp
+index 718e677c0f..2d230615d3 100644
+--- a/src/xrGame/InventoryOwner.cpp
++++ b/src/xrGame/InventoryOwner.cpp
+@@ -575,6 +575,16 @@ void CInventoryOwner::OnItemDrop(CInventoryItem* inventory_item, bool just_befor
+ 	{
+ 		nvg->OnItemDrop();
+ 	}
++	else if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode] &&
++		inventory_item &&
++		inventory_item->m_ItemCurrPlace.type == eItemPlaceSlot &&
++		inventory_item->m_ItemCurrPlace.slot_id == BACKPACK_SLOT)
++	{
++		if (CActor* actor = smart_cast<CActor*>(this); actor && actor->GetNightVisionEffector() && actor->GetNightVisionEffector()->GetStatus())
++		{
++			actor->GetNightVisionEffector()->SwitchNightVision(false);
++		}
++	}
+ 
+ 	CGameObject* object = cast_game_object();
+ 	VERIFY(object);
+@@ -596,6 +606,15 @@ void CInventoryOwner::OnItemRuck(CInventoryItem* inventory_item, const SInvItemP
+ 	{
+ 		nvg->OnItemRuck();
+ 	}
++	else if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode] &&
++		previous_place.type == eItemPlaceSlot &&
++		previous_place.slot_id == BACKPACK_SLOT)
++	{
++		if (CActor* actor = smart_cast<CActor*>(this); actor && actor->GetNightVisionEffector() && actor->GetNightVisionEffector()->GetStatus())
++		{
++			actor->GetNightVisionEffector()->SwitchNightVision(false);
++		}
++	}
+ 
+ 	CGameObject* object = cast_game_object();
+ 	VERIFY(object);
+@@ -610,6 +629,15 @@ void CInventoryOwner::OnItemSlot(CInventoryItem* inventory_item, const SInvItemP
+ 	{
+ 		nvg->OnItemToSlot();
+ 	}
++	else if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode] &&
++		inventory_item &&
++		inventory_item->CurrSlot() == BACKPACK_SLOT)
++	{
++		if (CActor* actor = smart_cast<CActor*>(this); actor && actor->GetNightVisionEffector() && actor->GetNightVisionEffector()->GetStatus())
++		{
++			actor->GetNightVisionEffector()->RefreshNightVision();
++		}
++	}
+ 
+ 	CGameObject* object = cast_game_object();
+ 	VERIFY(object);
+diff --git a/src/xrGame/ui/UIGameCustom.cpp b/src/xrGame/ui/UIGameCustom.cpp
+index 7ece790866..b515155530 100644
+--- a/src/xrGame/ui/UIGameCustom.cpp
++++ b/src/xrGame/ui/UIGameCustom.cpp
+@@ -194,6 +194,11 @@ void CUIGameCustom::RemoveCustomMessage		(const char* id)
+ 	GameCaptions()->removeCustomMessage(id);
+ }
+ 
++bool CUIGameCustom::HasCustomStaticDef(const char* id) const
++{
++	return m_msgs_xml != nullptr && id != nullptr && m_msgs_xml->NavigateToNode(id, 0) != nullptr;
++}
++
+ SDrawStaticStruct* CUIGameCustom::AddCustomStatic(const char* id, bool bSingleInstance, float ttlDefault)
+ {
+ 	xrCriticalSectionGuard guard(ui_lock);
+diff --git a/src/xrGame/ui/UIGameCustom.h b/src/xrGame/ui/UIGameCustom.h
+index b9492fcda1..7dc03f570d 100644
+--- a/src/xrGame/ui/UIGameCustom.h
++++ b/src/xrGame/ui/UIGameCustom.h
+@@ -204,6 +204,7 @@ public:
+ 			void		CustomMessageOut		(const char* id, const char* msg, u32 color);
+ 			void		RemoveCustomMessage		(const char* id);
+ 
++	bool				HasCustomStaticDef		(const char* id) const;
+ 	SDrawStaticStruct*	AddCustomStatic			(const char* id, bool bSingleInstance, float ttlDefault = -1.0f);
+ 	SDrawStaticStruct*	AddHudMessage			(const char* text, const char* text2 = nullptr, const char* id = nullptr, bool trnslate_second_text = false, float time = 3.f, bool bSingleInstance = true);
+ 	SDrawStaticStruct*	GetCustomStatic			(const char* id);
+diff --git a/src/xrGame/ui/UIRadialMenuWeapon.cpp b/src/xrGame/ui/UIRadialMenuWeapon.cpp
+index eb7b6a91c7..81529478a0 100644
+--- a/src/xrGame/ui/UIRadialMenuWeapon.cpp
++++ b/src/xrGame/ui/UIRadialMenuWeapon.cpp
+@@ -318,8 +318,9 @@ void CUIRadialMenuWeapon::UpdateGamepadLegend()
+ 	{
+ 		PIItem item_from_slot = owner->inventory().ItemFromSlot(NVG_SLOT);
+ 		CNVG* oNVG = item_from_slot != nullptr ? smart_cast<CNVG*>(item_from_slot) : nullptr;
++		const bool has_legacy_nvg = owner->GetNightVisionEffector() && owner->GetNightVisionEffector()->HasLegacySlotNV();
+ 
+-		bool has_nvg = owner->GetOutfit() && owner->GetOutfit()->GetNV_Sect().size() > 0 || owner->GetHelmet() && owner->GetHelmet()->GetNV_Sect().size() > 0 || oNVG;
++		bool has_nvg = (owner->GetOutfit() && owner->GetOutfit()->GetNV_Sect().size() > 0) || (owner->GetHelmet() && owner->GetHelmet()->GetNV_Sect().size() > 0) || oNVG || has_legacy_nvg;
+ 
+ 		nightVision->Show(has_nvg);
+ 	}

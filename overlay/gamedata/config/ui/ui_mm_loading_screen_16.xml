@@ -1,0 +1,20 @@
+<w>
+	<background width="1024" height="768">
+        <auto_static x="102.4" y="0" width="819.2" height="768" stretch="1">
+            <texture x="0" y="0" width="1024" height="767.5">ui\ui_load</texture>
+        </auto_static>
+        <auto_static x="0" y="0" width="102.4" height="768" stretch="1">
+            <texture x="0" y="0" width="127.5" height="767.5">ui\ui_load_sidepanels</texture>
+        </auto_static>
+        <auto_static x="921.6" y="0" width="102.4" height="768" stretch="1">
+            <texture x="128.5" y="0" width="127" height="767.5">ui\ui_load_sidepanels</texture>
+        </auto_static>
+	</background>
+    <loading_logo x="308" y="369" width="409.6" height="256" stretch="1"/>
+    <loading_progress x="405.6" y="726" width="214.4" height="37" stretch="1" under_background="0" double_progress="1">
+        <texture x="0" y="768" width="268" height="37">ui\ui_load</texture>
+    </loading_progress>
+    <loading_stage x="372" y="688" width="283" height="40" stretch="1" always_show="1" complex_mode="1">
+        <text align="c" vert_align="c" r="157" g="140" b="120" font="graffiti19"/>
+    </loading_stage>
+</w>

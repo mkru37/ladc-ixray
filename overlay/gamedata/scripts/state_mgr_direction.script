@@ -1,0 +1,262 @@
+--[[-----------------------------------------------------------------------------------------------
+ File       : state_mgr_direction.script
+ Description: Scripted body direction turns (IX-Ray CoP normalized look.direction fix)
+ Copyright  : 2004 (c) GSC Game World
+ Author     : GSC Game World
+ Editor     : LostAlphaIX Port (QA-013)
+ Last edit  : 06.12.2026
+--]]-----------------------------------------------------------------------------------------------
+
+--/ -----------------------------------------------------------------
+--/ VARIABLEs
+--/ -----------------------------------------------------------------
+local sModule = script_name()
+--/ -----------------------------------------------------------------
+local log = function(fmt, ...) _G.log(sModule..":"..tostring(fmt), ...) end
+--/ -----------------------------------------------------------------
+
+--/ IX-Ray / CoP CScriptGameObject::set_sight(eSightTypeDirection) normalizes m_vector3d.
+--/ Normalize consistently here so eva_state_mgr_direction matches sight_params().m_vector.
+local function get_look_dir(oNPC, vLookPos, bZeroY)
+	local vDir = vector():sub(vLookPos, oNPC:position())
+	if bZeroY then
+		vDir.y = 0
+	end
+	if (vDir.x * vDir.x + vDir.y * vDir.y + vDir.z * vDir.z) > 0.000001 then
+		vDir:normalize()
+	else
+		vDir = vector():set(oNPC:direction())
+		if bZeroY then
+			vDir.y = 0
+		end
+		if (vDir.x * vDir.x + vDir.y * vDir.y + vDir.z * vDir.z) > 0.000001 then
+			vDir:normalize()
+		else
+			vDir:set(0, 0, 1)
+		end
+	end
+	return vDir
+end
+
+--/ -----------------------------------------------------------------------------------------------
+--/ EVALUATORs
+--/ -----------------------------------------------------------------------------------------------
+
+--/ -----------------------------------------------------------------
+--/ Are we currently looking where we should or not?
+--/ -----------------------------------------------------------------
+class "eva_state_mgr_direction" (property_evaluator)
+--/ ---------------------------------------------
+function eva_state_mgr_direction:__init(name, st) super (nil, name)
+	self.st = st
+end
+
+function eva_state_mgr_direction:evaluate()
+	local sight_type = self.object:sight_params()
+	--/ If look_object is specified
+	if self.st.look_object then
+		if sight_type.m_object == nil or
+			 sight_type.m_object:id() ~= self.st.look_object or
+			 self.st.point_obj_dir ~= look_object_type(self.object, self.st)
+			then
+			return false --/>
+		end
+		self:callback()
+		return true --/>
+	--/ If look_position is specified
+	elseif self.st.look_position then
+		if sight_type.m_sight_type ~= this.look_position_type(self.object, self.st) then
+			return false --/>
+		end
+		local vDir = get_look_dir(self.object, self.st.look_position, look_object_type(self.object, self.st) == true)
+		if utils.vector_cmp_prec(sight_type.m_vector, vDir, 0.01) ~= true then
+--			log("ev_direction:NPC=[%s] false vector=%s:%s", self.object:name(), VecToStr(sight_type.m_vector), VecToStr(vDir) )
+			return false --/>
+		end
+		self:callback()
+		return true --/>
+	--/ If no target specified, and we were looking at an object
+	elseif sight_type.m_object ~= nil then
+		return false --/>
+	--/ Or if we were looking in the wrong sight type
+	elseif sight_type.m_sight_type ~= this.look_position_type(self.object, self.st) then
+		return false --/>
+	end
+	self:callback()
+	return true --/>
+end
+
+function eva_state_mgr_direction:callback()
+	if self.st.callback and self.st.callback.turn_end_func then
+		self.st.callback.turn_end_func(self.st.callback.obj) --/ call
+		if self.st.callback then
+			self.st.callback.turn_end_func = nil
+		end
+	end
+end
+
+--/ -----------------------------------------------------------------------------------------------
+--/ Are we looking 'nowhere'
+--/ -----------------------------------------------------------------------------------------------
+class "eva_state_mgr_direction_search" (property_evaluator)
+--/ ---------------------------------------------
+function eva_state_mgr_direction_search:__init(name, st) super (nil, name)
+	self.st = st
+end
+
+function eva_state_mgr_direction_search:evaluate()
+	if self.st.look_position or self.st.look_object then
+		return false --/>
+	end
+	return true --/>
+end
+
+--/ -----------------------------------------------------------------------------------------------
+--/ Are we currently turning
+--/ -----------------------------------------------------------------------------------------------
+class "eva_state_mgr_direction_turning" (property_evaluator)
+--/ ---------------------------------------------
+function eva_state_mgr_direction_turning:__init(name, st) super (nil, name)
+	self.st = st
+end
+
+function eva_state_mgr_direction_turning:evaluate()
+	return self.object:is_body_turning() --/>
+end
+
+
+--/ -----------------------------------------------------------------------------------------------
+--/ ACTIONs
+--/ -----------------------------------------------------------------------------------------------
+
+--/ -----------------------------------------------------------------
+--/ Start turning
+--/ -----------------------------------------------------------------
+class "act_state_mgr_direction_turn" (action_base)
+--/ ---------------------------------------------
+function act_state_mgr_direction_turn:__init(action_name, st) super (nil, action_name)
+	self.st = st
+end
+
+function act_state_mgr_direction_turn:initialize()
+	action_base.initialize(self)
+	self:turn()
+end
+
+function act_state_mgr_direction_turn:execute()
+	action_base.execute(self)
+	self:turn()
+end
+
+function act_state_mgr_direction_turn:finalize()
+	action_base.finalize(self)
+end
+
+function act_state_mgr_direction_turn:turn()
+	self.st.point_obj_dir = look_object_type(self.object, self.st)
+	if self.st.look_object and level.object_by_id(self.st.look_object) then
+		look_at_object(self.object, self.st)
+	elseif self.st.look_position then
+		local vDir = get_look_dir(self.object, self.st.look_position, self.st.point_obj_dir == true)
+		self.object:set_sight(look.direction, vDir, true)
+	end
+end
+
+--/ -----------------------------------------------------------------
+--/ Start looking 'nowhere'
+--/ -----------------------------------------------------------------
+class "act_state_mgr_direction_search" (action_base)
+--/ ---------------------------------------------
+function act_state_mgr_direction_search:__init(action_name, st) super (nil, action_name)
+	self.st = st
+end
+
+function act_state_mgr_direction_search:initialize()
+	action_base.initialize(self)
+--	log("act_state_mgr_direction_search:set_sight=[%s]<~NIL", self.object:name(), "") --/#~#
+	self.object:set_sight(this.look_position_type(self.object, self.st), nil, 0)
+end
+
+function act_state_mgr_direction_search:execute()
+	action_base.execute(self)
+end
+
+function act_state_mgr_direction_search:finalize()
+	action_base.finalize(self)
+end
+
+--/ -----------------------------------------------------------------------------------------------
+--/ Process
+--/ -----------------------------------------------------------------------------------------------
+function look_at_object(oNPC, st)
+	st.point_obj_dir = look_object_type(oNPC, st)
+	if st.point_obj_dir == true then
+		oNPC:set_sight(level.object_by_id(st.look_object),true,false,true)
+	else
+		oNPC:set_sight(level.object_by_id(st.look_object),true,true)
+	end
+end
+
+local tLookDirectionStates = {
+	threat    = true,
+	threat_na = true,
+	wait_na   = true,
+	guard_na  = true
+}
+
+function look_object_type(oNPC, st)
+	--/ Returns:
+	--/ true  - look by direction
+	--/ false - look at object
+	if tLookDirectionStates[st.target_state] then
+		return true --/>
+	end
+	return state_lib.states[st.target_state].animation ~= nil --/>
+end
+
+function look_position_type(oNPC, st)
+	if not st then
+		return look.path_dir --/>
+	end
+	--/ While moving
+	if not st.planner:evaluator(st.properties["movement_stand"]):evaluate() then
+		if st.look_position then
+			return look.direction --/>
+		end
+		return look.path_dir --/>
+	end
+	--/ Looking at position
+	if st.look_position then
+		return look.direction --/>
+	end
+	--/ Looking nowhere
+	if state_lib.states[st.target_state].direction then
+		return state_lib.states[st.target_state].direction --/>
+	end
+	return look.danger --/>
+end
+
+function update_movement_direction(oNPC, st) --/#+?# from b2205
+	if st and st.target_position then
+		if st.look_object and level.object_by_id(st.look_object) then
+			oNPC:set_sight(level.object_by_id(st.look_object),true)
+		else
+			local vDir = get_look_dir(oNPC, st.target_position, false)
+			oNPC:set_sight(look.direction, vDir, true)
+		end
+	else
+		oNPC:set_sight(look.path_dir, nil, 0)
+	end
+end
+
+--/ Turn helper
+function turn(oNPC, st)
+	st.point_obj_dir = look_object_type(oNPC, st)
+	if st.look_object and level.object_by_id(st.look_object) then
+		look_at_object(oNPC, st)
+	elseif st.look_position then
+		local vDir = get_look_dir(oNPC, st.look_position, st.point_obj_dir == true)
+		oNPC:set_sight(look.direction, vDir, true)
+	end
+end
+--/ -----------------------------------------------------------------------------------------------

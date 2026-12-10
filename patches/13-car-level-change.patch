@@ -1,0 +1,103 @@
+diff --git a/src/xrGame/Car.h b/src/xrGame/Car.h
+index 2b345fe30b..6f5efd5785 100644
+--- a/src/xrGame/Car.h
++++ b/src/xrGame/Car.h
+@@ -112,6 +112,7 @@ public:
+ 	bool rsp,lsp,fwp,bkp,brp;
+ 	Fmatrix m_root_transform;
+ 	Fvector m_exit_position;
++	bool m_b_exit_pos_computed;
+ 
+ 	enum eStateDrive
+ 	{
+@@ -459,7 +460,7 @@ public:
+ 
+ 	virtual bool			allowWeapon					() const		{return true;};
+ 	virtual bool			HUDView						() const;
+-	virtual Fvector			ExitPosition				(){return m_exit_position;}
++	virtual Fvector			ExitPosition				();
+ 	virtual Fvector			ExitVelocity				();
+ 	void					GetVelocity					(Fvector& vel)	{m_pPhysicsShell->get_LinearVel(vel);}
+ 	void					cam_Update					(float dt, float fov);
+diff --git a/src/xrGame/script_game_object.h b/src/xrGame/script_game_object.h
+index 7a2f2643e6..9c5c7aad2c 100644
+--- a/src/xrGame/script_game_object.h
++++ b/src/xrGame/script_game_object.h
+@@ -981,8 +981,11 @@ public:
+ 			bool				WeaponInGrenadeMode();
+ 			//Car
+ 			CScriptGameObject* GetAttachedVehicle();
+-			void				AttachVehicle(CScriptGameObject* veh, bool bForce = false);
+-			void				DetachVehicle(bool bForce = false);
++			void				AttachVehicle(CScriptGameObject* veh, bool bForce);
++			void				AttachVehicle(CScriptGameObject* veh);
++			void				AttachVehicle(u16 veh_id);
++			void				DetachVehicle(bool bForce);
++			void				DetachVehicle();
+ 
+ 			u32 PlayHudMotion(const char* M, bool bMixIn, u8 state);
+ 			void AmmoSetCount(u16 count);
+diff --git a/src/xrGame/script_game_object3.cpp b/src/xrGame/script_game_object3.cpp
+index 9f1fa17a2f..823cabf8da 100644
+--- a/src/xrGame/script_game_object3.cpp
++++ b/src/xrGame/script_game_object3.cpp
+@@ -152,6 +152,29 @@ void CScriptGameObject::AttachVehicle(CScriptGameObject* veh, bool bForce)
+ 	}
+ }
+ 
++void CScriptGameObject::AttachVehicle(CScriptGameObject* veh)
++{
++	AttachVehicle(veh, false);
++}
++
++void CScriptGameObject::AttachVehicle(u16 veh_id)
++{
++	if (CActor* actor = object().cast_actor())
++	{
++		CObject* obj = Level().Objects.net_Find(veh_id);
++		CGameObject* go = obj ? obj->cast_game_object() : nullptr;
++		CHolderCustom* vehicle = go ? go->cast_holder_custom() : nullptr;
++		if (vehicle != nullptr)
++		{
++			actor->use_HolderEx(vehicle, false);
++		}
++		else
++		{
++			ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeError, "CGameObject : cannot find CHolderCustom with id %u!", veh_id);
++		}
++	}
++}
++
+ void CScriptGameObject::DetachVehicle(bool bForce)
+ {
+ 	if (CActor* actor = object().cast_actor())
+@@ -160,6 +183,11 @@ void CScriptGameObject::DetachVehicle(bool bForce)
+ 	}
+ }
+ 
++void CScriptGameObject::DetachVehicle()
++{
++	DetachVehicle(false);
++}
++
+ CScriptGameObject* CScriptGameObject::GetAttachedVehicle()
+ {
+ 	CActor* actor = object().cast_actor();
+diff --git a/src/xrGame/script_game_object_script3.cpp b/src/xrGame/script_game_object_script3.cpp
+index 52d6e1dcf4..7c919c3b37 100644
+--- a/src/xrGame/script_game_object_script3.cpp
++++ b/src/xrGame/script_game_object_script3.cpp
+@@ -426,8 +426,11 @@ class_<CScriptGameObject> script_register_game_object2(class_<CScriptGameObject>
+ 		.def("start_particles",				&CScriptGameObject::start_particles)
+ 		.def("stop_particles",				&CScriptGameObject::stop_particles)
+ 					//For Car
+-		.def("attach_vehicle",				&CScriptGameObject::AttachVehicle)
+-		.def("detach_vehicle",				&CScriptGameObject::DetachVehicle)
++		.def("attach_vehicle",				(void (CScriptGameObject::*)(CScriptGameObject*, bool))(&CScriptGameObject::AttachVehicle))
++		.def("attach_vehicle",				(void (CScriptGameObject::*)(CScriptGameObject*))(&CScriptGameObject::AttachVehicle))
++		.def("attach_vehicle",				(void (CScriptGameObject::*)(u16))(&CScriptGameObject::AttachVehicle))
++		.def("detach_vehicle",				(void (CScriptGameObject::*)(bool))(&CScriptGameObject::DetachVehicle))
++		.def("detach_vehicle",				(void (CScriptGameObject::*)())(&CScriptGameObject::DetachVehicle))
+ 		.def("get_attached_vehicle",		&CScriptGameObject::GetAttachedVehicle)
+ 		.def("ray",							&CScriptGameObject::RayPick)
+ 		.def("is_jump",						&CScriptGameObject::ActorIsJump)

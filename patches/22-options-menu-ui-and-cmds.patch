@@ -1,0 +1,429 @@
+diff --git a/src/xrGame/EffectorBobbing.cpp b/src/xrGame/EffectorBobbing.cpp
+index 5b11cbb..39e775d 100644
+--- a/src/xrGame/EffectorBobbing.cpp
++++ b/src/xrGame/EffectorBobbing.cpp
+@@ -96,8 +96,10 @@ bool CEffectorBobbing::ProcessCam(SCamEffectorInfo& info)
+ 
+         SelectBobbingParams(m_bZoomMode, is_limping, fOldPhase, fOldFreq, fOldAmp, dwMState, fTime, A, ST);
+ 
+-        float _sinA = std::abs(std::sin(ST) * A) * fReminderFactor * g_bobbing_factor;
+-        float _cosA = std::cos(ST) * A * fReminderFactor * g_bobbing_factor;
++        extern bool g_la_head_bobbing;
++        const float bobbing_mult = g_la_head_bobbing ? g_bobbing_factor : 0.0f;
++        float _sinA = std::abs(std::sin(ST) * A) * fReminderFactor * bobbing_mult;
++        float _cosA = std::cos(ST) * A * fReminderFactor * bobbing_mult;
+ 
+         // apply footstep bobbing effect
+         Fvector dangle;
+diff --git a/src/xrGame/HUDCrosshair.cpp b/src/xrGame/HUDCrosshair.cpp
+index 6cff624..072bf69 100644
+--- a/src/xrGame/HUDCrosshair.cpp
++++ b/src/xrGame/HUDCrosshair.cpp
+@@ -103,7 +103,9 @@ void CHUDCrosshair::OnRenderFirstBulletDispertion()
+ }
+ #endif
+ 
+-extern ENGINE_API xr_atomic_bool g_bRendering; 
++extern ENGINE_API xr_atomic_bool g_bRendering;
++extern u32 g_la_crosshair_type;
++
+ void CHUDCrosshair::OnRender ()
+ {
+ 	VERIFY			(g_bRendering);
+@@ -112,7 +114,23 @@ void CHUDCrosshair::OnRender ()
+ 	scr_size.set	(float(::Render->getTarget()->get_width()), float(::Render->getTarget()->get_height()));
+ 	center.set		(scr_size.x/2.0f, scr_size.y/2.0f);
+ 
+-	UIRender->StartPrimitive		(10, IUIRender::ptLineList, UI().m_currentPointType);
++	if (g_la_crosshair_type == 1)
++	{
++		// Dot crosshair (st_opt_cross_1)
++		UIRender->StartPrimitive(4, IUIRender::ptLineList, UI().m_currentPointType);
++		UIRender->PushPoint(center.x - 1.5f, center.y, 0, cross_color, 0, 0);
++		UIRender->PushPoint(center.x + 1.5f, center.y, 0, cross_color, 0, 0);
++		UIRender->PushPoint(center.x, center.y - 1.5f, 0, cross_color, 0, 0);
++		UIRender->PushPoint(center.x, center.y + 1.5f, 0, cross_color, 0, 0);
++		UIRender->SetShader(*hShader);
++		UIRender->FlushPrimitive();
++		return;
++	}
++
++	const bool drawPoint = (g_la_crosshair_type != 3);
++	const bool diagonal = (g_la_crosshair_type == 4);
++
++	UIRender->StartPrimitive		(drawPoint ? 10 : 8, IUIRender::ptLineList, UI().m_currentPointType);
+ 	
+ 
+ 	float cross_length					= cross_length_perc*scr_size.x;
+@@ -127,22 +145,46 @@ void CHUDCrosshair::OnRender ()
+ 	float y_min							= x_min;
+ 	float y_max							= x_max;
+ 
+-	// 0
+-	UIRender->PushPoint(center.x,			center.y + y_min,	0, cross_color, 0,0);
+-	UIRender->PushPoint(center.x,			center.y + y_max,	0, cross_color, 0,0);
+-	// 1
+-	UIRender->PushPoint(center.x,			center.y - y_min,	0, cross_color, 0,0);
+-	UIRender->PushPoint(center.x,			center.y - y_max,	0, cross_color, 0,0);
+-	// 2
+-	UIRender->PushPoint(center.x + x_min,	center.y,			0, cross_color, 0,0);
+-	UIRender->PushPoint(center.x + x_max,	center.y,			0, cross_color, 0,0);
+-	// 3
+-	UIRender->PushPoint(center.x - x_min,	center.y,			0, cross_color, 0,0);
+-	UIRender->PushPoint(center.x - x_max,	center.y,			0, cross_color, 0,0);
++	if (diagonal)
++	{
++		constexpr float invSqrt2 = 0.70710678f;
++		const float d_min = x_min * invSqrt2;
++		const float d_max = x_max * invSqrt2;
++		// 0: bottom-right
++		UIRender->PushPoint(center.x + d_min, center.y + d_min, 0, cross_color, 0, 0);
++		UIRender->PushPoint(center.x + d_max, center.y + d_max, 0, cross_color, 0, 0);
++		// 1: top-left
++		UIRender->PushPoint(center.x - d_min, center.y - d_min, 0, cross_color, 0, 0);
++		UIRender->PushPoint(center.x - d_max, center.y - d_max, 0, cross_color, 0, 0);
++		// 2: top-right
++		UIRender->PushPoint(center.x + d_min, center.y - d_min, 0, cross_color, 0, 0);
++		UIRender->PushPoint(center.x + d_max, center.y - d_max, 0, cross_color, 0, 0);
++		// 3: bottom-left
++		UIRender->PushPoint(center.x - d_min, center.y + d_min, 0, cross_color, 0, 0);
++		UIRender->PushPoint(center.x - d_max, center.y + d_max, 0, cross_color, 0, 0);
++	}
++	else
++	{
++		// 0
++		UIRender->PushPoint(center.x,			center.y + y_min,	0, cross_color, 0,0);
++		UIRender->PushPoint(center.x,			center.y + y_max,	0, cross_color, 0,0);
++		// 1
++		UIRender->PushPoint(center.x,			center.y - y_min,	0, cross_color, 0,0);
++		UIRender->PushPoint(center.x,			center.y - y_max,	0, cross_color, 0,0);
++		// 2
++		UIRender->PushPoint(center.x + x_min,	center.y,			0, cross_color, 0,0);
++		UIRender->PushPoint(center.x + x_max,	center.y,			0, cross_color, 0,0);
++		// 3
++		UIRender->PushPoint(center.x - x_min,	center.y,			0, cross_color, 0,0);
++		UIRender->PushPoint(center.x - x_max,	center.y,			0, cross_color, 0,0);
++	}
+ 	
+-	// point
+-	UIRender->PushPoint(center.x-0.5f,		center.y,			0, cross_color, 0,0);
+-	UIRender->PushPoint(center.x+0.5f,		center.y,			0, cross_color, 0,0);
++	if (drawPoint)
++	{
++		// point
++		UIRender->PushPoint(center.x-0.5f,		center.y,			0, cross_color, 0,0);
++		UIRender->PushPoint(center.x+0.5f,		center.y,			0, cross_color, 0,0);
++	}
+ 
+ 
+ 	// render	
+diff --git a/src/xrGame/HUDTarget.cpp b/src/xrGame/HUDTarget.cpp
+index 39ca455..24a82c7 100644
+--- a/src/xrGame/HUDTarget.cpp
++++ b/src/xrGame/HUDTarget.cpp
+@@ -147,7 +147,8 @@ void CHUDTarget::CursorOnFrame ()
+ 	}
+ }
+ 
+-extern ENGINE_API xr_atomic_bool g_bRendering; 
++extern ENGINE_API xr_atomic_bool g_bRendering;
++extern u32 g_la_crosshair_type;
+ void CHUDTarget::Render()
+ {
+ 	if (!bInitialized)
+@@ -281,7 +282,7 @@ void CHUDTarget::Render()
+ 	}
+ 
+ 	//отрендерить кружочек или крестик
+-	if(!m_bShowCrosshair)
++	if (!m_bShowCrosshair || g_la_crosshair_type == 0)
+ 	{
+ 		
+ 		UIRender->StartPrimitive	(6, IUIRender::ptTriList, UI().m_currentPointType);
+diff --git a/src/xrGame/console_commands.cpp b/src/xrGame/console_commands.cpp
+index 8586ba3..2afeb52 100644
+--- a/src/xrGame/console_commands.cpp
++++ b/src/xrGame/console_commands.cpp
+@@ -83,6 +83,28 @@ extern	bool	g_bShowHitSectors;
+ //extern	bool	g_bDebugDumpPhysicsStep	;
+ extern	ESingleGameDifficulty g_SingleGameDifficulty;
+ extern	UI_API bool	g_show_wnd_rect2;
++extern	UI_API u32	g_la_hud_type;
++bool				g_la_show_clock = true;
++bool				g_la_head_bobbing = true;
++bool				g_la_weapon_hold_zoom = true;
++u32					g_la_crosshair_type = 2;
++
++xr_token la_hud_type_token[] =
++{
++	{ "hud_2", 2 },
++	{ "hud_3", 3 },
++	{ nullptr, 0 }
++};
++
++xr_token la_crosshair_type_token[] =
++{
++	{ "st_opt_cross_0", 0 },
++	{ "st_opt_cross_1", 1 },
++	{ "st_opt_cross_2", 2 },
++	{ "st_opt_cross_3", 3 },
++	{ "st_opt_cross_4", 4 },
++	{ nullptr, 0 }
++};
+ //-----------------------------------------------------------
+ extern	float	g_fTimeFactor;
+ extern	bool	b_toggle_weapon_aim;
+@@ -1304,6 +1326,43 @@ public:
+ 	}
+ };
+ 
++class CCC_LaHudType : public CCC_Token
++{
++public:
++	CCC_LaHudType(const char* N) : CCC_Token(N, &g_la_hud_type, la_hud_type_token) {}
++	virtual void Execute(const char* args) override
++	{
++		const u32 prev = g_la_hud_type;
++		CCC_Token::Execute(args);
++		if (g_la_hud_type != prev)
++		{
++			execute_console_command_deferred(Console, "ui_reload");
++		}
++	}
++};
++
++class CCC_LaWeaponHoldZoom : public CCC_Boolean
++{
++public:
++	CCC_LaWeaponHoldZoom(const char* N) : CCC_Boolean(N, &g_la_weapon_hold_zoom) {}
++	virtual void Execute(const char* args) override
++	{
++		CCC_Boolean::Execute(args);
++		b_toggle_weapon_aim = !g_la_weapon_hold_zoom;
++	}
++};
++
++class CCC_WpnAimToggleSync : public CCC_Boolean
++{
++public:
++	CCC_WpnAimToggleSync(const char* N) : CCC_Boolean(N, &b_toggle_weapon_aim) {}
++	virtual void Execute(const char* args) override
++	{
++		CCC_Boolean::Execute(args);
++		g_la_weapon_hold_zoom = !b_toggle_weapon_aim;
++	}
++};
++
+ #include "GamePersistent.h"
+ 
+ 
+@@ -2910,7 +2969,12 @@ void CCC_RegisterCommands()
+ 	CMD2(CCC_Boolean, "dbg_bones_snd_player", &dbg_moving_bones_snd_player);
+ #endif
+ 	CMD4(CCC_Float, "con_sensitive", &g_console_sensitive, 0.01f, 1.0f);
+-	CMD2(CCC_Boolean, "wpn_aim_toggle", &b_toggle_weapon_aim);
++	CMD1(CCC_WpnAimToggleSync, "wpn_aim_toggle");
++	CMD1(CCC_LaWeaponHoldZoom, "weapon_hold_zoom");
++	CMD1(CCC_LaHudType, "ui_hud_type");
++	CMD3(CCC_Token, "hud_crosshair_type", &g_la_crosshair_type, la_crosshair_type_token);
++	CMD2(CCC_Boolean, "show_clock", &g_la_show_clock);
++	CMD2(CCC_Boolean, "g_head_bobbing", &g_la_head_bobbing);
+ 
+ 	CMD2(CCC_Boolean, "g_fight_fast_respawn", &g_fight_fast_respawn);
+ 
+diff --git a/src/xrGame/ui/UIMainIngameWnd.cpp b/src/xrGame/ui/UIMainIngameWnd.cpp
+index 4955ccf..a3ef9d0 100644
+--- a/src/xrGame/ui/UIMainIngameWnd.cpp
++++ b/src/xrGame/ui/UIMainIngameWnd.cpp
+@@ -797,7 +797,8 @@ void CUIMainIngameWnd::Draw()
+ 	UIMotionIcon->SetNoise((s16)(0xffff&iFloor(pActor->m_snd_noise*100)));
+ 	UIMotionIcon->Draw();
+ 
+-	if (m_ui_static_time && m_ui_static_time->IsShown())
++	extern bool g_la_show_clock;
++	if (g_la_show_clock && m_ui_static_time && m_ui_static_time->IsShown())
+ 	{
+ 		m_ui_static_time->Draw();
+ 	}
+@@ -853,8 +854,13 @@ void CUIMainIngameWnd::Update()
+ 		UpdateBoosterIndicators(pActor->conditions().GetCurBoosterInfluences());
+ 	}
+ 
++	extern bool g_la_show_clock;
++	if (m_ui_static_date)
++	{
++		m_ui_static_date->Show(g_la_show_clock);
++	}
+ 	CUIWindow::Update();
+-	if (m_ui_static_time)
++	if (g_la_show_clock && m_ui_static_time)
+ 	{
+ 		m_ui_static_time->Update();
+ 	}
+diff --git a/src/xrUI/Widgets/UICheckButton.cpp b/src/xrUI/Widgets/UICheckButton.cpp
+index 5746cea..2ad51b6 100644
+--- a/src/xrUI/Widgets/UICheckButton.cpp
++++ b/src/xrUI/Widgets/UICheckButton.cpp
+@@ -30,6 +30,17 @@ void CUICheckButton::Update()
+ 		m_pDependControl->Enable(GetCheck());
+ }
+ 
++void CUICheckButton::DrawTexture()
++{
++	if (m_bTextureEnable && m_background && m_frameline_mode == Framemode_None)
++	{
++		m_background->SetStretchTexture(false);
++		m_background->Draw();
++		return;
++	}
++	inherited::DrawTexture();
++}
++
+ 
+ void CUICheckButton::SetCurrentOptValue()
+ {
+diff --git a/src/xrUI/Widgets/UICheckButton.h b/src/xrUI/Widgets/UICheckButton.h
+index 4a4c87a..5c8d386 100644
+--- a/src/xrUI/Widgets/UICheckButton.h
++++ b/src/xrUI/Widgets/UICheckButton.h
+@@ -16,6 +16,7 @@ public:
+ 	virtual			~CUICheckButton			();
+ 
+ 	virtual void	Update					();
++	virtual void	DrawTexture				() override;
+ 
+ 	// CUIOptionsItem
+ 	virtual void	SetCurrentOptValue	();	// opt->current
+diff --git a/src/xrUI/Widgets/UIComboBox.cpp b/src/xrUI/Widgets/UIComboBox.cpp
+index 79234d4..e75bda9 100644
+--- a/src/xrUI/Widgets/UIComboBox.cpp
++++ b/src/xrUI/Widgets/UIComboBox.cpp
+@@ -58,7 +58,8 @@ void CUIComboBox::InitComboBox(Fvector2 pos, float width)
+ 	string128 arrow_h;
+ 	xr_strconcat(arrow_h, arrow, "_h");
+ 
+-	float arrowWidth = CUITextureMaster::GetTextureWidth(arrow_e) * UI().get_current_kx();
++	const bool hasArrow = arrow && arrow[0] && CUITextureMaster::ItemExist(arrow_e) && CUITextureMaster::ItemExist(arrow_h);
++	float arrowWidth = hasArrow ? (CUITextureMaster::GetTextureWidth(arrow_e) * UI().get_current_kx()) : 0.0f;
+ 
+ 	m_bInited = true;
+ 	if (0 == m_iListHeight)
+@@ -71,10 +72,18 @@ void CUIComboBox::InitComboBox(Fvector2 pos, float width)
+ 	m_frameLine.InitState(S_Highlighted, frameLineHighlighted);
+ 	m_frameLine.InitState(S_Enabled, frameLineDefault);
+ 
+-	m_arrow.InitIB(Fvector2().set(width - arrowWidth, 0.0f), Fvector2().set(arrowWidth, comboBoxHeight));
+-	m_arrow.InitState(S_Highlighted, arrow_h);
+-	m_arrow.InitState(S_Enabled, arrow_e);
+-	m_arrow.SetStretchTexture(true);
++	if (hasArrow)
++	{
++		m_arrow.InitIB(Fvector2().set(width - arrowWidth, 0.0f), Fvector2().set(arrowWidth, comboBoxHeight));
++		m_arrow.InitState(S_Highlighted, arrow_h);
++		m_arrow.InitState(S_Enabled, arrow_e);
++		m_arrow.SetStretchTexture(true);
++		m_arrow.Show(true);
++	}
++	else
++	{
++		m_arrow.Show(false);
++	}
+ 
+ 	// Edit Box on left side of frame line
+ 	m_text.SetWndPos					(Fvector2().set(lb_text_offset,0.0f));
+diff --git a/src/xrUI/ui_base.cpp b/src/xrUI/ui_base.cpp
+index 26b7392..e2106c8 100644
+--- a/src/xrUI/ui_base.cpp
++++ b/src/xrUI/ui_base.cpp
+@@ -9,6 +9,7 @@
+ #include "../xrEngine/XR_IOConsole.h"
+ 
+ UI_API ui_core* m_pUI_core = nullptr;
++UI_API u32 g_la_hud_type = 3;
+ 
+ UI_API CUICursor& GetUICursor()	
+ {
+@@ -586,8 +587,8 @@ shared_str	ui_core::get_xml_name(const char* fn)
+ #endif // #ifdef DEBUG
+ 	}
+ 
+-	// Lost Alpha DC uses numbered UI HUD styles (<stem>_3_16.xml / <stem>_3.xml, fallback _2/_1).
+-	// Prefer style 3 over unnumbered legacy style-1 files (e.g. motion_icon_16.xml, actor_state_icon.xml, car_panel_16.xml).
++	// Lost Alpha DC uses numbered UI HUD styles (<stem>_<hud_type>_16.xml / <stem>_<hud_type>.xml, fallback 3/2/1).
++	// Prefer the selected style (default 3) over unnumbered legacy style-1 files (e.g. motion_icon_16.xml, actor_state_icon.xml, car_panel_16.xml).
+ 	if (EngineExternal().LostAlphaMode())
+ 	{
+ 		string_path probe = {};
+@@ -596,45 +597,48 @@ shared_str	ui_core::get_xml_name(const char* fn)
+ 		if (char* ext = strext(stem))
+ 			*ext = 0;
+ 
+-		bool resolvedStyle3 = false;
++		const u32 preferredStyle = (g_la_hud_type >= 1 && g_la_hud_type <= 3) ? g_la_hud_type : 3;
++		bool resolvedPreferred = false;
+ 		{
+ 			string_path cand = {};
+ 			if (is_widescreen())
+ 			{
+-				xr_sprintf(cand, "%s_3_16.xml", stem);
++				xr_sprintf(cand, "%s_%u_16.xml", stem, preferredStyle);
+ 				if (FS.exist(probe, _game_config_, "ui\\", cand))
+ 				{
+ 					xr_strcpy(str, cand);
+-					resolvedStyle3 = true;
++					resolvedPreferred = true;
+ 				}
+ 			}
+-			if (!resolvedStyle3)
++			if (!resolvedPreferred)
+ 			{
+-				xr_sprintf(cand, "%s_3.xml", stem);
++				xr_sprintf(cand, "%s_%u.xml", stem, preferredStyle);
+ 				if (FS.exist(probe, _game_config_, "ui\\", cand))
+ 				{
+ 					xr_strcpy(str, cand);
+-					resolvedStyle3 = true;
++					resolvedPreferred = true;
+ 				}
+ 			}
+ 		}
+ 
+-		if (!resolvedStyle3 && !FS.exist(probe, _game_config_, "ui\\", str))
++		if (!resolvedPreferred && !FS.exist(probe, _game_config_, "ui\\", str))
+ 		{
+-			static const int kStyles[] = { 2, 1 };
+-			for (int style : kStyles)
++			static const u32 kStyles[] = { 3, 2, 1 };
++			for (u32 style : kStyles)
+ 			{
++				if (style == preferredStyle)
++					continue;
+ 				string_path cand = {};
+ 				if (is_widescreen())
+ 				{
+-					xr_sprintf(cand, "%s_%d_16.xml", stem, style);
++					xr_sprintf(cand, "%s_%u_16.xml", stem, style);
+ 					if (FS.exist(probe, _game_config_, "ui\\", cand))
+ 					{
+ 						xr_strcpy(str, cand);
+ 						break;
+ 					}
+ 				}
+-				xr_sprintf(cand, "%s_%d.xml", stem, style);
++				xr_sprintf(cand, "%s_%u.xml", stem, style);
+ 				if (FS.exist(probe, _game_config_, "ui\\", cand))
+ 				{
+ 					xr_strcpy(str, cand);
+diff --git a/src/xrUI/ui_base.h b/src/xrUI/ui_base.h
+index b8fd7f0..262fcc6 100644
+--- a/src/xrUI/ui_base.h
++++ b/src/xrUI/ui_base.h
+@@ -85,4 +85,5 @@ public:
+ extern UI_API CUICursor&		GetUICursor				();
+ extern UI_API ui_core&			UI						();
+ 
+-extern UI_API ui_core* m_pUI_core;
+\ No newline at end of file
++extern UI_API ui_core* m_pUI_core;
++extern UI_API u32 g_la_hud_type;
+\ No newline at end of file

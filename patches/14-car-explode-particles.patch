@@ -1,0 +1,127 @@
+diff --git a/src/xrGame/ParticlesPlayer.cpp b/src/xrGame/ParticlesPlayer.cpp
+index cbc998e38d..8038e2f5de 100644
+--- a/src/xrGame/ParticlesPlayer.cpp
++++ b/src/xrGame/ParticlesPlayer.cpp
+@@ -35,7 +35,7 @@ TParticlesPlayer::SParticlesInfo* TParticlesPlayer::SBoneInfo::AppendParticles(C
+ void TParticlesPlayer::SBoneInfo::StopParticles(const shared_str& ps_name, bool bDestroy)
+ {
+ 	SParticlesInfo* pi	= FindParticles(ps_name);
+-	if (pi){
++	if (pi && pi->ps){
+ 		if(!bDestroy)
+ 			pi->ps->Stop();
+ 		else
+@@ -46,7 +46,7 @@ void TParticlesPlayer::SBoneInfo::StopParticles(const shared_str& ps_name, bool
+ void TParticlesPlayer::SBoneInfo::StopParticles(u16 sender_id, bool bDestroy)
+ {
+ 	for (ParticlesInfoListIt it=particles.begin(); it!=particles.end(); it++)
+-		if (it->sender_id==sender_id){
++		if (it->sender_id==sender_id && it->ps){
+ 			if(!bDestroy)
+ 				it->ps->Stop();
+ 			else
+@@ -168,13 +168,20 @@ void TParticlesPlayer::StartParticles(const shared_str& particles_name, u16 bone
+ 	VERIFY(fis_zero(xform.c.magnitude()));
+ 	R_ASSERT(*particles_name);
+ 
+-	SBoneInfo* pBoneInfo = get_nearest_bone_info(PKinematics(GetComponentOwner()->Visual()), bone_num);
++	CGameObject* owner = GetComponentOwner();
++	IKinematics* K = (owner && owner->Visual()) ? PKinematics(owner->Visual()) : nullptr;
++	if (!K || bone_num >= K->LL_BoneCount())
++		return;
++
++	SBoneInfo* pBoneInfo = get_nearest_bone_info(K, bone_num);
+ 	if (!pBoneInfo)
+ 	{
+ 		return;
+ 	}
+ 
+-	SParticlesInfo& particles_info = *pBoneInfo->AppendParticles(GetComponentOwner(), particles_name);
++	SParticlesInfo& particles_info = *pBoneInfo->AppendParticles(owner, particles_name);
++	if (!particles_info.ps)
++		return;
+ 
+ 	particles_info.sender_id = sender_id;
+ 
+@@ -195,6 +202,8 @@ void TParticlesPlayer::StartParticles(const shared_str& ps_name, const Fmatrix&
+ 	for (BoneInfoVecIt it = m_Bones.begin(); it != m_Bones.end(); it++)
+ 	{
+ 		SParticlesInfo& particles_info = *it->AppendParticles(GetComponentOwner(), ps_name);
++		if (!particles_info.ps)
++			continue;
+ 		particles_info.sender_id = sender_id;
+ 
+ 		particles_info.life_time = auto_stop ? life_time : u32(-1);
+@@ -227,8 +236,20 @@ void TParticlesPlayer::StopParticles(u16 sender_id, u16 bone_id, bool bDestroy)
+ 		for(BoneInfoVecIt it=m_Bones.begin(); it!=m_Bones.end(); it++)
+ 			it->StopParticles	(sender_id, bDestroy);
+ 	}else{
+-		SBoneInfo* bi			= get_bone_info(bone_id); VERIFY(bi);
+-		bi->StopParticles		(sender_id, bDestroy);
++		SBoneInfo* bi			= get_bone_info(bone_id);
++		if (!bi)
++		{
++			if (CGameObject* owner = GetComponentOwner())
++			{
++				if (IKinematics* K = owner->Visual() ? PKinematics(owner->Visual()) : nullptr)
++				{
++					if (bone_id < K->LL_BoneCount())
++						bi = get_nearest_bone_info(K, bone_id);
++				}
++			}
++		}
++		if (bi)
++			bi->StopParticles	(sender_id, bDestroy);
+ 	}
+ 	UpdateParticles();
+ }
+@@ -239,8 +260,20 @@ void TParticlesPlayer::StopParticles(const shared_str& ps_name, u16 bone_id, boo
+ 		for(BoneInfoVecIt it=m_Bones.begin(); it!=m_Bones.end(); it++)
+ 			it->StopParticles	(ps_name, bDestroy);
+ 	}else{
+-		SBoneInfo* bi			= get_bone_info(bone_id); VERIFY(bi);
+-		bi->StopParticles		(ps_name, bDestroy);
++		SBoneInfo* bi			= get_bone_info(bone_id);
++		if (!bi)
++		{
++			if (CGameObject* owner = GetComponentOwner())
++			{
++				if (IKinematics* K = owner->Visual() ? PKinematics(owner->Visual()) : nullptr)
++				{
++					if (bone_id < K->LL_BoneCount())
++						bi = get_nearest_bone_info(K, bone_id);
++				}
++			}
++		}
++		if (bi)
++			bi->StopParticles	(ps_name, bDestroy);
+ 	}
+ 	UpdateParticles();
+ }
+@@ -255,9 +288,23 @@ void TParticlesPlayer::AutoStopParticles(const shared_str& ps_name, u16 bone_id,
+ 			if(pInfo) pInfo->life_time = life_time;
+ 		}
+ 	}else{
+-		SBoneInfo* bi			= get_bone_info(bone_id); VERIFY(bi);
+-		SParticlesInfo* pInfo = bi->FindParticles	(ps_name);
+-		if(pInfo) pInfo->life_time = life_time;
++		SBoneInfo* bi			= get_bone_info(bone_id);
++		if (!bi)
++		{
++			if (CGameObject* owner = GetComponentOwner())
++			{
++				if (IKinematics* K = owner->Visual() ? PKinematics(owner->Visual()) : nullptr)
++				{
++					if (bone_id < K->LL_BoneCount())
++						bi = get_nearest_bone_info(K, bone_id);
++				}
++			}
++		}
++		if (bi)
++		{
++			SParticlesInfo* pInfo = bi->FindParticles	(ps_name);
++			if(pInfo) pInfo->life_time = life_time;
++		}
+ 	}
+ }
+ struct SRP

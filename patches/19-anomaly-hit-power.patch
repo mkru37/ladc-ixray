@@ -1,0 +1,48 @@
+diff --git a/src/xrGame/alife_anomalous_zone.cpp b/src/xrGame/alife_anomalous_zone.cpp
+index 64d0789ce0..b2260fee16 100644
+--- a/src/xrGame/alife_anomalous_zone.cpp
++++ b/src/xrGame/alife_anomalous_zone.cpp
+@@ -51,8 +51,9 @@ void CSE_ALifeAnomalousZone::spawn_artefacts				()
+ {
+ 	VERIFY2					(!m_bOnline,"Cannot spawn artefacts in online!");
+ 
+-	float					m_min_start_power	= READ_IF_EXISTS(pSettings, r_float, name(), "min_start_power", 0.f);
+-	float					m_max_start_power	= READ_IF_EXISTS(pSettings, r_float, name(), "max_start_power", 0.f);
++	float					m_hit_power			= READ_IF_EXISTS(pSettings, r_float, name(), "hit_power", 0.f);
++	float					m_min_start_power	= READ_IF_EXISTS(pSettings, r_float, name(), "min_start_power", m_hit_power);
++	float					m_max_start_power	= READ_IF_EXISTS(pSettings, r_float, name(), "max_start_power", m_hit_power);
+ 	u32						m_min_artefact_count= READ_IF_EXISTS(pSettings, r_u32, name(), "min_artefact_count", 0);
+ 	u32						m_max_artefact_count= READ_IF_EXISTS(pSettings, r_u32, name(), "max_artefact_count", 0);
+     u32						m_artefact_count;
+diff --git a/src/xrServerEntities/xrServer_Objects_ALife_Monsters.cpp b/src/xrServerEntities/xrServer_Objects_ALife_Monsters.cpp
+index d455c88a5e..59de4b4ce7 100644
+--- a/src/xrServerEntities/xrServer_Objects_ALife_Monsters.cpp
++++ b/src/xrServerEntities/xrServer_Objects_ALife_Monsters.cpp
+@@ -684,7 +684,7 @@ void CSE_ALifeTrader::FillProps				(const char* _pref, PropItemVec& items)
+ CSE_ALifeAnomalyZone::CSE_ALifeAnomalyZone	(const char* caSection) : CSE_ALifeSpaceRestrictor(caSection)
+ {
+ 	m_owner_id					= u32(-1);
+-//	m_maxPower					= pSettings->r_float(caSection,"min_start_power");
++	m_maxPower					= 0.0f;
+ 	if (pSettings->line_exist(caSection,"hit_type"))
+ 		m_tHitType				= ALife::g_tfString2HitType(pSettings->r_string(caSection,"hit_type"));
+ 	else
+@@ -703,8 +703,7 @@ void CSE_ALifeAnomalyZone::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+ {
+ 	inherited::STATE_Read		(tNetPacket,size);
+ 	
+-	float tmp;
+-	tNetPacket.r_float			(tmp/*m_maxPower*/);
++	tNetPacket.r_float			(m_maxPower);
+ 
+ 	if (m_wVersion < 113) {
+ 		tNetPacket.r_float		();
+@@ -731,7 +730,7 @@ void CSE_ALifeAnomalyZone::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+ void CSE_ALifeAnomalyZone::STATE_Write	(NET_Packet	&tNetPacket)
+ {
+ 	inherited::STATE_Write		(tNetPacket);
+-	tNetPacket.w_float			(0.0/*m_maxPower*/);
++	tNetPacket.w_float			(m_maxPower);
+ 	tNetPacket.w_u32			(m_owner_id);
+ 	tNetPacket.w_u32			(m_enabled_time);
+ 	tNetPacket.w_u32			(m_disabled_time);

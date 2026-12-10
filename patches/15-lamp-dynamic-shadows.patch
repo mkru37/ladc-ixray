@@ -1,0 +1,477 @@
+diff --git a/src/Layers/xrRender/Light_DB.cpp b/src/Layers/xrRender/Light_DB.cpp
+index fc4623a21a..3f137f8ba7 100644
+--- a/src/Layers/xrRender/Light_DB.cpp
++++ b/src/Layers/xrRender/Light_DB.cpp
+@@ -165,6 +165,9 @@ void			CLight_DB::Unload	()
+ {
+ 	v_static.clear			();
+ 	v_hemi.clear			();
++#if (RENDER==R_R2) || (RENDER==R_R4)
++	v_shadow_candidates.clear();
++#endif
+ 	sun_original.destroy	();
+ 	sun_adapted.destroy		();
+ 
+@@ -228,8 +231,88 @@ void CLight_DB::add_light(light* L)
+ 		return;
+ 	}
+ 
++	L->flags.bShadowCulled = false;
++
++	if (ps_r2_ls_flags_ext.test(R2FLAGEXT_LAMP_SHADOWS) &&
++		L->flags.bShadow &&
++		!L->flags.bHudMode &&
++		L->flags.type != IRender_Light::DIRECT)
++	{
++		const float radius = ps_r2_lamp_shadow_radius;
++		const float eff_radius = (radius > 0.f && L->flags.bShadowPrev) ? (radius + 2.0f) : radius;
++		const float dist_sq = Device.vCameraPosition.distance_to_sqr(L->position);
++		if (radius <= 0.f || dist_sq > _sqr(eff_radius))
++		{
++			L->flags.bShadowCulled = true;
++			L->flags.bShadowPrev = false;
++			L->export_(package);
++			return;
++		}
++
++		v_shadow_candidates.push_back(L);
++		return;
++	}
++
++	L->flags.bShadowPrev = false;
+ 	L->export_(package);
+ }
++
++void CLight_DB::finalize_package()
++{
++	if (v_shadow_candidates.empty())
++	{
++		return;
++	}
++
++	const int limit = ps_r2_lamp_shadow_limit;
++	if (limit > 0 && v_shadow_candidates.size() > static_cast<size_t>(limit))
++	{
++		const Fvector cam_pos = Device.vCameraPosition;
++		auto priority_dist = [&cam_pos](const light* L) -> float
++		{
++			float d = cam_pos.distance_to(L->position);
++			if (L->flags.bShadowPrev)
++				d -= 1.5f;
++			return d;
++		};
++
++		std::nth_element(
++			v_shadow_candidates.begin(),
++			v_shadow_candidates.begin() + limit,
++			v_shadow_candidates.end(),
++			[&priority_dist](const light* a, const light* b)
++			{
++				return priority_dist(a) < priority_dist(b);
++			}
++		);
++
++		for (size_t i = 0; i < static_cast<size_t>(limit); ++i)
++		{
++			light* L = v_shadow_candidates[i];
++			L->flags.bShadowCulled = false;
++			L->flags.bShadowPrev = true;
++			L->export_(package);
++		}
++		for (size_t i = static_cast<size_t>(limit); i < v_shadow_candidates.size(); ++i)
++		{
++			light* L = v_shadow_candidates[i];
++			L->flags.bShadowCulled = true;
++			L->flags.bShadowPrev = false;
++			L->export_(package);
++		}
++	}
++	else
++	{
++		for (light* L : v_shadow_candidates)
++		{
++			L->flags.bShadowCulled = false;
++			L->flags.bShadowPrev = true;
++			L->export_(package);
++		}
++	}
++
++	v_shadow_candidates.clear();
++}
+ #endif // (RENDER==R_R2) || (RENDER==R_R4)
+ 
+ void			CLight_DB::Update			()
+@@ -282,13 +365,38 @@ void			CLight_DB::Update			()
+ 		sun_adapted->set_color		(E.sun_color.x*ps_r2_sun_lumscale,E.sun_color.y*ps_r2_sun_lumscale,E.sun_color.z*ps_r2_sun_lumscale);
+ 		sun_adapted->set_range		(600.f	);
+ 		
+-		if (!::Render->is_sun_static() && !EngineExternal().ShadowOfChernobylMode())
++		if (!::Render->is_sun_static() && (!EngineExternal().ShadowOfChernobylMode() || EngineExternal().LostAlphaMode()))
+ 		{
+-			sun_adapted->set_rotation(OD, _sun_original->right);
+-			sun_adapted->set_position (OP);
++			Fvector sun_shadow_dir = OD;
++			if (EngineExternal().LostAlphaMode())
++			{
++				constexpr float min_sun_y = -0.18f; // ~10.4 deg minimum elevation to avoid extreme horizon shadow stretching
++				if (sun_shadow_dir.y > min_sun_y)
++				{
++					const float horiz_sq = sun_shadow_dir.x * sun_shadow_dir.x + sun_shadow_dir.z * sun_shadow_dir.z;
++					if (horiz_sq > EPS_S)
++					{
++						const float horiz_scale = _sqrt((1.f - min_sun_y * min_sun_y) / horiz_sq);
++						sun_shadow_dir.x *= horiz_scale;
++						sun_shadow_dir.z *= horiz_scale;
++						sun_shadow_dir.y = min_sun_y;
++					}
++					else
++					{
++						sun_shadow_dir.set(0.f, -1.f, 0.f);
++					}
++				}
++			}
++			Fvector sun_shadow_pos;
++			sun_shadow_pos.mad(Device.vCameraPosition, sun_shadow_dir, -500.f);
++			sun_adapted->set_rotation(sun_shadow_dir, _sun_original->right);
++			sun_adapted->set_position(sun_shadow_pos);
+ 		}
+ 	}
+ 
+ 	// Clear selection
+ 	package.clear	();
++#if (RENDER==R_R2) || (RENDER==R_R4)
++	v_shadow_candidates.clear();
++#endif
+ }
+diff --git a/src/Layers/xrRender/Light_DB.h b/src/Layers/xrRender/Light_DB.h
+index 840e4019de..1bc8398744 100644
+--- a/src/Layers/xrRender/Light_DB.h
++++ b/src/Layers/xrRender/Light_DB.h
+@@ -8,6 +8,9 @@ class	CLight_DB
+ private:
+ 	xr_vector<ref_light>	v_static;
+ 	xr_vector<ref_light>	v_hemi;
++#if (RENDER==R_R2) || (RENDER==R_R4)
++	xr_vector<light*>		v_shadow_candidates;
++#endif
+ public:
+ 	ref_light				sun_original;
+ 	ref_light				sun_adapted;
+@@ -15,6 +18,9 @@ public:
+ 	light_Package			package;
+ public:
+ 	void					add_light			(light*		L	);
++#if (RENDER==R_R2) || (RENDER==R_R4)
++	void					finalize_package	();
++#endif
+ 
+ 	void					Load				(IReader*	fs	);
+ #if RENDER != R_R1
+diff --git a/src/Layers/xrRender/light.cpp b/src/Layers/xrRender/light.cpp
+index 1341a05aba..b900660e99 100644
+--- a/src/Layers/xrRender/light.cpp
++++ b/src/Layers/xrRender/light.cpp
+@@ -14,6 +14,8 @@ light::light()
+ 	flags.bVolumetric = false;
+ 	flags.bHudMode	= false;
+ 	flags.bOccq		= true;
++	flags.bShadowCulled = false;
++	flags.bShadowPrev	= false;
+ 
+ 	position.set	(0,-1000,0);
+ 	direction.set	(0,-1,0);
+@@ -428,7 +430,7 @@ void light::optimize_smap_size()
+ {
+ 	const float Quality = ps_r2_ls_squality;
+ 	// Hysteresis filters camera movement. A new quality setting starts in its own bucket.
+-	const u32 cached_size = X.S.CachedQuality == Quality ? X.S.size : 0;
++	u32 cached_size = X.S.CachedQuality == Quality ? X.S.size : 0;
+ 	X.S.CachedQuality = Quality;
+ 
+ 	X.S.posX = 0;
+@@ -473,8 +475,16 @@ void light::optimize_smap_size()
+ 
+ 	// important: do not let one light consume too much atlas
+ 	u32 atlas_max = atlas_size / 2;
++	if (flags.type == IRender_Light::OMNIPART && ps_r2_ls_flags_ext.test(R2FLAGEXT_LAMP_SHADOWS))
++	{
++		// Point lights render 6 OMNIPART faces; cap per-face tile size to atlas_size/4
++		// so up to 16 faces (~2.5 point lamps) fit in a single atlas pass.
++		atlas_max = atlas_size / 4;
++	}
+ 	if (atlas_max < (u32)SMAP_adapt_min)
+ 		atlas_max = SMAP_adapt_min;
++	if (cached_size > atlas_max)
++		cached_size = 0;
+ 
+ 	raw_size = std::min(raw_size, atlas_max);
+ 
+@@ -558,12 +568,18 @@ static	Fvector cmDir[6]	= {{1.f,0.f,0.f}, {-1.f,0.f,0.f},{0.f,1.f,0.f}, {0.f,-1.
+ void light::export_(light_Package& package)
+ {
+ 	xform_calc();
+-	if (flags.bShadow)
++	if (is_shadow_active())
+ 	{
+ 		switch (flags.type)
+ 		{
+ 			case IRender_Light::POINT:
+ 			{
++				// Ensure 6 omnipart shadow frustums exist for shadowed point lights
++				if (0 == omnipart[0])
++				{
++					for (int f = 0; f < 6; f++)
++						omnipart[f] = new light();
++				}
+ 				// tough: update 6 shadowed lights
+ 				for (int f=0; f<6; f++)	{
+ 					light*	L			= omnipart[f];
+@@ -571,6 +587,7 @@ void light::export_(light_Package& package)
+ 					R.crossproduct		(cmNorm[f],cmDir[f]);
+ 					L->set_type			(IRender_Light::OMNIPART);
+ 					L->set_shadow		(true);
++					L->flags.bShadowCulled = false;
+ 					L->set_position		(position);
+ 					L->set_rotation		(cmDir[f],	R);
+ 					L->set_cone			(PI_DIV_2);
+diff --git a/src/Layers/xrRender/light.h b/src/Layers/xrRender/light.h
+index 677b931c44..1d7585502a 100644
+--- a/src/Layers/xrRender/light.h
++++ b/src/Layers/xrRender/light.h
+@@ -21,6 +21,8 @@ public:
+ 		u32 bVolumetric:1;
+ 		u32 bHudMode:	1;
+ 		u32 bOccq:		1;
++		u32 bShadowCulled : 1;
++		u32 bShadowPrev   : 1;
+ 	} flags;
+ 
+ 	Fvector			position	;
+@@ -118,6 +120,7 @@ public:
+ 	virtual void	set_active				(bool b);
+ 	virtual bool	get_active				()								{ return flags.bActive;		}
+ 	virtual void	set_shadow				(bool b);
++	IC bool			is_shadow_active		() const						{ return flags.bShadow && !flags.bShadowCulled; }
+ 	virtual void	set_volumetric			(bool b)						
+ 	{ 
+ 		flags.bVolumetric=b;			
+diff --git a/src/Layers/xrRender/light_vis.cpp b/src/Layers/xrRender/light_vis.cpp
+index 7195b5c03e..4caff047b5 100644
+--- a/src/Layers/xrRender/light_vis.cpp
++++ b/src/Layers/xrRender/light_vis.cpp
+@@ -31,11 +31,11 @@ void light::vis_prepare()
+ 	}
+ 
+ 	bool skiptest = false;
+-	if (ps_r2_ls_flags.test(R2FLAG_EXP_DONT_TEST_UNSHADOWED) && !flags.bShadow)
++	if (ps_r2_ls_flags.test(R2FLAG_EXP_DONT_TEST_UNSHADOWED) && !is_shadow_active())
+ 	{
+ 		skiptest = true;
+ 	}
+-	if (ps_r2_ls_flags.test(R2FLAG_EXP_DONT_TEST_SHADOWED) && flags.bShadow)
++	if (ps_r2_ls_flags.test(R2FLAG_EXP_DONT_TEST_SHADOWED) && is_shadow_active())
+ 	{
+ 		skiptest = true;
+ 	}
+@@ -59,7 +59,7 @@ void light::vis_prepare()
+ 	//	Hack: Igor. Light is visible if it's frutum is visible. (Only for volumetric)
+ 	//	Hope it won't slow down too much since there's not too much volumetric lights
+ 	//	TODO: sort for performance improvement if this technique hurts
+-	if ((flags.type == IRender_Light::SPOT) && flags.bShadow && flags.bVolumetric)
++	if ((flags.type == IRender_Light::SPOT) && is_shadow_active() && flags.bVolumetric)
+ 	{
+ 		RCache.set_Stencil(false);
+ 	}
+diff --git a/src/Layers/xrRender/lights_render.cpp b/src/Layers/xrRender/lights_render.cpp
+index 4fa115a27a..4114ed629c 100644
+--- a/src/Layers/xrRender/lights_render.cpp
++++ b/src/Layers/xrRender/lights_render.cpp
+@@ -170,7 +170,7 @@ void	CRender::render_lights	(light_Package& LP)
+ 					if (ps_r2_ls_flags.test(R2FLAG_LIGHTS_DETAILS) &&
+ 						psDeviceFlags.is(rsDetails) &&
+ 						Details->dtFS &&
+-						L->flags.bShadow && !decorative_light && L->SpatialComponent->sphere.P.distance_to_sqr(RDEVICE.vCameraPosition) < _sqr(40.f))
++						L->is_shadow_active() && !decorative_light && L->SpatialComponent->sphere.P.distance_to_sqr(RDEVICE.vCameraPosition) < _sqr(40.f))
+ 					{
+ 						Details->hw_Render(L);
+ 					}
+diff --git a/src/Layers/xrRender/xrRender_console.cpp b/src/Layers/xrRender/xrRender_console.cpp
+index 0eb430be23..748385dd9d 100644
+--- a/src/Layers/xrRender/xrRender_console.cpp
++++ b/src/Layers/xrRender/xrRender_console.cpp
+@@ -171,6 +171,7 @@ Flags32 ps_r2_ls_flags_ext =
+ 	R2FLAG_FAST_DETAILS_UPDATE
+ #if RENDER == R_R2 || RENDER == R_R4
+ 	| RFLAG_SUN_HOM
++	| R2FLAGEXT_LAMP_SHADOWS
+ #endif
+ };
+ 
+@@ -252,6 +253,8 @@ float		ps_r1_full_detail_distance_scale = 0.5f;
+ 
+ float		ps_r2_lt_smooth				= 10.f;				// 1.f
+ float		ps_r2_slight_fade			= 0.6f;				// 1.f
++float		ps_r2_lamp_shadow_radius	= 35.f;
++int			ps_r2_lamp_shadow_limit		= 10;
+ 
+ float		ps_r4_vslr_distance			= 0.7f;				// 1.f
+ 
+@@ -791,6 +794,9 @@ void		xrRender_initconsole	()
+ 	CMD4(CCC_Float,		"r2_parallax_range",	&ps_r2_df_parallax_range,	5.0f,	175.0f	);
+ 
+ 	CMD4(CCC_Float,		"r2_slight_fade",		&ps_r2_slight_fade,			.2f,	1.f		);
++	CMD3(CCC_Mask32,	"r2_lamp_shadows",		&ps_r2_ls_flags_ext,		R2FLAGEXT_LAMP_SHADOWS);
++	CMD4(CCC_Float,		"r2_lamp_shadow_radius",&ps_r2_lamp_shadow_radius,	0.f,	150.f	);
++	CMD4(CCC_Integer,	"r2_lamp_shadow_limit",	&ps_r2_lamp_shadow_limit,	0,		64		);
+ 
+ 	//	Igor: Depth of field
+ 	Fvector	tw_min = {}, tw_max = {};
+diff --git a/src/Layers/xrRender/xrRender_console.h b/src/Layers/xrRender/xrRender_console.h
+index 86c60405d8..7cf63a3e48 100644
+--- a/src/Layers/xrRender/xrRender_console.h
++++ b/src/Layers/xrRender/xrRender_console.h
+@@ -110,6 +110,8 @@ extern ECORE_API float			ps_r2_dhemi_light_scale;	// 1.f
+ extern ECORE_API float			ps_r2_dhemi_light_flow;		// .1f
+ extern ECORE_API int			ps_r2_dhemi_count;			// 5
+ extern ECORE_API float			ps_r2_slight_fade;			// 1.f
++extern ECORE_API float			ps_r2_lamp_shadow_radius;
++extern ECORE_API int			ps_r2_lamp_shadow_limit;
+ extern ECORE_API float			ps_r4_vslr_distance;		// 1.f
+ extern ECORE_API int			ps_r2_wait_sleep;
+ 
+@@ -231,6 +233,7 @@ enum
+ 	RFLAG_DD_TEX_LOAD = (1<<19),
+ 	R4FLAG_TSHDOWS = (1<<20),
+ 	RFLAG_SUN_HOM = (1<<21),
++	R2FLAGEXT_LAMP_SHADOWS = (1<<22),
+ };
+ 
+ #if RENDER == R_R4
+diff --git a/src/Layers/xrRenderPC_R4/r4_R_render.cpp b/src/Layers/xrRenderPC_R4/r4_R_render.cpp
+index cc53a6e829..194e4a74d4 100644
+--- a/src/Layers/xrRenderPC_R4/r4_R_render.cpp
++++ b/src/Layers/xrRenderPC_R4/r4_R_render.cpp
+@@ -588,6 +588,7 @@ void CRender::Render()
+ 
+ 	{
+ 		GPU_EVENT(DEFER_TEST_LIGHT_VIS);
++		Lights.finalize_package();
+ 		if(Lights.package.v_point.empty()&&Lights.package.v_spot.empty()&&Lights.package.v_shadowed.empty())
+ 			HWOCC.occq_refresh();
+ 		else
+diff --git a/src/Layers/xrRenderPC_R4/r4_rendertarget_accum_point.cpp b/src/Layers/xrRenderPC_R4/r4_rendertarget_accum_point.cpp
+index 8a41e70a39..7676c299ad 100644
+--- a/src/Layers/xrRenderPC_R4/r4_rendertarget_accum_point.cpp
++++ b/src/Layers/xrRenderPC_R4/r4_rendertarget_accum_point.cpp
+@@ -74,7 +74,7 @@ void CRenderTarget::accum_point		(light* L)
+ 	{
+ 		// Select shader
+ 		u32		_id					= 0;
+-		if (L->flags.bShadow)		{
++		if (L->is_shadow_active())		{
+ 			bool	bFullSize			= (L->X.S.size == u32(RImplementation.o.smapsize));
+ 			if (L->X.S.transluent)	_id	= SE_L_TRANSLUENT;
+ 			else if		(bFullSize)	_id	= SE_L_FULLSIZE;
+diff --git a/src/Layers/xrRenderPC_R4/r4_rendertarget_accum_spot.cpp b/src/Layers/xrRenderPC_R4/r4_rendertarget_accum_spot.cpp
+index f3b1e274a0..68cc4b22ee 100644
+--- a/src/Layers/xrRenderPC_R4/r4_rendertarget_accum_spot.cpp
++++ b/src/Layers/xrRenderPC_R4/r4_rendertarget_accum_spot.cpp
+@@ -138,7 +138,7 @@ void CRenderTarget::accum_spot(light* L)
+ 		// Select shader
+ 		u32 _id = 0;
+ 
+-		if(L->flags.bShadow) 
++		if(L->is_shadow_active()) 
+ 		{
+ 			bool bFullSize = (L->X.S.size == RImplementation.o.smapsize);
+ 			if (L->X.S.transluent)	_id = SE_L_TRANSLUENT;
+diff --git a/src/xrGame/HangingLamp.cpp b/src/xrGame/HangingLamp.cpp
+index 22f6bc4394..b49a34d696 100644
+--- a/src/xrGame/HangingLamp.cpp
++++ b/src/xrGame/HangingLamp.cpp
+@@ -13,6 +13,8 @@
+ #include "game_object_space.h"
+ #include "../xrScripts/script_callback_ex.h"
+ #include "script_game_object.h"
++
++bool g_lamp_force_shadows = true;
+ //////////////////////////////////////////////////////////////////////
+ // Construction/Destruction
+ //////////////////////////////////////////////////////////////////////
+@@ -37,6 +39,8 @@ void CHangingLamp::Init()
+ 	light_ambient			= 0;
+ 	glow_render				= 0;
+ 	m_bState				= 1;
++	m_bOrigCastShadow		= false;
++	m_bAppliedShadow		= false;
+ }
+ 
+ void CHangingLamp::RespawnInit()
+@@ -104,9 +108,11 @@ bool CHangingLamp::net_Spawn(CSE_Abstract* DC)
+ 	clr.mul_rgb				(fBrightness);
+ 
+ 	light_render			= ::Render->light_create();
+-	light_render->set_shadow(!!lamp->flags.is(CSE_ALifeObjectHangingLamp::flCastShadow));
+-	light_render->set_volumetric(!!lamp->flags.is(CSE_ALifeObjectHangingLamp::flVolumetric));
+ 	light_render->set_type	(lamp->flags.is(CSE_ALifeObjectHangingLamp::flTypeSpot)?IRender_Light::SPOT:IRender_Light::POINT);
++	m_bOrigCastShadow		= !!lamp->flags.is(CSE_ALifeObjectHangingLamp::flCastShadow);
++	m_bAppliedShadow		= m_bOrigCastShadow || g_lamp_force_shadows;
++	light_render->set_shadow(m_bAppliedShadow);
++	light_render->set_volumetric(!!lamp->flags.is(CSE_ALifeObjectHangingLamp::flVolumetric));
+ 	light_render->set_range	(lamp->range);
+ 	light_render->set_virtual_size(lamp->m_virtual_size);
+ 	light_render->set_color	(clr);
+@@ -222,6 +228,13 @@ void CHangingLamp::UpdateCL	()
+ 
+ 	if (Alive() && light_render->get_active())
+ 	{
++		const bool want_shadow = m_bOrigCastShadow || g_lamp_force_shadows;
++		if (want_shadow != m_bAppliedShadow)
++		{
++			m_bAppliedShadow = want_shadow;
++			light_render->set_shadow(m_bAppliedShadow);
++		}
++
+ 		if (Visual() && Render->ViewBase.testSphere_dirty(SpatialComponent->sphere.P, SpatialComponent->sphere.R + light_render->get_homdata().sphere.R))
+ 		{
+ 			PKinematics(Visual())->CalculateBones();
+diff --git a/src/xrGame/HangingLamp.h b/src/xrGame/HangingLamp.h
+index 44ba96384c..2c811d131f 100644
+--- a/src/xrGame/HangingLamp.h
++++ b/src/xrGame/HangingLamp.h
+@@ -32,6 +32,8 @@ private:
+ 	CLAItem*		lanim;
+ 	float			ambient_power;
+ 	bool			m_bState;
++	bool			m_bOrigCastShadow;
++	bool			m_bAppliedShadow;
+ 	
+ 	ref_glow		glow_render;
+ 	
+diff --git a/src/xrGame/console_commands.cpp b/src/xrGame/console_commands.cpp
+index bb9bc7b713..4f7976ca27 100644
+--- a/src/xrGame/console_commands.cpp
++++ b/src/xrGame/console_commands.cpp
+@@ -2879,6 +2879,9 @@ void CCC_RegisterCommands()
+ 
+ 	CMD3(CCC_Mask32, "ai_use_torch_dynamic_lights", &g_uCommonFlags, flAiUseTorchDynamicLights);
+ 
++	extern bool g_lamp_force_shadows;
++	CMD2(CCC_Boolean, "g_lamp_force_shadows", &g_lamp_force_shadows);
++
+ #ifndef MASTER_GOLD
+ 	CMD4(CCC_Vector3, "psp_cam_offset_r", &CCameraLook2::m_cam_offset_r, Fvector().set(-1000, -1000, -1000), Fvector().set(1000, 1000, 1000));
+ 	CMD4(CCC_Vector3, "psp_cam_offset_l", &CCameraLook2::m_cam_offset_l, Fvector().set(-1000, -1000, -1000), Fvector().set(1000, 1000, 1000));
+diff --git a/src/xrGame/script_game_object.cpp b/src/xrGame/script_game_object.cpp
+index 0478dbddda..542a2b7864 100644
+--- a/src/xrGame/script_game_object.cpp
++++ b/src/xrGame/script_game_object.cpp
+@@ -1226,6 +1226,8 @@ void CScriptGameObject::SetLightShadows(bool b_shadows)
+ 	CHangingLamp* lamp = smart_cast<CHangingLamp*>(&object());
+ 	if (!lamp || !lamp->light_render) return;
+ 
++	lamp->m_bOrigCastShadow = b_shadows;
++	lamp->m_bAppliedShadow = b_shadows;
+ 	lamp->light_render->set_shadow(b_shadows); 
+ }
+ 

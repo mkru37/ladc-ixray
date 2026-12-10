@@ -1,0 +1,43 @@
+diff --git a/src/xrGame/Entity.cpp b/src/xrGame/Entity.cpp
+index aef059fde4..5f412c3276 100644
+--- a/src/xrGame/Entity.cpp
++++ b/src/xrGame/Entity.cpp
+@@ -255,16 +255,21 @@ void CEntity::KillEntity(u16 whoID, bool bypass_actor_check /*AVO: added for act
+ 		if (isGodMode())
+ 		{
+ 			luabind::functor<void> functor;
+-			R_ASSERT2(ai().script_engine().functor(m_onSkipKillActor, functor), "failed to get OnSkipKillActor functor");
+-			functor(Actor(), 0);
++			if (ai().script_engine().functor(m_onSkipKillActor, functor))
++			{
++				functor(Actor(), 0);
++			}
+ 			return;
+ 		}
+ #endif // MASTER_GOLD
+ 
+ 		Actor()->RegisterPlayerDeath();
+ 		Actor()->use_HolderEx(nullptr, true);
+-		Actor()->callback(GameObject::eActorBeforeDeath)(whoID);
+-		return;
++		if (Actor()->callback(GameObject::eActorBeforeDeath))
++		{
++			Actor()->callback(GameObject::eActorBeforeDeath)(whoID);
++			return;
++		}
+ 	}
+ 
+ 	if (whoID != ID()) {
+diff --git a/src/xrGame/entity_alive.cpp b/src/xrGame/entity_alive.cpp
+index b632e8bec6..4899396f61 100644
+--- a/src/xrGame/entity_alive.cpp
++++ b/src/xrGame/entity_alive.cpp
+@@ -387,7 +387,7 @@ void CEntityAlive::Die	(CObject* who)
+ 	if (!getDestroy() && (IsGameTypeSingle())) {
+ 		NET_Packet		P;
+ 		u_EventGen		(P,GE_ASSIGN_KILLER,ID());
+-		P.w_u16			(u16(who->ID()));
++		P.w_u16			(u16(who ? who->ID() : ID()));
+ 		u_EventSend		(P);
+ 	}
+ 

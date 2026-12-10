@@ -1,0 +1,308 @@
+--[[ -----------------------------------------------------------------------------------------------
+ File       : ui_mm_opt_video_adv.script
+ Description: advanced video options dialog (adapted for Lost Alpha DC on IX-Ray x64)
+--]] -----------------------------------------------------------------------------------------------
+
+local VIDEO_ADV_PREFIX = "video_adv:"
+
+class "opt_video_adv" (CUIWindow)
+
+function opt_video_adv:__init() super()
+end
+
+function opt_video_adv:__finalize()
+end
+
+local function all_modes(render_name)
+	return true
+end
+
+local function mode_1(render_name)
+	return render_name == "renderer_r1"
+end
+
+local function mode_2(render_name)
+	return render_name ~= "renderer_r1"
+end
+
+local function mode_4(render_name)
+	return render_name == "renderer_r4"
+end
+
+function opt_video_adv:AddSubsection(text, prec)
+	local xml = self._xml
+	local container = xml:InitStatic(VIDEO_ADV_PREFIX .. "templ_item", nil)
+	local label = xml:InitLabel(VIDEO_ADV_PREFIX .. "cap_settings_subsection", container)
+	label:SetText(game.translate_string(text))
+	table.insert(self._handler.m_preconditions, { func = prec or all_modes, control = container })
+	return label
+end
+
+function opt_video_adv:AddTrack(text, cmd, step, invert, mode, show_value, depend, prec, reg_name, magnitude, num_signs)
+	local xml = self._xml
+	local container = xml:InitStatic(VIDEO_ADV_PREFIX .. "templ_item", nil)
+	local cap = xml:InitStatic(VIDEO_ADV_PREFIX .. "cap_template", container)
+	cap:SetTextST(text)
+
+	local tmpl = (mode == "int") and "track_template_int" or "track_template_float"
+	local ctrl = xml:InitTrackBar(VIDEO_ADV_PREFIX .. tmpl, container)
+	ctrl:AssignProps(cmd, "mm_opt_video_adv")
+	ctrl:SetSystemDepends(depend or system_depends.sdNothing)
+	ctrl:SetInvert(invert == true)
+	ctrl:SetDrawingValue(show_value == true)
+	if step then
+		ctrl:SetStep(step)
+	end
+	if magnitude then
+		ctrl:SetMagnitude(magnitude)
+	end
+	if num_signs then
+		ctrl:SetNumOfSigns(num_signs)
+	end
+	if reg_name then
+		self._handler:Register(ctrl, reg_name)
+	end
+
+	table.insert(self._handler.m_preconditions, { func = prec or all_modes, control = container })
+	return ctrl
+end
+
+function opt_video_adv:AddCheck(text, cmd, depend, prec, reg_name)
+	local xml = self._xml
+	local container = xml:InitStatic(VIDEO_ADV_PREFIX .. "templ_item", nil)
+	local cap = xml:InitStatic(VIDEO_ADV_PREFIX .. "cap_template", container)
+	cap:SetTextST(text)
+
+	local ctrl = xml:InitCheck(VIDEO_ADV_PREFIX .. "check_template", container)
+	ctrl:AssignProps(cmd, "mm_opt_video_adv")
+	ctrl:SetSystemDepends(depend or system_depends.sdNothing)
+	if reg_name then
+		self._handler:Register(ctrl, reg_name)
+	end
+
+	table.insert(self._handler.m_preconditions, { func = prec or all_modes, control = container })
+	return ctrl
+end
+
+function opt_video_adv:AddCombo(text, cmd, list_length, show_scroll, depend, prec, reg_name)
+	local xml = self._xml
+	local container = xml:InitStatic(VIDEO_ADV_PREFIX .. "templ_item", nil)
+	local cap = xml:InitStatic(VIDEO_ADV_PREFIX .. "cap_template", container)
+	cap:SetTextST(text)
+
+	local ctrl = xml:InitComboBox(VIDEO_ADV_PREFIX .. "list_template", container)
+	ctrl:SetListLength(list_length or 5)
+	ctrl:SetVertScroll(show_scroll == true)
+	ctrl:AssignProps(cmd, "mm_opt_video_adv")
+	ctrl:SetSystemDepends(depend or system_depends.sdNothing)
+	if reg_name then
+		self._handler:Register(ctrl, reg_name)
+	end
+
+	table.insert(self._handler.m_preconditions, { func = prec or all_modes, control = container })
+	return ctrl
+end
+
+function opt_video_adv:InitControls(x, y, xml, handler)
+	self:Init(x, y, 738, 416)
+	self:SetAutoDelete(true)
+
+	self._xml = xml
+	self._handler = handler
+
+	self.bk = xml:InitFrame("frame_videoadv", self)
+	self.scroll_v = xml:InitScrollView(VIDEO_ADV_PREFIX .. "scroll_v", self)
+
+	local sdNothing       = system_depends.sdNothing
+	local sdVidRestart    = system_depends.sdVidRestart
+	local sdSystemRestart = system_depends.sdSystemRestart
+	local sdApplyOnChange = system_depends.sdApplyOnChange
+
+	-- -------------------------------------------------------------------------
+	-- General
+	-- -------------------------------------------------------------------------
+	self:AddSubsection("st_common_settings", all_modes)
+	self:AddTrack("ui_mm_vis_distance",      "rs_vis_distance",      0.1,  false, "float", false, sdNothing,       all_modes)
+	self:AddTrack("ui_mm_geometry_lod",      "r__geometry_lod",      0.1,  false, "float", false, sdNothing,       all_modes)
+	self:AddTrack("ui_mm_detail_density",    "r__detail_density",    0.02, true,  "float", false, sdVidRestart,    all_modes)
+	self:AddTrack("ui_mm_grass_distance",    "r__detail_radius",     5,    false, "int",   true,  sdNothing,       all_modes)
+	self:AddTrack("ui_mm_fps_limit",         "rs_fps_limit",         5,    false, "int",   true,  sdNothing,       all_modes)
+	self:AddCheck("ui_mm_mt_texture_load",   "r__mt_texture_load",   sdSystemRestart, all_modes)
+	self:AddCombo("ui_mm_screenshot_format", "r__screenshot_format", 3, false, sdApplyOnChange, all_modes)
+
+	-- -------------------------------------------------------------------------
+	-- Surface & Textures
+	-- -------------------------------------------------------------------------
+	self:AddSubsection("st_surface_options", all_modes)
+	self:AddTrack("ui_mm_texture_quality",   "texture_lod",            1, true,  "int",   false, sdVidRestart, all_modes)
+	self:AddTrack("ui_mm_anisotropic",       "r__tf_aniso",            1, false, "int",   true,  sdNothing,    all_modes)
+	self:AddTrack("ui_mm_dtexture_dist_f",   "r__dtex_range",          5, false, "float", true,  sdNothing,    all_modes)
+	self:AddCheck("ui_mm_r1_detail_textures","r1_detail_textures",     sdNothing,    mode_1)
+	self:AddCheck("ui_mm_r2_detail_bump",    "r2_detail_bump",         sdNothing,    mode_2)
+	self:AddCheck("ui_mm_r2_steep_parallax", "r2_steep_parallax",      sdNothing,    mode_2)
+	self:AddCheck("ui_mm_r4_tessellation",   "r4_enable_tessellation", sdVidRestart, mode_4)
+
+	-- -------------------------------------------------------------------------
+	-- Anti-Aliasing & Scaling (DLSS / FSR3 / TAA / SMAA / FXAA / CAS)
+	-- -------------------------------------------------------------------------
+	self:AddSubsection("st_aa_options", all_modes)
+
+	local combo_scale_mode = self:AddCombo("ui_mm_r_scale_mode", "vid_scale_mode", 4, false, sdVidRestart, mode_4, "scaleMode")
+	handler:AddCallback("scaleMode", ui_events.LIST_ITEM_SELECT, handler.UpdateDependControls, handler)
+
+	local scalePresetPrec = function(render_name)
+		if mode_4(render_name) then
+			return combo_scale_mode:CurrentID() > 1
+		end
+		return false
+	end
+	local combo_scale_preset = self:AddCombo("ui_mm_r_scale_preset", "vid_scale_preset", 6, false, sdVidRestart, scalePresetPrec, "scalePreset")
+	handler:AddCallback("scalePreset", ui_events.LIST_ITEM_SELECT, handler.UpdateDependControls, handler)
+
+	local vidScalePrec = function(render_name)
+		if mode_4(render_name) then
+			if combo_scale_mode:CurrentID() > 1 then
+				local preset_id = combo_scale_preset:CurrentID()
+				return combo_scale_preset:GetValueOf(preset_id) == "st_scale_custom"
+			end
+			return true
+		end
+		return false
+	end
+	self:AddTrack("ui_mm_vid_scale", "vid_scale", 0.01, false, "float", true, sdVidRestart, vidScalePrec, "scaleTrack", 100, 0)
+
+	self:AddTrack("ui_mm_cas_sharpening", "r4_cas_sharpening", 0.01, false, "float", true, sdNothing, mode_4, "sharpeningTrack", 100, 0)
+
+	local check_hashed_alpha = self:AddCheck("ui_mm_hashed_alpha_test", "r4_hashed_alpha_test", sdSystemRestart, mode_4, "hashedAlpha")
+
+	local combo_aa = nil
+	local typeAAPrec = function(render_name)
+		if mode_4(render_name) then
+			local upscaler_active = combo_scale_mode:CurrentID() > 1
+			local taa_active = combo_aa and (combo_aa:CurrentID() == 3)
+			if upscaler_active then
+				check_hashed_alpha:Enable(true)
+				return false
+			end
+			check_hashed_alpha:Enable(taa_active == true)
+			if not taa_active then
+				check_hashed_alpha:SetCheck(false)
+			end
+		end
+		return true
+	end
+	combo_aa = self:AddCombo("ui_mm_supersample", "r_aa", 4, false, sdNothing, typeAAPrec, "aaType")
+	handler:AddCallback("aaType", ui_events.LIST_ITEM_SELECT, handler.UpdateDependControls, handler)
+
+	-- -------------------------------------------------------------------------
+	-- Lighting
+	-- -------------------------------------------------------------------------
+	self:AddSubsection("st_lights_options", all_modes)
+	self:AddTrack("ui_mm_sun_quality",      "r2_ls_squality",              0.1,  false, "float", false, sdNothing,    mode_2)
+	self:AddTrack("ui_mm_light_distance",   "r2_slight_fade",              0.05, false, "float", false, sdNothing,    mode_2)
+	self:AddCheck("ui_mm_npc_torch",        "ai_use_torch_dynamic_lights", sdNothing,    all_modes)
+	self:AddCheck("ui_mm_volumetric_light", "r2_volumetric_lights",        sdVidRestart, mode_2)
+	self:AddCheck("ui_mm_r4_hud_shadows",   "r4_hud_shadows",              sdVidRestart, mode_4)
+	self:AddCheck("ui_mm_r_actor_shadow",   "r_actor_shadow",              sdNothing,    all_modes)
+
+	-- -------------------------------------------------------------------------
+	-- Sunlight & Shadows
+	-- -------------------------------------------------------------------------
+	self:AddSubsection("st_sunlight_options", mode_2)
+
+	local sun_children = {}
+	local check_sun = nil
+	local enableSunPrec = function(render_name)
+		if mode_2(render_name) then
+			local sun_on = check_sun:GetCheck()
+			for _, ctrl in ipairs(sun_children) do
+				ctrl:Enable(sun_on)
+				if ctrl.GetCheck and not sun_on then
+					ctrl:SetCheck(false)
+				end
+			end
+			return true
+		end
+		return false
+	end
+	check_sun = self:AddCheck("ui_mm_r2_sun", "r2_sun", sdSystemRestart, enableSunPrec, "enableSun")
+	handler:AddCallback("enableSun", ui_events.BUTTON_CLICKED, handler.UpdateDependControls, handler)
+
+	table.insert(sun_children, self:AddCheck("ui_mm_r2_sun_details",   "r2_sun_details",    sdNothing,    mode_2))
+	table.insert(sun_children, self:AddCheck("ui_mm_lights_details",   "r2_lights_details", sdNothing,    mode_2))
+	table.insert(sun_children, self:AddCheck("ui_mm_r2_cloud_shadows", "r2_cloud_shadows",  sdVidRestart, mode_2))
+	table.insert(sun_children, self:AddCombo("ui_mm_r2_sun_quality",   "r2_sun_quality",    3, false, sdVidRestart, mode_2))
+	table.insert(sun_children, self:AddCombo("ui_mm_sun_shafts",       "r2_sun_shafts",     4, false, sdVidRestart, mode_2))
+	self:AddCombo("ui_mm_smap_size", "r2_smap_size", 3, false, sdSystemRestart, mode_2)
+
+	-- -------------------------------------------------------------------------
+	-- Effects (SSAO / GTAO, Wet Surfaces, SSLR Water, Puddles, Smoke)
+	-- -------------------------------------------------------------------------
+	self:AddSubsection("st_effects_options", all_modes)
+	self:AddCombo("ui_mm_ssao_text",               "r2_ssao_mode",            3, false, sdSystemRestart, mode_2)
+	self:AddCheck("ui_mm_soft_water",              "r2_soft_water",           sdVidRestart,    mode_2)
+	self:AddCheck("ui_mm_soft_particles",          "r2_soft_particles",       sdVidRestart,    mode_2)
+	self:AddCheck("ui_mm_r3_dynamic_wet_surfaces", "r3_dynamic_wet_surfaces", sdNothing,       mode_4)
+	self:AddCheck("ui_mm_sslr_water",              "r4_sslr_water",           sdSystemRestart, mode_4)
+	self:AddCheck("ui_mm_r3_volumetric_smoke",     "r3_volumetric_smoke",     sdNothing,       mode_4)
+	self:AddCheck("ui_mm_puddles",                 "r4_puddles",              sdNothing,       mode_4)
+	self:AddCheck("ui_mm_dynamic_wallmarks",       "r__wallmark_dyn",         sdNothing,       all_modes)
+
+	-- -------------------------------------------------------------------------
+	-- Postprocessing
+	-- -------------------------------------------------------------------------
+	self:AddSubsection("st_postprocess_options", mode_2)
+	self:AddTrack("ui_mm_bloom_amount",     "r2_bloom_amount", 0.05, false, "float", true, sdNothing, mode_2, nil, nil, 2)
+	self:AddCheck("ui_mm_vignette",         "r2_vignette",     sdNothing, mode_2)
+	self:AddCheck("ui_mm_aberration",       "r2_aberration",   sdNothing, mode_2)
+	self:AddCheck("ui_mm_saturation",       "r2_saturation",   sdNothing, mode_2)
+	self:AddCheck("ui_mm_r4_use_gasmask",   "r4_use_gasmask",  sdNothing, mode_4)
+
+	local combo_rain_mode = nil
+	local check_rain = nil
+	local enableRainPrec = function(render_name)
+		if mode_2(render_name) then
+			if combo_rain_mode then
+				combo_rain_mode:Enable(check_rain:GetCheck())
+			end
+			return true
+		end
+		return false
+	end
+	check_rain = self:AddCheck("ui_mm_r2_use_rain_drops", "r2_use_rain_drops", sdNothing, enableRainPrec, "enableRainDrops")
+	handler:AddCallback("enableRainDrops", ui_events.BUTTON_CLICKED, handler.UpdateDependControls, handler)
+	combo_rain_mode = self:AddCombo("ui_mm_r2_rain_drops_mode", "r2_rain_drops_mode", 2, false, sdNothing, mode_2)
+
+	local check_dof_reload = nil
+	local check_dof_talk = nil
+	local check_dof = nil
+	local enableDofPrec = function(render_name)
+		if mode_2(render_name) then
+			local dof_on = check_dof:GetCheck()
+			if check_dof_reload then
+				check_dof_reload:Enable(dof_on)
+				if not dof_on then
+					check_dof_reload:SetCheck(false)
+				end
+			end
+			if check_dof_talk then
+				check_dof_talk:Enable(dof_on)
+				if not dof_on then
+					check_dof_talk:SetCheck(false)
+				end
+			end
+			return true
+		end
+		return false
+	end
+	check_dof = self:AddCheck("ui_mm_dof", "r2_dof_enable", sdVidRestart, enableDofPrec, "enableDof")
+	handler:AddCallback("enableDof", ui_events.BUTTON_CLICKED, handler.UpdateDependControls, handler)
+	check_dof_reload = self:AddCheck("ui_mm_dof_reload", "enable_dof_reload", sdNothing, mode_2)
+	check_dof_talk   = self:AddCheck("ui_mm_dof_talk",   "enable_dof_talk",   sdNothing, mode_2)
+
+	self:AddCombo("st_motion_blur_quality", "r4_mblur_quality", 6, false, sdSystemRestart, mode_4)
+	self:AddTrack("st_motion_blur_power",   "r4_mblur_power",   0.05, false, "float", true, sdNothing, mode_4, nil, nil, 2)
+
+	local btn = xml:Init3tButton(VIDEO_ADV_PREFIX .. "btn_to_simply", self)
+	handler:Register(btn, "btn_simply_graphic")
+end

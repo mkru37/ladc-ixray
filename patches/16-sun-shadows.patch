@@ -1,0 +1,32 @@
+diff --git a/src/Layers/xrRender/R_sun.cpp b/src/Layers/xrRender/R_sun.cpp
+index d329d0d467..47b0474cc7 100644
+--- a/src/Layers/xrRender/R_sun.cpp
++++ b/src/Layers/xrRender/R_sun.cpp
+@@ -301,13 +301,25 @@ void CRender::render_sun_cascades()
+ 		SunUpdatedMask = 0;
+ 		for (u32 Index = 0; Index < m_sun_cascades.size(); ++Index)
+ 		{
+-			if (ShouldRenderAll || !m_sun_cascades[Index].IsValid || Index == NextSunCascade)
++			// Always refresh cascade 0 (near player & characters) every frame so dynamic character shadows stay smooth.
++			if (ShouldRenderAll || !m_sun_cascades[Index].IsValid || Index == 0 || Index == NextSunCascade)
+ 			{
+ 				render_sun_cascade(Index);
+ 				SunUpdatedMask |= 1u << Index;
+ 			}
+ 		}
+-		NextSunCascade = ShouldRenderAll ? 0 : (NextSunCascade + 1) % static_cast<u32>(m_sun_cascades.size());
++		if (ShouldRenderAll)
++		{
++			NextSunCascade = m_sun_cascades.size() > 1 ? 1 : 0;
++		}
++		else if (m_sun_cascades.size() > 1)
++		{
++			NextSunCascade = (NextSunCascade + 1) % static_cast<u32>(m_sun_cascades.size());
++			if (NextSunCascade == 0)
++			{
++				NextSunCascade = 1;
++			}
++		}
+ 		IsSunCacheInitialized = true;
+ 		LastSunUpdateFrame = Device.dwFrame;
+ 		LastSunCameraPosition = Device.vCameraPosition;

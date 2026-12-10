@@ -1,0 +1,559 @@
+diff --git a/src/xrGame/GameTask.cpp b/src/xrGame/GameTask.cpp
+index e0d75a4c3c..a9a6796d4b 100644
+--- a/src/xrGame/GameTask.cpp
++++ b/src/xrGame/GameTask.cpp
+@@ -7,6 +7,8 @@
+ #include "map_spot.h"
+ #include "map_manager.h"
+ #include "GametaskManager.h"
++#include "UIGameCustom.h"
++#include "ui/UIPdaWnd.h"
+ #include "ui/UIInventoryUtilities.h"
+ 
+ #include "Level.h"
+@@ -123,6 +125,8 @@ void CGameTask::Load(const shared_str& id)
+ 	{
+  		g_gameTaskXml = new CUIXml();
+ 		successfulLoading = g_gameTaskXml->Load(CONFIG_PATH, "gameplay", "game_tasks.xml");
++		if (!successfulLoading)
++			successfulLoading = g_gameTaskXml->Load(CONFIG_PATH, "gameplay\\tasks", "game_tasks.xml");
+ 	}
+ 	if (!successfulLoading)
+ 	{
+@@ -195,6 +199,9 @@ void CGameTask::Load(const shared_str& id)
+ 
+ 		//*
+ 		objective.m_def_location_enabled = !g_gameTaskXml->ReadInt(l_root, "map_location_hidden", 0, false);
++		objective.m_default_show = !!g_gameTaskXml->ReadInt(l_root, "default_show", 0, 1);
++		objective.m_show_subtask = objective.m_default_show;
++		objective.m_calls_show_next = false;
+ 
+ 		const bool b1 = (0 == objective.m_map_location.size());
+ 		const bool b2 = (nullptr == object_story_id);
+@@ -235,6 +242,17 @@ void CGameTask::Load(const shared_str& id)
+ 			}
+ 		}
+ 
++		//------infoportion_skipped (Lost Alpha DC)
++		{
++			const int info_num = g_gameTaskXml->GetNodesNum(l_root, "infoportion_skipped");
++			objective.m_skippedInfos.resize(info_num);
++
++			for (int j = 0; j < info_num; ++j)
++			{
++				objective.m_skippedInfos[j] = g_gameTaskXml->Read(l_root, "infoportion_skipped", j, nullptr);
++			}
++		}
++
+ 		//------infoportion_set_complete
+ 		{
+ 			const int info_num = g_gameTaskXml->GetNodesNum(l_root, "infoportion_set_complete");
+@@ -255,6 +273,16 @@ void CGameTask::Load(const shared_str& id)
+ 			}
+ 		}
+ 
++		//------infoportion_set_skipped (Lost Alpha DC)
++		{
++			const int info_num = g_gameTaskXml->GetNodesNum(l_root, "infoportion_set_skipped");
++			objective.m_infos_on_skipped.resize(info_num);
++			for (int j = 0; j < info_num; ++j)
++			{
++				objective.m_infos_on_skipped[j] = g_gameTaskXml->Read(l_root, "infoportion_set_skipped", j, nullptr);
++			}
++		}
++
+ 		//------function_complete
+ 		{
+ 			const int info_num = g_gameTaskXml->GetNodesNum(l_root, "function_complete");
+@@ -279,14 +307,28 @@ void CGameTask::Load(const shared_str& id)
+ 			}
+ 		}
+ 
++		//------function_skipped (Lost Alpha DC)
++		{
++			const int info_num = g_gameTaskXml->GetNodesNum(l_root, "function_skipped");
++			objective.m_skipped_lua_functions.resize(info_num);
++			for (int j = 0; j < info_num; ++j)
++			{
++				const char* str = g_gameTaskXml->Read(l_root, "function_skipped", j, nullptr);
++				const bool functor_exists = ai().script_engine().functor(str, objective.m_skipped_lua_functions[j]);
++				THROW3(functor_exists, "Cannot find script function described in task objective  ", str);
++			}
++		}
++
+ 		//------function_on_complete
+ 		{
+ 			const int info_num = g_gameTaskXml->GetNodesNum(l_root, "function_call_complete");
+ 			objective.m_lua_functions_on_complete.resize(info_num);
+-			for (int i = 0; i < info_num; ++i)
++			for (int j = 0; j < info_num; ++j)
+ 			{
+-				const char* str = g_gameTaskXml->Read(l_root, "function_call_complete", i, nullptr);
+-				const bool functor_exists = ai().script_engine().functor(str, objective.m_lua_functions_on_complete[i]);
++				const char* str = g_gameTaskXml->Read(l_root, "function_call_complete", j, nullptr);
++				if (str && strstr(str, "show_next_podzadanie"))
++					objective.m_calls_show_next = true;
++				const bool functor_exists = ai().script_engine().functor(str, objective.m_lua_functions_on_complete[j]);
+ 				THROW3(functor_exists, "Cannot find script function described in task objective  ", str);
+ 			}
+ 		}
+@@ -303,6 +345,18 @@ void CGameTask::Load(const shared_str& id)
+ 			}
+ 		}
+ 
++		//------function_on_skipped (Lost Alpha DC)
++		{
++			const int info_num = g_gameTaskXml->GetNodesNum(l_root, "function_call_skipped");
++			objective.m_lua_functions_on_skipped.resize(info_num);
++			for (int j = 0; j < info_num; ++j)
++			{
++				const char* str = g_gameTaskXml->Read(l_root, "function_call_skipped", j, nullptr);
++				const bool functor_exists = ai().script_engine().functor(str, objective.m_lua_functions_on_skipped[j]);
++				THROW3(functor_exists, "Cannot find script function described in task objective  ", str);
++			}
++		}
++
+ 		g_gameTaskXml->SetLocalRoot(task_node);
+ 	}
+ 	g_gameTaskXml->SetLocalRoot(g_gameTaskXml->GetRoot());
+@@ -311,7 +365,7 @@ void CGameTask::Load(const shared_str& id)
+ void SGameTaskObjective::SetTaskState(ETaskState state)
+ {
+ 	m_task_state = state;
+-	if( (m_task_state == eTaskStateFail) || (m_task_state == eTaskStateCompleted) )
++	if( (m_task_state == eTaskStateFail) || (m_task_state == eTaskStateCompleted) || (m_task_state == eTaskStateSkipped) )
+ 	{
+ 		RemoveMapLocations	(false);
+ 		m_FinishTime = Level().GetGameTime();
+@@ -321,6 +375,11 @@ void SGameTaskObjective::SetTaskState(ETaskState state)
+ 			SendInfo		(m_infos_on_fail);
+ 			CallAllFuncs	(m_lua_functions_on_fail);
+ 		}
++		else if ( m_task_state == eTaskStateSkipped )
++		{
++			SendInfo		(m_infos_on_skipped);
++			CallAllFuncs	(m_lua_functions_on_skipped);
++		}
+ 		else
+ 		{
+ 			SendInfo		(m_infos_on_complete);
+@@ -357,7 +416,17 @@ ETaskState CGameTask::ObjectiveState(u16 idx) const
+ void CGameTask::SetActiveObjective(u16 idx)
+ {
+ 	if (idx == ROOT_TASK_OBJECTIVE && !m_Objectives.empty())
++	{
+ 		idx = 1;
++		for (u16 i = 1; i <= m_Objectives.size(); ++i)
++		{
++			if (Objective(i).m_show_subtask && Objective(i).GetTaskState() == eTaskStateInProgress)
++			{
++				idx = i;
++				break;
++			}
++		}
++	}
+ 	m_active_objective = idx;
+ }
+ 
+@@ -587,6 +656,18 @@ ETaskState SGameTaskObjective::UpdateState()
+ 		if( CheckFunctions(m_complete_lua_functions) )
+ 			return		eTaskStateCompleted;
+ 	}
++
++	{
++		PROF_EVENT("check skipped infos");
++		if( CheckInfo(m_skippedInfos) )
++			return		eTaskStateSkipped;
++	}
++
++	{
++		PROF_EVENT("check skipped functor");
++		if( CheckFunctions(m_skipped_lua_functions) )
++			return		eTaskStateSkipped;
++	}
+ 	
+ 	return GetTaskState();
+ }
+@@ -636,7 +717,13 @@ void SGameTaskObjective::CallAllFuncs(const task_state_functors& v)
+ 	{
+ 		for (const luabind::functor<bool>& functor : v)
+ 		{
+-			if (functor.is_valid()) functor(m_parent->m_ID.c_str());
++			if (functor.is_valid())
++			{
++				if (EngineExternal().ShadowOfChernobylMode())
++					functor(m_parent->m_ID.c_str(), m_idx, m_parent);
++				else
++					functor(m_parent->m_ID.c_str());
++			}
+ 		}
+ 	}catch(...){}
+ }
+@@ -705,12 +792,6 @@ void SGameTaskObjective::load(IReader& stream)
+ 	load_data				(m_failInfos,		stream);
+ 	load_data				(m_infos_on_complete, stream);
+ 	load_data				(m_infos_on_fail,	stream);
+-
+-	if (m_idx != ROOT_TASK_OBJECTIVE && m_map_location.size() && m_map_object_id != u16(-1) && m_def_location_enabled)
+-	{
+-		Level().MapManager().AddMapLocation(m_map_location, m_map_object_id);
+-		LinkedMapLocation()->SetHint(m_map_hint);
+-	}
+ }
+ 
+ void CGameTask::save(IWriter& stream)
+@@ -752,9 +833,31 @@ void CGameTask::load(IReader& stream)
+ 
+ 	CommitScriptHelperContents();
+ 
+-	for (SGameTaskObjective& obj : m_Objectives)
++	for (u32 i = 0; i < m_Objectives.size(); ++i)
+ 	{
++		SGameTaskObjective& obj = m_Objectives[i];
+ 		obj.CommitScriptHelperContents();
++
++		if (!obj.m_default_show)
++		{
++			const SGameTaskObjective& prev = (i == 0) ? static_cast<const SGameTaskObjective&>(*this) : m_Objectives[i - 1];
++			obj.m_show_subtask = (prev.m_calls_show_next && prev.GetTaskState() == eTaskStateCompleted);
++		}
++
++		if (obj.m_show_subtask && obj.GetTaskState() == eTaskStateInProgress &&
++			obj.m_map_location.size() && obj.m_map_object_id != u16(-1) && obj.m_def_location_enabled)
++		{
++			if (!obj.LinkedMapLocation())
++				Level().MapManager().AddMapLocation(obj.m_map_location, obj.m_map_object_id);
++			if (CMapLocation* ml = obj.LinkedMapLocation())
++				ml->SetHint(obj.m_map_hint);
++		}
++	}
++
++	if (m_active_objective != ROOT_TASK_OBJECTIVE && m_active_objective <= m_Objectives.size() &&
++		(!Objective(m_active_objective).m_show_subtask || Objective(m_active_objective).GetTaskState() != eTaskStateInProgress))
++	{
++		SetActiveObjective(ROOT_TASK_OBJECTIVE);
+ 	}
+ 
+ 	CreateMapLocation		(true);
+@@ -781,6 +884,12 @@ void SGameTaskObjective::CommitScriptHelperContents()
+ 
+ 	if (!m_pScriptHelper.m_s_lua_functions_on_fail.empty())
+ 		m_pScriptHelper.init_functors	(m_pScriptHelper.m_s_lua_functions_on_fail,		m_lua_functions_on_fail);
++
++	if (!m_s_skipped_lua_functions.empty())
++		m_pScriptHelper.init_functors	(m_s_skipped_lua_functions,						m_skipped_lua_functions);
++
++	if (!m_s_lua_functions_on_skipped.empty())
++		m_pScriptHelper.init_functors	(m_s_lua_functions_on_skipped,					m_lua_functions_on_skipped);
+ }
+ 
+ 
+@@ -824,6 +933,63 @@ void SGameTaskObjective::AddOnFailFunc_script(const char* str)
+ 	m_pScriptHelper.m_s_lua_functions_on_fail.emplace_back(str); 
+ }
+ 
++void SGameTaskObjective::AddSkippedInfo_script(const char* str)
++{
++	m_skippedInfos.emplace_back(str);
++}
++
++void SGameTaskObjective::AddSkippedFunc_script(const char* str)
++{
++	m_s_skipped_lua_functions.emplace_back(str);
++}
++
++void SGameTaskObjective::AddOnSkippedInfo_script(const char* str)
++{
++	m_infos_on_skipped.emplace_back(str);
++}
++
++void SGameTaskObjective::AddOnSkippedFunc_script(const char* str)
++{
++	m_s_lua_functions_on_skipped.emplace_back(str);
++}
++
++void SGameTaskObjective::ShowSubtask_script(bool show)
++{
++	m_show_subtask = show;
++	if (show)
++	{
++		if (m_task_state == eTaskStateInProgress && m_map_location.size() && m_map_object_id != u16(-1) && m_def_location_enabled)
++		{
++			if (!LinkedMapLocation())
++			{
++				CMapLocation* ml = Level().MapManager().AddMapLocation(m_map_location, m_map_object_id);
++				if (ml)
++				{
++					if (m_map_hint.size())
++						ml->SetHint(m_map_hint);
++					ml->DisablePointer();
++					ml->SetSerializable(true);
++				}
++			}
++		}
++	}
++	else
++	{
++		if (CMapLocation* ml = LinkedMapLocation())
++		{
++			if (!Level().GameTaskManager()->FindMapLocationUser(ml, m_parent))
++				Level().MapManager().RemoveMapLocation(ml);
++			m_linked_map_location = nullptr;
++		}
++	}
++
++	if (CurrentGameUI())
++	{
++		CurrentGameUI()->UpdatePda();
++		CurrentGameUI()->PdaMenu()->PdaContentsChanged(pda_section::quests);
++	}
++}
++
+ 
+ void SScriptTaskHelper::init_functors(xr_vector<shared_str>& v_src, task_state_functors& v_dest)
+ {
+diff --git a/src/xrGame/GameTask.h b/src/xrGame/GameTask.h
+index 653a609699..4ef534e8f3 100644
+--- a/src/xrGame/GameTask.h
++++ b/src/xrGame/GameTask.h
+@@ -63,6 +63,11 @@ public:
+     bool m_def_location_enabled;
+     CMapLocation* m_linked_map_location;
+ 
++    // visibility (Lost Alpha DC <default_show> / show_subtask)
++    bool m_default_show{ true };
++    bool m_show_subtask{ true };
++    bool m_calls_show_next{ false };
++
+     // timing
+     ALife::_TIME_ID m_ReceiveTime;
+     ALife::_TIME_ID m_FinishTime;
+@@ -73,15 +78,22 @@ private:
+     // infos
+     xr_vector<shared_str> m_completeInfos;
+     xr_vector<shared_str> m_failInfos;
++    xr_vector<shared_str> m_skippedInfos;
+     xr_vector<shared_str> m_infos_on_complete;
+     xr_vector<shared_str> m_infos_on_fail;
++    xr_vector<shared_str> m_infos_on_skipped;
+ 
+     // functions
+     task_state_functors m_fail_lua_functions;
+     task_state_functors m_complete_lua_functions;
++    task_state_functors m_skipped_lua_functions;
+ 
+     task_state_functors m_lua_functions_on_complete;
+     task_state_functors m_lua_functions_on_fail;
++    task_state_functors m_lua_functions_on_skipped;
++
++    xr_vector<shared_str> m_s_skipped_lua_functions;
++    xr_vector<shared_str> m_s_lua_functions_on_skipped;
+ 
+ public:
+     SGameTaskObjective();
+@@ -151,6 +163,14 @@ public:
+     void AddOnFailInfo_script(const char* str);
+     void AddOnFailFunc_script(const char* str);
+ 
++    void AddSkippedInfo_script(const char* str);
++    void AddSkippedFunc_script(const char* str);
++
++    void AddOnSkippedInfo_script(const char* str);
++    void AddOnSkippedFunc_script(const char* str);
++
++    void ShowSubtask_script(bool show);
++
+     void CommitScriptHelperContents();
+ };
+ 
+diff --git a/src/xrGame/GameTaskDefs.h b/src/xrGame/GameTaskDefs.h
+index 35a8f3ff7d..ae383649be 100644
+--- a/src/xrGame/GameTaskDefs.h
++++ b/src/xrGame/GameTaskDefs.h
+@@ -5,6 +5,7 @@ enum ETaskState{
+ 	eTaskStateFail			= 0,
+ 	eTaskStateInProgress,
+ 	eTaskStateCompleted,
++	eTaskStateSkipped,
+ 	eTaskStateDummy			= u16(-1)
+ };
+ 
+diff --git a/src/xrGame/GameTask_script.cpp b/src/xrGame/GameTask_script.cpp
+index 24b3910b23..e08ffe14a8 100644
+--- a/src/xrGame/GameTask_script.cpp
++++ b/src/xrGame/GameTask_script.cpp
+@@ -21,6 +21,8 @@ void CGameTask::AddObjective_script(SGameTaskObjective* O)
+ 
+ SGameTaskObjective* CGameTask::GetObjective_script(u16 objective_id)
+ {
++    if (objective_id >= GetObjectivesCount())
++        return nullptr;
+     return &Objective(objective_id);
+ }
+ 
+@@ -35,6 +37,7 @@ void CGameTask::script_register(lua_State *L)
+ 					value("fail",					int(eTaskStateFail)),
+ 					value("in_progress",			int(eTaskStateInProgress)),
+ 					value("completed",				int(eTaskStateCompleted)),
++					value("skipped",				int(eTaskStateSkipped)),
+ 					value("task_dummy",				int(eTaskStateDummy))
+ 				]
+ 				.enum_("task_type")
+@@ -85,7 +88,14 @@ void CGameTask::script_register(lua_State *L)
+             .def("add_fail_func", &SGameTaskObjective::AddFailFunc_script)
+ 
+             .def("add_on_fail_info", &SGameTaskObjective::AddOnFailInfo_script)
+-            .def("add_on_fail_func", &SGameTaskObjective::AddOnFailFunc_script),
++            .def("add_on_fail_func", &SGameTaskObjective::AddOnFailFunc_script)
++
++            .def("add_skipped_info", &SGameTaskObjective::AddSkippedInfo_script)
++            .def("add_skipped_func", &SGameTaskObjective::AddSkippedFunc_script)
++
++            .def("add_on_skipped_info", &SGameTaskObjective::AddOnSkippedInfo_script)
++            .def("add_on_skipped_func", &SGameTaskObjective::AddOnSkippedFunc_script)
++            .def("show_subtask", &SGameTaskObjective::ShowSubtask_script),
+ 
+         class_<CGameTask, SGameTaskObjective>("CGameTask")
+             .def(constructor<>())
+diff --git a/src/xrGame/GametaskManager.cpp b/src/xrGame/GametaskManager.cpp
+index ad35606219..bb36b64286 100644
+--- a/src/xrGame/GametaskManager.cpp
++++ b/src/xrGame/GametaskManager.cpp
+@@ -135,7 +135,7 @@ CGameTask*	CGameTaskManager::GiveGameTaskToActor(CGameTask* t, u32 timeToComplet
+ 			}
+ 		}
+ 
+-		if(obj->m_map_object_id!=u16(-1) && obj->m_map_location.size() && obj->m_def_location_enabled)
++		if(obj->m_map_object_id!=u16(-1) && obj->m_map_location.size() && obj->m_def_location_enabled && obj->m_show_subtask)
+ 		{
+ 			CMapLocation* ml =	Level().MapManager().AddMapLocation(obj->m_map_location, obj->m_map_object_id);
+ 			if(obj->m_map_hint.size())	
+@@ -188,7 +188,7 @@ void CGameTaskManager::SetTaskState(CGameTask* t, ETaskState state, u16 objectiv
+ 	
+ 	auto releaseMapLocation = [this, t, state](SGameTaskObjective& o)
+ 	{
+-		if ((state != eTaskStateFail) && (state != eTaskStateCompleted))
++		if ((state != eTaskStateFail) && (state != eTaskStateCompleted) && (state != eTaskStateSkipped))
+ 			return;
+ 
+ 		CMapLocation* ml = o.SGameTaskObjective::LinkedMapLocation();
+@@ -262,7 +262,11 @@ void CGameTaskManager::SetTaskState(CGameTask* t, ETaskState state, u16 objectiv
+ 	}
+     else if (!isRoot && isActiveObj && objective_id != t->GetObjectivesCount(true))
+     { // not last objective
+-        t->SetActiveObjective(objective_id + 1);
++        u16 next_obj = objective_id + 1;
++        const u16 max_obj = t->GetObjectivesCount(true);
++        while (next_obj < max_obj && (t->Objective(next_obj).GetTaskState() != eTaskStateInProgress || !t->Objective(next_obj).m_show_subtask))
++            ++next_obj;
++        t->SetActiveObjective(next_obj);
+     }
+ 
+ 	if (CurrentGameUI())
+@@ -317,7 +321,7 @@ void CGameTaskManager::UpdateTasks						()
+ 
+                 ETaskState const state = obj.UpdateState();
+ 
+-                if ((state == eTaskStateFail) || (state == eTaskStateCompleted))
++                if ((state == eTaskStateFail) || (state == eTaskStateCompleted) || (state == eTaskStateSkipped))
+                     SetTaskState(t, state, i);
+             }
+         }
+@@ -377,8 +381,10 @@ void CGameTaskManager::UpdateActiveTask()
+ 
+ 				//1-st enable hidden locations
+ 				if ((!obj.m_def_location_enabled) &&
++					obj.m_show_subtask &&
+ 					(obj.GetTaskState() == eTaskStateInProgress) &&
+-					(activeTask->Objective(i - 1).GetTaskState() == eTaskStateCompleted))
++					(activeTask->Objective(i - 1).GetTaskState() == eTaskStateCompleted ||
++					 activeTask->Objective(i - 1).GetTaskState() == eTaskStateSkipped))
+ 				{
+ 					if (obj.m_map_object_id != u16(-1) && *obj.m_map_location)
+ 					{
+@@ -389,7 +395,7 @@ void CGameTaskManager::UpdateActiveTask()
+ 						ml->SetSerializable(true);
+ 					}
+ 				}
+-				bHasSpotPointer = bHasSpotPointer || (ActiveObjective() == &activeTask->Objective(i));
++				bHasSpotPointer = bHasSpotPointer || (ActiveObjective() == &activeTask->Objective(i) && obj.m_show_subtask && obj.GetTaskState() == eTaskStateInProgress);
+ 			}
+ 		}
+ 	}
+@@ -406,7 +412,7 @@ void CGameTaskManager::UpdateActiveTask()
+ 			
+ 			for(u16 i = 0; (i < activeTask->GetObjectivesCount())&&(!bDone) ;++i)
+ 			{
+-				if( (i == 0) || (activeTask->Objective(i).GetTaskState() != eTaskStateInProgress) )
++				if( (i == 0) || (activeTask->Objective(i).GetTaskState() != eTaskStateInProgress) || !activeTask->Objective(i).m_show_subtask )
+ 					continue;
+ 				
+ 				SetActiveTask					(activeTask);
+diff --git a/src/xrGame/ui/UIEventsWnd.cpp b/src/xrGame/ui/UIEventsWnd.cpp
+index 0ed3d69ec7..22bee76c7a 100644
+--- a/src/xrGame/ui/UIEventsWnd.cpp
++++ b/src/xrGame/ui/UIEventsWnd.cpp
+@@ -218,6 +218,8 @@ void CUIEventsWnd::ReloadList(bool bClearOnly)
+ 			}
+ 			else
+ 			{
++				if (!task->Objective(i).m_show_subtask)
++					continue;
+ 				pTaskItem					= new CUITaskSubItem(this);
+ 				m_SubtaskItemList.push_back(pTaskItem);
+ 			}
+@@ -257,6 +259,7 @@ bool CUIEventsWnd::Filter(CGameTask* t)
+ 				(
+ 					(m_currFilter==eAccomplishedTask	&& task_state==eTaskStateCompleted )||
+ 					(m_currFilter==eFailedTask			&& task_state==eTaskStateFail )||
++					(m_currFilter==eSkippedTask			&& task_state==eTaskStateSkipped )||
+ 					(m_currFilter==eActiveTask			&& task_state==eTaskStateInProgress )
+ 				);
+ }
+diff --git a/src/xrGame/ui/UIEventsWnd.h b/src/xrGame/ui/UIEventsWnd.h
+index db80deed42..2027fe7f97 100644
+--- a/src/xrGame/ui/UIEventsWnd.h
++++ b/src/xrGame/ui/UIEventsWnd.h
+@@ -22,6 +22,7 @@ class CUIEventsWnd	:public CUIWindow, public CUIWndCallback{
+ 	enum ETaskFilters{	eActiveTask			=	0,
+ 						eAccomplishedTask,
+ 						eFailedTask,
++						eSkippedTask,
+ 						eMaxTask};
+ 	enum EEventWndFlags{
+ 						flNeedReload	=(1<<0),
+diff --git a/src/xrGame/ui/UITaskItem.cpp b/src/xrGame/ui/UITaskItem.cpp
+index 3689a85d7c..148ab3d771 100644
+--- a/src/xrGame/ui/UITaskItem.cpp
++++ b/src/xrGame/ui/UITaskItem.cpp
+@@ -221,6 +221,7 @@ void CUITaskSubItem::Init			()
+ 	m_active_color					= xml_init.GetColor(uiXml, "task_sub_item:description:text_colors:active",		0, 0x00);
+ 	m_failed_color					= xml_init.GetColor(uiXml, "task_sub_item:description:text_colors:failed",		0, 0x00);
+ 	m_accomplished_color			= xml_init.GetColor(uiXml, "task_sub_item:description:text_colors:accomplished",0, 0x00);
++	m_skipped_color					= xml_init.GetColor(uiXml, "task_sub_item:description:text_colors:skiped",		0, m_failed_color);
+ 	m_selected_color				= xml_init.GetColor(uiXml, "task_sub_item:description:text_colors:selected",	0, 0xFFFFFFFF);
+ }
+ 
+@@ -255,6 +256,10 @@ void CUITaskSubItem::UpdateColor()
+ 		m_stateStatic->InitTexture("ui_icons_PDA_subtask_accomplished");
+ 		m_descriptionStatic->SetTextColor(GetSelected() ? m_selected_color : m_accomplished_color);
+ 		break;
++	case eTaskStateSkipped:
++		m_stateStatic->InitTexture(EngineExternal().LostAlphaMode() ? "ui_icons_PDA_subtask_skiped" : "ui_icons_PDA_subtask_failed");
++		m_descriptionStatic->SetTextColor(GetSelected() ? m_selected_color : m_skipped_color);
++		break;
+ 	default:
+ 		NODEFAULT;
+ 	};
+diff --git a/src/xrGame/ui/UITaskItem.h b/src/xrGame/ui/UITaskItem.h
+index cef0a8c1ec..c672be0ca2 100644
+--- a/src/xrGame/ui/UITaskItem.h
++++ b/src/xrGame/ui/UITaskItem.h
+@@ -64,6 +64,7 @@ class CUITaskSubItem :public CUITaskItemLegacy
+ 	u32				m_active_color;
+ 	u32				m_failed_color;
+ 	u32				m_accomplished_color;
++	u32				m_skipped_color;
+ 	u32				m_selected_color;
+ protected:
+ 	CUIStatic*		m_ActiveObjectiveStatic;

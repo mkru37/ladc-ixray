@@ -1,0 +1,563 @@
+diff --git a/src/xrGame/stalker_movement_manager_obstacles.cpp b/src/xrGame/stalker_movement_manager_obstacles.cpp
+index 8983aa77eb..ee7aa0befb 100644
+--- a/src/xrGame/stalker_movement_manager_obstacles.cpp
++++ b/src/xrGame/stalker_movement_manager_obstacles.cpp
+@@ -192,14 +192,17 @@ void stalker_movement_manager_obstacles::move_along_path					(CPHMovementControl
+ 	}
+ #endif // MASTER_GOLD
+ 
+-	if (Device.dwTimeGlobal < (m_last_fail_time + fail_check_time)) {
++	if (!move_along_path()) {
+ 		ProgressCheckTime = 0;
+ 		inherited::move_along_path	( movement_control, dest_position, time_delta);
+ 		return;
+ 	}
+ 
+-	if (!move_along_path()) {
+-		ProgressCheckTime = 0;
++	if (Device.dwTimeGlobal < (m_last_fail_time + fail_check_time)) {
++		if (!wait_for_distributed_computation())
++		{
++			RecoverBlockedPath(*movement_control);
++		}
+ 		inherited::move_along_path	( movement_control, dest_position, time_delta);
+ 		return;
+ 	}
+@@ -240,8 +243,8 @@ bool stalker_movement_manager_obstacles::TryBuildDetour(const CAI_Stalker& Block
+ 
+ void stalker_movement_manager_obstacles::RecoverBlockedPath(CPHMovementControl& MovementControl)
+ {
+-	constexpr u32 StallDuration = 750;
+-	constexpr u32 PassageCooldown = 1750;
++	constexpr u32 StallDuration = 600;
++	constexpr u32 PassageCooldown = 900;
+ 	constexpr float MinProgress = 0.2f;
+ 	const u32 Now = Device.dwTimeGlobal;
+ 	const Fvector& Position = object().Position();
+@@ -267,12 +270,18 @@ void stalker_movement_manager_obstacles::RecoverBlockedPath(CPHMovementControl&
+ 		return;
+ 	}
+ 
+-	// Contacts behind the stalker do not obstruct its current route.
++	// Ignore contacts clearly trailing behind the stalker, but still recover side-by-side doorway jams.
+ 	const Fvector Direction = Fvector().sub(path_position(0.5f), Position);
+ 	const Fvector Offset = Fvector().sub(Blocker->Position(), Position);
+-	if (Direction.x * Offset.x + Direction.z * Offset.z <= 0.f)
++	const float DirLenSq = Direction.x * Direction.x + Direction.z * Direction.z;
++	const float OffLenSq = Offset.x * Offset.x + Offset.z * Offset.z;
++	if (DirLenSq > EPS_S && OffLenSq > EPS_S)
+ 	{
+-		return;
++		const float Dot = Direction.x * Offset.x + Direction.z * Offset.z;
++		if (Dot < -0.35f * _sqrt(DirLenSq * OffLenSq))
++		{
++			return;
++		}
+ 	}
+ 
+ 	if (LastDetourBlockerId != BlockerId)
+diff --git a/src/xrPhysics/PHAICharacter.cpp b/src/xrPhysics/PHAICharacter.cpp
+index 99e0f02168..923ecc4565 100644
+--- a/src/xrPhysics/PHAICharacter.cpp
++++ b/src/xrPhysics/PHAICharacter.cpp
+@@ -25,29 +25,92 @@ void CPHAICharacter::Create(dVector3 sizes)
+ 	inherited::Create(sizes);
+ 	m_forced_physics_control=false;
+ 	ContactObjectId = u16(-1);
+-	PassageObjectId = u16(-1);
++	ContactTime = 0;
++	for (auto& Entry : PassageEntries)
++	{
++		Entry = {};
++	}
+ }
+ 
+ u16 CPHAICharacter::RecentContact() const
+ {
+-	constexpr u32 ContactLifetime = 250;
++	constexpr u32 ContactLifetime = 400;
+ 	return Device.dwTimeGlobal - ContactTime < ContactLifetime ? ContactObjectId : u16(-1);
+ }
+ 
+ void CPHAICharacter::AllowPassage(u16 ObjectId)
+ {
+-	if (ObjectId == RecentContact())
++	if (ObjectId == u16(-1) || ObjectId != RecentContact())
+ 	{
+-		PassageObjectId = ObjectId;
+-		PassageTime = Device.dwTimeGlobal;
++		return;
++	}
++
++	constexpr u32 PassageDuration = 2500;
++	constexpr u32 HardPassageDuration = 6000;
++	const u32 Now = Device.dwTimeGlobal;
++
++	SPassageEntry* Slot = nullptr;
++	for (auto& Entry : PassageEntries)
++	{
++		if (Entry.ObjectId == ObjectId)
++		{
++			Slot = &Entry;
++			break;
++		}
++		if (Entry.ObjectId == u16(-1) || Now >= Entry.HardExpireTime)
++		{
++			Slot = &Entry;
++		}
++		else if (!Slot || Entry.ExpireTime < Slot->ExpireTime)
++		{
++			Slot = &Entry;
++		}
++	}
++
++	if (Slot)
++	{
++		Slot->ObjectId = ObjectId;
++		Slot->ExpireTime = Now + PassageDuration;
++		Slot->HardExpireTime = Now + HardPassageDuration;
+ 	}
+ }
+ 
+ bool CPHAICharacter::AllowsPassage(const CPHAICharacter& Other) const
+ {
+-	constexpr u32 PassageDuration = 1200;
+-	return PassageObjectId != u16(-1) && Device.dwTimeGlobal - PassageTime < PassageDuration &&
+-		Other.m_phys_ref_object && Other.m_phys_ref_object->ObjectID() == PassageObjectId;
++	if (!Other.m_phys_ref_object)
++	{
++		return false;
++	}
++
++	const u16 OtherId = Other.m_phys_ref_object->ObjectID();
++	const u32 Now = Device.dwTimeGlobal;
++	for (const auto& Entry : PassageEntries)
++	{
++		if (Entry.ObjectId != OtherId)
++		{
++			continue;
++		}
++
++		if (Now < Entry.ExpireTime)
++		{
++			return true;
++		}
++
++		if (Now < Entry.HardExpireTime && b_exist && m_body && Other.b_exist && Other.m_body)
++		{
++			const dReal* P1 = dBodyGetPosition(m_body);
++			const dReal* P2 = dBodyGetPosition(Other.m_body);
++			const float Dx = float(P1[0] - P2[0]);
++			const float Dz = float(P1[2] - P2[2]);
++			const float SafeDist = float(m_radius + Other.m_radius) + 0.15f;
++			if (Dx * Dx + Dz * Dz < SafeDist * SafeDist)
++			{
++				return true;
++			}
++		}
++	}
++
++	return false;
+ }
+ 
+ u16 RecentAICharacterContact(CPHCharacter* Character)
+diff --git a/src/xrPhysics/PHAICharacter.h b/src/xrPhysics/PHAICharacter.h
+index 156adf36e1..b6d217aceb 100644
+--- a/src/xrPhysics/PHAICharacter.h
++++ b/src/xrPhysics/PHAICharacter.h
+@@ -5,16 +5,26 @@ class CPHAICharacter :
+ {
+ 	using inherited = CPHSimpleCharacter;
+ 
++	struct SPassageEntry
++	{
++		u16 ObjectId = u16(-1);
++		u32 ExpireTime = 0;
++		u32 HardExpireTime = 0;
++	};
++	static constexpr size_t MaxPassageEntries = 4;
++
+ 	bool	m_forced_physics_control;
+ 	u16		ContactObjectId = u16(-1);
+ 	u32		ContactTime = 0;
+-	u16		PassageObjectId = u16(-1);
+-	u32		PassageTime = 0;
++	SPassageEntry PassageEntries[MaxPassageEntries]{};
+ public:
+ 	CPHAICharacter();
+ 	u16 RecentContact() const;
+ 	void AllowPassage(u16 ObjectId);
+ 	bool AllowsPassage(const CPHAICharacter& Other) const;
++	bool HasActiveBody() const { return b_exist && m_body != nullptr; }
++	float PassageRadius() const { return float(m_radius); }
++	IPhysicsShellHolder* PassageRefObject() const { return m_phys_ref_object; }
+ 	virtual CPHAICharacter* CastAICharacter() { return this; }
+ 	virtual		void		ValidateWalkOn();
+ 	virtual		bool		TryPosition(Fvector pos, bool exact_state);
+diff --git a/src/xrPhysics/PHActorCharacter.cpp b/src/xrPhysics/PHActorCharacter.cpp
+index 2a3865d7d0..1b7b804590 100644
+--- a/src/xrPhysics/PHActorCharacter.cpp
++++ b/src/xrPhysics/PHActorCharacter.cpp
+@@ -1,5 +1,6 @@
+ #include "StdAfx.h"
+ #include "PHActorCharacter.h"
++#include "PHAICharacter.h"
+ #include "ExtendedGeom.h"
+ #include "PhysicsCommon.h"
+ //#include "GameObject.h"
+@@ -7,6 +8,7 @@
+ //#include "ai/stalker/ai_stalker.h"
+ //#include "Actor.h"
+ #include "../xrEngine/GameMtlLib.h"
++#include "../xrEngine/device.h"
+ //#include "Level.h"
+ 
+ //const float JUMP_HIGHT=0.5;
+@@ -40,6 +42,7 @@ void CPHActorCharacter::Create(dVector3 sizes)
+ {
+ 	if(b_exist) return;
+ 	inherited::Create(sizes);
++	ResetStalkerPassageState();
+ 	if(!b_single_game)
+ 	{
+ 		ClearRestrictors();
+@@ -122,6 +125,7 @@ void SPHCharacterRestrictor::SetRadius(float r)
+ void CPHActorCharacter::Destroy()
+ {
+ 	if(!b_exist) return;
++	ResetStalkerPassageState();
+ 	RESTRICTOR_I i=begin(m_restrictors),e=end(m_restrictors);
+ 	for(;e!=i;++i)
+ 	{
+@@ -327,6 +331,10 @@ void CPHActorCharacter::InitContact(dContact* c,bool &do_collide,u16 material_id
+ 		}
+ 		else
+ 			inherited::InitContact(c,do_collide,material_idx_1,material_idx_2);
++		if(do_collide)
++		{
++			RecordStalkerContact(c);
++		}
+ 		if(b_restrictor&&
+ 			do_collide&&
+ 			!(b1 ? static_cast<CPHCharacter*>(retrieveGeomUserData(c->geom.g2)->ph_object)->ActorMovable():static_cast<CPHCharacter*>(retrieveGeomUserData(c->geom.g1)->ph_object)->ActorMovable())
+@@ -412,6 +420,7 @@ float free_fly_up_force_limit = 4000.f;
+ void	CPHActorCharacter::PhTune( dReal step )
+ {
+ 	inherited::PhTune( step );
++	UpdateStalkerPassage();
+ 	if(b_lose_control&&!b_external_impulse)//
+ 	{
+ 			const float* force = dBodyGetForce( m_body );
+@@ -424,4 +433,235 @@ void	CPHActorCharacter::PhTune( dReal step )
+ 			force[2]
+ 			);
+ 	}
++}
++
++void CPHActorCharacter::ResetStalkerPassageState()
++{
++	for (size_t i = 0; i < MaxStalkerPassageEntries; ++i)
++	{
++		m_stalker_passages[i] = {};
++		m_blocked_stalker_ids[i] = u16(-1);
++		m_blocked_stalker_times[i] = 0;
++	}
++	m_stalker_progress_pos.set(0.f, 0.f, 0.f);
++	m_stalker_progress_time = 0;
++}
++
++void CPHActorCharacter::RecordStalkerContact(const dContact* c)
++{
++	if (!c || !b_single_game || !b_exist || !m_body)
++	{
++		return;
++	}
++
++	const float AccelSq = m_acceleration.x * m_acceleration.x + m_acceleration.z * m_acceleration.z;
++	if (AccelSq <= 0.01f)
++	{
++		return;
++	}
++
++	dxGeomUserData* D1 = retrieveGeomUserData(c->geom.g1);
++	dxGeomUserData* D2 = retrieveGeomUserData(c->geom.g2);
++	if (!D1 || !D2 || !D1->ph_object || !D2->ph_object ||
++		D1->ph_object->CastType() != tpCharacter || D2->ph_object->CastType() != tpCharacter)
++	{
++		return;
++	}
++
++	auto* OtherChar = static_cast<CPHCharacter*>(D1->ph_object == this ? D2->ph_object : D1->ph_object);
++	auto* OtherAI = OtherChar ? OtherChar->CastAICharacter() : nullptr;
++	if (!OtherAI || !OtherAI->HasActiveBody())
++	{
++		return;
++	}
++
++	auto* Holder = OtherAI->PassageRefObject();
++	if (!Holder || !Holder->IsStalker())
++	{
++		return;
++	}
++
++	const Fvector& MyPos = BodyPosition();
++	const Fvector& OtherPos = OtherAI->BodyPosition();
++	const float OffX = OtherPos.x - MyPos.x;
++	const float OffZ = OtherPos.z - MyPos.z;
++	const float OffSq = OffX * OffX + OffZ * OffZ;
++	if (OffSq > EPS_S)
++	{
++		const float Dot = OffX * m_acceleration.x + OffZ * m_acceleration.z;
++		if (Dot < -0.15f * _sqrt(AccelSq * OffSq))
++		{
++			return;
++		}
++	}
++
++	const u16 ObjectId = Holder->ObjectID();
++	const u32 Now = Device.dwTimeGlobal;
++	size_t Slot = 0;
++	u32 OldestTime = u32(-1);
++	for (size_t i = 0; i < MaxStalkerPassageEntries; ++i)
++	{
++		if (m_blocked_stalker_ids[i] == ObjectId)
++		{
++			m_blocked_stalker_times[i] = Now;
++			return;
++		}
++		if (m_blocked_stalker_ids[i] == u16(-1) || Now - m_blocked_stalker_times[i] >= 250)
++		{
++			Slot = i;
++			OldestTime = 0;
++		}
++		else if (m_blocked_stalker_times[i] < OldestTime)
++		{
++			OldestTime = m_blocked_stalker_times[i];
++			Slot = i;
++		}
++	}
++
++	m_blocked_stalker_ids[Slot] = ObjectId;
++	m_blocked_stalker_times[Slot] = Now;
++}
++
++void CPHActorCharacter::AllowStalkerPassage(u16 ObjectId)
++{
++	if (ObjectId == u16(-1))
++	{
++		return;
++	}
++
++	constexpr u32 PassageDuration = 2000;
++	constexpr u32 HardPassageDuration = 8000;
++	const u32 Now = Device.dwTimeGlobal;
++
++	SStalkerPassageEntry* Slot = nullptr;
++	for (auto& Entry : m_stalker_passages)
++	{
++		if (Entry.ObjectId == ObjectId)
++		{
++			Slot = &Entry;
++			break;
++		}
++		if (Entry.ObjectId == u16(-1) || Now >= Entry.HardExpireTime)
++		{
++			Slot = &Entry;
++		}
++		else if (!Slot || Entry.ExpireTime < Slot->ExpireTime)
++		{
++			Slot = &Entry;
++		}
++	}
++
++	if (Slot)
++	{
++		Slot->ObjectId = ObjectId;
++		Slot->ExpireTime = Now + PassageDuration;
++		Slot->HardExpireTime = Now + HardPassageDuration;
++	}
++}
++
++void CPHActorCharacter::UpdateStalkerPassage()
++{
++	if (!b_single_game || !b_exist || !m_body || b_lose_control)
++	{
++		m_stalker_progress_time = 0;
++		return;
++	}
++
++	const float AccelSq = m_acceleration.x * m_acceleration.x + m_acceleration.z * m_acceleration.z;
++	if (AccelSq <= 0.01f)
++	{
++		m_stalker_progress_time = 0;
++		return;
++	}
++
++	constexpr u32 ContactLifetime = 250;
++	constexpr u32 StallDuration = 450;
++	constexpr float MinProgress = 0.25f;
++	const u32 Now = Device.dwTimeGlobal;
++
++	bool HasRecentStalkerContact = false;
++	for (size_t i = 0; i < MaxStalkerPassageEntries; ++i)
++	{
++		if (m_blocked_stalker_ids[i] != u16(-1) && Now - m_blocked_stalker_times[i] < ContactLifetime)
++		{
++			HasRecentStalkerContact = true;
++			break;
++		}
++	}
++
++	if (!HasRecentStalkerContact)
++	{
++		m_stalker_progress_time = 0;
++		return;
++	}
++
++	const Fvector& Pos = BodyPosition();
++	const float Dx = Pos.x - m_stalker_progress_pos.x;
++	const float Dz = Pos.z - m_stalker_progress_pos.z;
++	if (!m_stalker_progress_time || Dx * Dx + Dz * Dz >= _sqr(MinProgress))
++	{
++		m_stalker_progress_pos = Pos;
++		m_stalker_progress_time = Now;
++		return;
++	}
++
++	if (Now - m_stalker_progress_time < StallDuration)
++	{
++		return;
++	}
++
++	for (size_t i = 0; i < MaxStalkerPassageEntries; ++i)
++	{
++		if (m_blocked_stalker_ids[i] != u16(-1) && Now - m_blocked_stalker_times[i] < ContactLifetime)
++		{
++			AllowStalkerPassage(m_blocked_stalker_ids[i]);
++		}
++	}
++	m_stalker_progress_time = Now;
++}
++
++bool CPHActorCharacter::AllowsStalkerPassage(const CPHAICharacter& Stalker) const
++{
++	if (!b_single_game)
++	{
++		return false;
++	}
++
++	auto* Holder = Stalker.PassageRefObject();
++	if (!Holder || !Holder->IsStalker())
++	{
++		return false;
++	}
++
++	const u16 StalkerId = Holder->ObjectID();
++	const u32 Now = Device.dwTimeGlobal;
++	for (const auto& Entry : m_stalker_passages)
++	{
++		if (Entry.ObjectId != StalkerId)
++		{
++			continue;
++		}
++
++		if (Now < Entry.ExpireTime)
++		{
++			return true;
++		}
++
++		if (Now < Entry.HardExpireTime && b_exist && m_body && Stalker.HasActiveBody())
++		{
++			const Fvector& MyPos = BodyPosition();
++			const Fvector& OtherPos = Stalker.BodyPosition();
++			const float Dx = MyPos.x - OtherPos.x;
++			const float Dz = MyPos.z - OtherPos.z;
++			const float RestrictorRadius = m_restrictors.size() > rtStalker ? m_restrictors[rtStalker]->m_restrictor_radius : float(m_radius);
++			const float ActorRadius = RestrictorRadius > float(m_radius) ? RestrictorRadius : float(m_radius);
++			const float SafeDist = ActorRadius + Stalker.PassageRadius() + 0.15f;
++			if (Dx * Dx + Dz * Dz < SafeDist * SafeDist)
++			{
++				return true;
++			}
++		}
++	}
++
++	return false;
+ }
+\ No newline at end of file
+diff --git a/src/xrPhysics/PHActorCharacter.h b/src/xrPhysics/PHActorCharacter.h
+index 95cd2a1abf..d8bb5f9364 100644
+--- a/src/xrPhysics/PHActorCharacter.h
++++ b/src/xrPhysics/PHActorCharacter.h
+@@ -98,12 +98,25 @@ class CPHActorCharacter :
+ 	RESRICTORS_V		m_restrictors;
+ 	float				m_speed_goal;
+ 	bool				b_single_game;
++	struct SStalkerPassageEntry
++	{
++		u16 ObjectId = u16(-1);
++		u32 ExpireTime = 0;
++		u32 HardExpireTime = 0;
++	};
++	static constexpr size_t MaxStalkerPassageEntries = 4;
++	SStalkerPassageEntry	m_stalker_passages[MaxStalkerPassageEntries]{};
++	u16						m_blocked_stalker_ids[MaxStalkerPassageEntries]{ u16(-1), u16(-1), u16(-1), u16(-1) };
++	u32						m_blocked_stalker_times[MaxStalkerPassageEntries]{};
++	Fvector					m_stalker_progress_pos{};
++	u32						m_stalker_progress_time = 0;
+ public:
+ 	typedef TPHCharacterRestrictor<rtStalker>			stalker_restrictor;
+ 	typedef TPHCharacterRestrictor<rtStalkerSmall>	stalker_small_restrictor;
+ 	typedef TPHCharacterRestrictor<rtMonsterMedium>	medium_monster_restrictor;
+ public:
+ 	virtual CPHActorCharacter	*CastActorCharacter			(){return this;}
++	bool				AllowsStalkerPassage				(const CPHAICharacter& Stalker) const;
+ 	virtual	void		SetObjectContactCallback			(ObjectContactCallbackFun* callback);
+ 	virtual void		SetMaterial							(u16 material);
+ 	virtual void		Create								(dVector3 sizes);
+@@ -125,4 +138,8 @@ private:
+ private:
+ 		void			ClearRestrictors					();
+ 		RESTRICTOR_I	Restrictor							(ERestrictionType rtype);
++		void			ResetStalkerPassageState			();
++		void			RecordStalkerContact				(const dContact* c);
++		void			AllowStalkerPassage					(u16 ObjectId);
++		void			UpdateStalkerPassage				();
+ };
+diff --git a/src/xrPhysics/Physics.cpp b/src/xrPhysics/Physics.cpp
+index 1ff8e39292..418d83a610 100644
+--- a/src/xrPhysics/Physics.cpp
++++ b/src/xrPhysics/Physics.cpp
+@@ -6,6 +6,7 @@
+ #include "../xrEngine/GameMtlLib.h"
+ #include "PHCollideValidator.h"
+ #include "PHAICharacter.h"
++#include "PHActorCharacter.h"
+ #ifdef DEBUG
+ #include "debug_output.h"
+ #endif
+@@ -253,12 +254,22 @@ void NearCallback(CPHObject* obj1,CPHObject* obj2, dGeomID o1, dGeomID o2)
+ {	
+ 	if (obj1->CastType() == CPHObject::tpCharacter && obj2->CastType() == CPHObject::tpCharacter)
+ 	{
+-		const auto* First = static_cast<CPHCharacter*>(obj1)->CastAICharacter();
+-		const auto* Second = static_cast<CPHCharacter*>(obj2)->CastAICharacter();
++		auto* Char1 = static_cast<CPHCharacter*>(obj1);
++		auto* Char2 = static_cast<CPHCharacter*>(obj2);
++		const auto* First = Char1->CastAICharacter();
++		const auto* Second = Char2->CastAICharacter();
+ 		if (First && Second && (First->AllowsPassage(*Second) || Second->AllowsPassage(*First)))
+ 		{
+ 			return;
+ 		}
++		if (const auto* Actor1 = Char1->CastActorCharacter(); Actor1 && Second && Actor1->AllowsStalkerPassage(*Second))
++		{
++			return;
++		}
++		if (const auto* Actor2 = Char2->CastActorCharacter(); Actor2 && First && Actor2->AllowsStalkerPassage(*First))
++		{
++			return;
++		}
+ 	}
+ 	
+ 	CPHIsland* island1=obj1->DActiveIsland();

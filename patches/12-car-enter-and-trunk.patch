@@ -1,0 +1,260 @@
+diff --git a/src/xrGame/ActorAnimation.cpp b/src/xrGame/ActorAnimation.cpp
+index 7fcdf81b83..1244360c5f 100644
+--- a/src/xrGame/ActorAnimation.cpp
++++ b/src/xrGame/ActorAnimation.cpp
+@@ -290,10 +290,34 @@ SVehicleAnimCollection::SVehicleAnimCollection()
+ 
+ void SVehicleAnimCollection::Create(IKinematicsAnimated* V,u16 num)
+ {
++	string128 buf;
+ 	steer_left = V->ID_Cycle_Safe("steering_torso_ls");
++	if (!steer_left.valid())
++	{
++		xr_sprintf(buf, "steering_idle_%u_ls", num);
++		steer_left = V->ID_Cycle_Safe(buf);
++	}
++
+ 	steer_right = V->ID_Cycle_Safe("steering_torso_rs");
++	if (!steer_right.valid())
++	{
++		xr_sprintf(buf, "steering_idle_%u_rs", num);
++		steer_right = V->ID_Cycle_Safe(buf);
++	}
++
+ 	idles[0] = V->ID_Cycle_Safe("steering_torso_idle");
++	if (!idles[0].valid())
++	{
++		xr_sprintf(buf, "steering_idle_%u_0", num);
++		idles[0] = V->ID_Cycle_Safe(buf);
++	}
++
+ 	idles[1] = V->ID_Cycle_Safe("steering_legs_idle");
++	if (!idles[1].valid())
++	{
++		xr_sprintf(buf, "steering_idle_%u_1", num);
++		idles[1] = V->ID_Cycle_Safe(buf);
++	}
+ }
+ 
+ void CActor::steer_Vehicle(float angle)	
+@@ -305,22 +329,37 @@ void CActor::steer_Vehicle(float angle)
+ 	}
+ 
+ 	CCar* car = holder->cast_car();
++	if (car == nullptr || Visual() == nullptr)
++	{
++		return;
++	}
++
+ 	u16 anim_type = car->DriverAnimationType();
++	if (anim_type >= SActorVehicleAnims::TYPES_NUMBER)
++	{
++		anim_type = 0;
++	}
++
+ 	IKinematicsAnimated* ka = Visual()->dcast_PKinematicsAnimated();
++	if (ka == nullptr)
++	{
++		return;
++	}
++
+ 	SVehicleAnimCollection& anims = m_vehicle_anims->m_vehicles_type_collections[anim_type];
+ 
+ 	if (angle == 0.0f)
+ 	{
+-		ka->PlayCycle(anims.idles[0]);
+-		ka->PlayCycle(anims.idles[1]);
++		if (anims.idles[0].valid()) ka->PlayCycle(anims.idles[0]);
++		if (anims.idles[1].valid()) ka->PlayCycle(anims.idles[1]);
+ 	}
+ 	else if (angle > 0.0f)
+ 	{
+-		ka->PlayCycle(anims.steer_right);
++		if (anims.steer_right.valid()) ka->PlayCycle(anims.steer_right);
+ 	}
+ 	else
+ 	{
+-		ka->PlayCycle(anims.steer_left);
++		if (anims.steer_left.valid()) ka->PlayCycle(anims.steer_left);
+ 	}
+ }
+ 
+diff --git a/src/xrGame/ActorVehicle.cpp b/src/xrGame/ActorVehicle.cpp
+index 3b21a3bf76..f12a1952a5 100644
+--- a/src/xrGame/ActorVehicle.cpp
++++ b/src/xrGame/ActorVehicle.cpp
+@@ -61,13 +61,20 @@ void CActor::attach_Vehicle(CHolderCustom* vehicle)
+ 
+ 	// temp play animation
+ 	u16 anim_type = car->DriverAnimationType();
++	if (anim_type >= SActorVehicleAnims::TYPES_NUMBER)
++	{
++		anim_type = 0;
++	}
+ 	SVehicleAnimCollection& anims = m_vehicle_anims->m_vehicles_type_collections[anim_type];
+-	V->PlayCycle(anims.idles[0], false);
+-	V->PlayCycle(anims.idles[1], false);
++	if (anims.idles[0].valid()) V->PlayCycle(anims.idles[0], false);
++	if (anims.idles[1].valid()) V->PlayCycle(anims.idles[1], false);
+ 
+ 	ResetCallbacks();
+ 	u16 head_bone = pK->LL_BoneID("bip01_head");
+-	pK->LL_GetBoneInstance(u16(head_bone)).set_callback(bctPhysics, VehicleHeadCallback, this);
++	if (head_bone != BI_NONE)
++	{
++		pK->LL_GetBoneInstance(u16(head_bone)).set_callback(bctPhysics, VehicleHeadCallback, this);
++	}
+ 
+ 	character_physics_support()->movement()->DestroyCharacter();
+ 	mstate_wishful = 0;
+@@ -116,8 +123,8 @@ void CActor::detach_Vehicle()
+ 	IKinematicsAnimated* V = Visual()->dcast_PKinematicsAnimated();
+ 	R_ASSERT(V);
+ 
+-	V->PlayCycle(m_anims->m_normal.legs_idle);
+-	V->PlayCycle(m_anims->m_normal.m_torso_idle);
++	if (m_anims->m_normal.legs_idle.valid()) V->PlayCycle(m_anims->m_normal.legs_idle);
++	if (m_anims->m_normal.m_torso_idle.valid()) V->PlayCycle(m_anims->m_normal.m_torso_idle);
+ 	m_holderID = u16(-1);
+ 
+ 	SetWeaponHideState(INV_STATE_BLOCK_ALL, false);
+@@ -174,6 +181,7 @@ bool CActor::use_Vehicle(CHolderCustom* object)
+ 
+ void CActor::on_requested_spawn(CObject* object)
+ {
++	m_holder_id = ALife::_OBJECT_ID(-1);
+ 	CCar* car = object != nullptr ? object->cast_car() : nullptr;
+ 	attach_Vehicle(car);
+ }
+\ No newline at end of file
+diff --git a/src/xrGame/CarDoors.cpp b/src/xrGame/CarDoors.cpp
+index 65c79354b4..8015ca7718 100644
+--- a/src/xrGame/CarDoors.cpp
++++ b/src/xrGame/CarDoors.cpp
+@@ -41,7 +41,9 @@ void CCarDoor::Init()
+ 
+ 	Fmatrix door_transform;
+ 	Joint->PSecond_element()->InterpolateGlobalTransform(&door_transform);
+-	closed_door_form_in_object.set(Joint->PSecond_element()->mXFORM);
++	Fmatrix inv_car_xform;
++	inv_car_xform.invert(pCar->XFORM());
++	closed_door_form_in_object.mul_43(inv_car_xform, door_transform);
+ 
+ 	Fvector jaxis, janchor;
+ 	float lo_ext, hi_ext, ext;
+@@ -56,9 +58,9 @@ void CCarDoor::Init()
+ 	inv_door_transform.transform_dir(jaxis_in_door, jaxis);
+ 
+ 	float	door_dir_sign;
+-	if (jaxis_in_door.x > jaxis_in_door.y)
++	if (std::abs(jaxis_in_door.x) > std::abs(jaxis_in_door.y))
+ 	{
+-		if (jaxis_in_door.x > jaxis_in_door.z)
++		if (std::abs(jaxis_in_door.x) > std::abs(jaxis_in_door.z))
+ 		{
+ 			Joint->PSecond_element()->get_Extensions(door_transform.j, janchor.dotproduct(door_transform.j), lo_ext, hi_ext);
+ 			door_plane_ext.y = hi_ext - lo_ext;
+@@ -93,7 +95,7 @@ void CCarDoor::Init()
+ 	}
+ 	else
+ 	{
+-		if (jaxis_in_door.y > jaxis_in_door.z)
++		if (std::abs(jaxis_in_door.y) > std::abs(jaxis_in_door.z))
+ 		{
+ 			Joint->PSecond_element()->get_Extensions(door_transform.i, janchor.dotproduct(door_transform.i), lo_ext, hi_ext);
+ 			door_plane_ext.y = hi_ext - lo_ext;
+@@ -161,7 +163,7 @@ void CCarDoor::Init()
+ 	{
+ 		pos_open = -1.f;
+ 		Joint->GetLimits(opened_angle, closed_angle, 0);
+-		opened_angle += 2.f * M_PI / 180.f;
++		opened_angle -= opened_angle / 4.f;
+ 		closed_angle -= 2.f * M_PI / 180.f;
+ 	}
+ 	Joint->GetLimits(saved_lo, saved_hi, 0);
+@@ -390,8 +392,7 @@ bool CCarDoor::IsFront(const Fvector& pos,const Fvector& dir)
+ 	Fvector c_to_d;c_to_d.sub(pf.c,dif1);
+ 
+ 	dif1.sub(pos);
+-	dif.normalize_safe();
+-	return (dif1.dotproduct(tdir)>dif.dotproduct(tdir) && abs(c_to_d.dotproduct(tdir)) < dif1.dotproduct(tdir) );
++	return (dif.dotproduct(tdir) > 0.f && dif1.dotproduct(tdir) > dif.dotproduct(tdir) && abs(c_to_d.dotproduct(tdir)) < dif1.dotproduct(tdir));
+ }
+ bool CCarDoor::IsInArea(const Fvector& pos,const Fvector& dir)
+ {
+@@ -482,7 +483,9 @@ bool CCarDoor::TestPass(const Fvector& pos,const Fvector& dir)
+ 	Fvector point_on_door,add,sub;
+ 	add.set(dir);
+ 	sub.sub(pos,door_pos);
+-	add.mul(-sub.dotproduct(closed_door_norm)/(dir.dotproduct(closed_door_norm)));
++	const float denom = dir.dotproduct(closed_door_norm);
++	if (fis_zero(denom)) return false;
++	add.mul(-sub.dotproduct(closed_door_norm)/denom);
+ 	
+ 	if(add.dotproduct(dir)<0.f) return false;
+ 
+@@ -508,7 +511,8 @@ bool CCarDoor::TestPass(const Fvector& pos,const Fvector& dir)
+ 
+ bool CCarDoor::CanEnter(const Fvector& pos, const Fvector& dir, const Fvector& foot_pos)
+ {
+-	return (state == opened || state == broken || !Joint) && TestPass(foot_pos, dir) && IsInArea(pos, dir) && (pCar->GetTrunkBone() != bone_id);
++	const bool door_open = (state == opened || state == broken || !Joint || (state == opening && pos_open * GetAngle() > 0.45f));
++	return door_open && (TestPass(pos, dir) || TestPass(foot_pos, dir)) && IsInArea(pos, dir) && (pCar->GetTrunkBone() != bone_id);
+ }
+ 
+ void CCarDoor::SaveNetState(NET_Packet& P)
+diff --git a/src/xrGame/ui/UICarBodyWnd.cpp b/src/xrGame/ui/UICarBodyWnd.cpp
+index de2166f3fb..7a9580d220 100644
+--- a/src/xrGame/ui/UICarBodyWnd.cpp
++++ b/src/xrGame/ui/UICarBodyWnd.cpp
+@@ -11,6 +11,7 @@
+ #include "UIItemInfo.h"
+ #include "../xrUI/Widgets/UIPropertiesBox.h"
+ #include "../ai/monsters/basemonster/base_monster.h"
++#include "../Car.h"
+ #include "../Inventory.h"
+ #include "UIInventoryUtilities.h"
+ #include "UICellItem.h"
+@@ -202,14 +203,22 @@ void CUICarBodyWnd::InitCarBody(CInventoryOwner* pOur, CInventoryOwner* pOthers)
+ 	m_pUIOthersIcon->Show							(true);
+ 	
+ 	CBaseMonster *monster = nullptr;
++	CCar *car = nullptr;
+ 	if(m_pOthersObject) {
+ 		monster										= m_pOthersObject->cast_base_monster();
++		car											= m_pOthersObject->cast_car();
+ 		if (monster ) 
+ 		{
+ 			m_pUICharacterInfoRight->ClearInfo		();
+ 			const char* monster_tex_name = READ_IF_EXISTS(pSettings, r_string, monster->cNameSect(), "icon", "npc_icon_unknown_data");
+ 			m_pUICharacterInfoRight->InitCharacter("", monster_tex_name);
+-		}else 
++		}
++		else if (car)
++		{
++			m_pUICharacterInfoRight->ClearInfo		();
++			m_pUIOthersIcon->Show					(false);
++		}
++		else 
+ 		{
+ 			m_pUICharacterInfoRight->InitCharacter	(m_pOthersObject);
+ 		}
+@@ -219,7 +228,7 @@ void CUICarBodyWnd::InitCarBody(CInventoryOwner* pOur, CInventoryOwner* pOthers)
+ 	EnableAll										();
+ 	UpdateLists										();
+ 
+-	if(!monster)
++	if(!monster && !car)
+ 	{
+ 		CInfoPortionWrapper	*known_info_registry	= new CInfoPortionWrapper();
+ 		known_info_registry->registry().init		(m_pOthersObject->object_id());
+@@ -283,7 +292,8 @@ void CUICarBodyWnd::Update()
+ 		(m_pOthersObject&&m_pOthersObject->inventory().ModifyFrame()==Device.dwFrame))
+ 		InventoryUtilities::UpdateWeight(*m_pUIOurBagWnd);
+ 	
+-	if(m_pOthersObject && m_pOurObject->cast_game_object()->Position().distance_to(m_pOthersObject->cast_game_object()->Position()) > 3.0f)
++	const float max_dist = (m_pOthersObject && m_pOthersObject->cast_car()) ? 5.0f : 3.0f;
++	if(m_pOthersObject && m_pOurObject->cast_game_object()->Position().distance_to(m_pOthersObject->cast_game_object()->Position()) > max_dist)
+ 	{
+ 		HideDialog();
+ 	}

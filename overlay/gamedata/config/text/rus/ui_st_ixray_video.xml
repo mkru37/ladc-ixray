@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<!-- Quality preset token missing in LA DC -->
+	<string id="Ultra">
+		<text>Ультра</text>
+	</string>
+
+	<!-- Subsection headers -->
+	<string id="st_common_settings">
+		<text>Общие</text>
+	</string>
+	<string id="st_surface_options">
+		<text>Поверхности и текстуры</text>
+	</string>
+	<string id="st_aa_options">
+		<text>Сглаживание и масштабирование</text>
+	</string>
+	<string id="st_lights_options">
+		<text>Освещение</text>
+	</string>
+	<string id="st_sunlight_options">
+		<text>Солнечный свет и тени</text>
+	</string>
+	<string id="st_effects_options">
+		<text>Эффекты</text>
+	</string>
+	<string id="st_postprocess_options">
+		<text>Постобработка</text>
+	</string>
+
+	<!-- Basic Video & General -->
+	<string id="ui_rs_device_active">
+		<text>Работа в фоне</text>
+	</string>
+	<string id="ui_mm_fps_limit">
+		<text>Лимит FPS (0 = выкл.)</text>
+	</string>
+	<string id="ui_mm_geometry_lod">
+		<text>Детализация объектов</text>
+	</string>
+	<string id="ui_mm_screenshot_format">
+		<text>Формат скриншотов</text>
+	</string>
+	<string id="ss_jpg">
+		<text>.jpg</text>
+	</string>
+	<string id="ss_tga">
+		<text>.tga</text>
+	</string>
+	<string id="ss_png">
+		<text>.png</text>
+	</string>
+
+	<!-- Surface -->
+	<string id="ui_mm_r1_detail_textures">
+		<text>Детальные текстуры</text>
+	</string>
+
+	<!-- Anti-Aliasing & Upscaling -->
+	<string id="ui_mm_r_scale_mode">
+		<text>Масштабирование</text>
+	</string>
+	<string id="st_filter_point">
+		<text>Точечный</text>
+	</string>
+	<string id="st_filter_linear">
+		<text>Стандартный (Linear)</text>
+	</string>
+	<string id="st_filter_dlss">
+		<text>NVIDIA DLSS</text>
+	</string>
+	<string id="st_filter_fsr">
+		<text>AMD FSR 3</text>
+	</string>
+	<string id="st_filter_xess">
+		<text>Intel XeSS</text>
+	</string>
+	<string id="ui_mm_r_scale_preset">
+		<text>Качество масштаб.</text>
+	</string>
+	<string id="st_scale_native">
+		<text>Нативное (AA)</text>
+	</string>
+	<string id="st_scale_quality">
+		<text>Качество</text>
+	</string>
+	<string id="st_scale_balanced">
+		<text>Баланс</text>
+	</string>
+	<string id="st_scale_performance">
+		<text>Производительность</text>
+	</string>
+	<string id="st_scale_ultraperformance">
+		<text>Ультра произв.</text>
+	</string>
+	<string id="st_scale_custom">
+		<text>Пользовательское</text>
+	</string>
+	<string id="ui_mm_vid_scale">
+		<text>Масштаб рендера (%)</text>
+	</string>
+	<string id="ui_mm_cas_sharpening">
+		<text>Резкость CAS (%)</text>
+	</string>
+	<string id="ui_mm_hashed_alpha_test">
+		<text>Хешир. альфа-тест</text>
+	</string>
+	<string id="fxaa">
+		<text>FXAA</text>
+	</string>
+	<string id="smaa">
+		<text>SMAA</text>
+	</string>
+	<string id="taa">
+		<text>TAA</text>
+	</string>
+
+	<!-- Lighting & Sunlight -->
+	<string id="ui_mm_sun_quality">
+		<text>Качество теней</text>
+	</string>
+	<string id="ui_mm_volumetric_light">
+		<text>Объемный свет</text>
+	</string>
+	<string id="ui_mm_r4_hud_shadows">
+		<text>Тени на худе</text>
+	</string>
+	<string id="ui_mm_r_actor_shadow">
+		<text>Тень от протагониста</text>
+	</string>
+	<string id="ui_mm_lights_details">
+		<text>Расширенные тени травы</text>
+	</string>
+	<string id="ui_mm_r2_cloud_shadows">
+		<text>Тени от облаков</text>
+	</string>
+
+	<!-- Effects -->
+	<string id="ui_mm_gtao">
+		<text>GTAO</text>
+	</string>
+	<string id="ui_mm_sslr_water">
+		<text>Отражения на воде</text>
+	</string>
+	<string id="ui_mm_r3_volumetric_smoke">
+		<text>Объемный дым</text>
+	</string>
+	<string id="ui_mm_puddles">
+		<text>Объемные лужи</text>
+	</string>
+	<string id="ui_mm_dynamic_wallmarks">
+		<text>Динамические следы</text>
+	</string>
+
+	<!-- Postprocessing -->
+	<string id="ui_mm_bloom_amount">
+		<text>Интенсивность Bloom</text>
+	</string>
+	<string id="ui_mm_vignette">
+		<text>Виньетка</text>
+	</string>
+	<string id="ui_mm_aberration">
+		<text>Хромат. аберрация</text>
+	</string>
+	<string id="ui_mm_saturation">
+		<text>Насыщенность</text>
+	</string>
+	<string id="ui_mm_r4_use_gasmask">
+		<text>Эффект маски шлема</text>
+	</string>
+	<string id="ui_mm_r2_use_rain_drops">
+		<text>Капли на стекле</text>
+	</string>
+	<string id="ui_mm_r2_rain_drops_mode">
+		<text>Тип капель на стекле</text>
+	</string>
+	<string id="texture">
+		<text>Текстурные</text>
+	</string>
+	<string id="procedural">
+		<text>Процедурные</text>
+	</string>
+	<string id="ui_mm_dof_reload">
+		<text>DoF при перезарядке</text>
+	</string>
+	<string id="ui_mm_dof_talk">
+		<text>DoF при диалоге</text>
+	</string>
+	<string id="st_motion_blur_quality">
+		<text>Качество размытия</text>
+	</string>
+	<string id="st_motion_blur_power">
+		<text>Сила размытия</text>
+	</string>
+
+	<!-- Vehicle Controls -->
+	<string id="kb_grp_vehicle">
+		<text>Транспорт</text>
+	</string>
+	<string id="kb_car_brake">
+		<text>Ручной тормоз</text>
+	</string>
+	<string id="kb_car_transmission_up">
+		<text>Повысить передачу</text>
+	</string>
+	<string id="kb_car_transmission_down">
+		<text>Понизить передачу</text>
+	</string>
+</string_table>

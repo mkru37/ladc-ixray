@@ -1,0 +1,243 @@
+diff --git a/src/Layers/xrRender/ModelPool.cpp b/src/Layers/xrRender/ModelPool.cpp
+index 0dc8cecca4..c6cbfc0af4 100644
+--- a/src/Layers/xrRender/ModelPool.cpp
++++ b/src/Layers/xrRender/ModelPool.cpp
+@@ -417,23 +417,45 @@ void CModelPool::Prefetch()
+ 	xr_string section = "prefetch_visuals_";
+ 	section += g_pGamePersistent->m_game_params.m_game_type;
+ 
+-	// Workaround for SoC sections
++	// Workaround for SoC / Lost Alpha sections
+ 	if (!pSettings->section_exist(section.c_str()))
+ 	{
+-		if (section.compare("prefetch_visuals_dm"))
++		if (section.compare("prefetch_visuals_dm") == 0)
+ 			section = "prefetch_visuals_deathmatch";
+-		if (section.compare("prefetch_visuals_tdm"))
++		else if (section.compare("prefetch_visuals_tdm") == 0)
+ 			section = "prefetch_visuals_teamdeathmatch";
+-		if (section.compare("prefetch_visuals_ah"))
++		else if (section.compare("prefetch_visuals_ah") == 0)
+ 			section = "prefetch_visuals_artefacthunt";
++		else if (pSettings->section_exist("prefetch_visuals"))
++			section = "prefetch_visuals";
++	}
++
++	if (!pSettings->section_exist(section.c_str()))
++	{
++		Msg("~ Prefetch section [%s] not found, skipping visual prefetch", section.c_str());
++		return;
+ 	}
+ 
+ 	CInifile::Sect& sect = pSettings->r_section(section.c_str());
+ 	for (CInifile::SectCIt I = sect.Data.begin(); I != sect.Data.end(); I++)
+ 	{
+ 		const CInifile::Item& item = *I;
++		string_path fn = {}, name = {}, N = {};
++		xr_strcpy(N, Platform::ValidPath(item.first.c_str()));
++		if (nullptr == strext(N))
++			xr_strconcat(name, N, ".ogf");
++		else
++			xr_strcpy(name, sizeof(name), N);
++
++		if (!FS.exist(N) && !FS.exist(fn, "$level$", name) && !FS.exist(fn, _game_meshes_, name))
++		{
++			Msg("~ Prefetch visual not found, skipping: '%s'", name);
++			continue;
++		}
++
+ 		dxRender_Visual* V = Create(item.first.c_str());
+-		Delete(V, false);
++		if (V)
++			Delete(V, false);
+ 	}
+ }
+ 
+diff --git a/src/Layers/xrRender/TextureDescrManager.cpp b/src/Layers/xrRender/TextureDescrManager.cpp
+index 3a504b0f4a..f0f3b50f6d 100644
+--- a/src/Layers/xrRender/TextureDescrManager.cpp
++++ b/src/Layers/xrRender/TextureDescrManager.cpp
+@@ -28,11 +28,14 @@ void fix_texture_thm_name(LPSTR fn)
+ }
+ void CTextureDescrMngr::LoadLTX()
+ {
+-	string_path				fname;		
+-	FS.update_path			(fname,_game_textures_,"textures.ltx");
+-
+-	if (FS.exist(fname))
++	auto LoadSingleLTX = [this](const char* rel_name)
+ 	{
++		string_path				fname;
++		FS.update_path			(fname, _game_textures_, rel_name);
++
++		if (!FS.exist(fname))
++			return;
++
+ 		CInifile			ini(fname);
+ 		if (ini.section_exist("association"))
+ 		{
+@@ -42,24 +45,25 @@ void CTextureDescrMngr::LoadLTX()
+ 			for ( ; I!=E; ++I)	
+ 			{
+ 				const CInifile::Item& item	= *I;
++				string_path				T;
++				float					s;
++
++				int res = sscanf		(*item.second,"%[^,],%f",T,&s);
++				if (res != 2)
++					continue;
+ 
+ 				texture_desc& desc		= m_texture_details[item.first];
+-				cl_dt_scaler*& dts = m_detail_scalers[item.first];
++				cl_dt_scaler*& dts		= m_detail_scalers[item.first];
++				if (desc.m_assoc)
++					xr_delete(desc.m_assoc);
+ 				desc.m_assoc			= new texture_assoc();
+ 
+-				string_path				T;
+-				float					s;
+-
+-				int res = sscanf					(*item.second,"%[^,],%f",T,&s);
+-				R_ASSERT(res==2);
+ 				desc.m_assoc->detail_name = T;
+ 				if (dts)
+ 					dts->scale = s;
+ 				else
+ 					dts = new cl_dt_scaler(s);
+ 
+-//				desc.m_assoc->cs		= new cl_dt_scaler(s);
+-
+ 				desc.m_assoc->usage		= 0;
+ 				if(strstr(item.second.c_str(),"usage[diffuse_or_bump]"))
+ 					desc.m_assoc->usage	= (1<<0)|(1<<1);
+@@ -78,33 +82,34 @@ void CTextureDescrMngr::LoadLTX()
+ 			for (CInifile::SectCIt I2=sect.Data.begin(); I2!=sect.Data.end(); ++I2)	
+ 			{
+ 				const CInifile::Item& item	= *I2;
++				string_path				bmode{}, bparallax{};
++				float					mat = 0.f;
++				int res = sscanf		(item.second.c_str(),"bump_mode[%[^]]], material[%f], parallax[%[^]]",bmode,&mat,bparallax);
++				if (res < 2)
++					continue;
+ 
+ 				texture_desc& desc		= m_texture_details[item.first];
++				if (desc.m_spec)
++					xr_delete(desc.m_spec);
+ 				desc.m_spec				= new texture_spec();
++				desc.m_spec->m_material	= mat;
++				desc.m_spec->m_use_steep_parallax = false;
+ 
+-				string_path				bmode, bparallax;
+-				int res = sscanf		(item.second.c_str(),"bump_mode[%[^]]], material[%f], parallax[%[^]]",bmode,&desc.m_spec->m_material,bparallax);
+-				R_ASSERT(res>=2);
+-				if ((bmode[0]=='u')&&(bmode[1]=='s')&&(bmode[2]=='e')&&(bmode[3]==':'))
++				if (0 == strncmp(bmode, "use_p:", 6))
+ 				{
+-					// bump-map specified
+-					desc.m_spec->m_bump_name	=	bmode+4;
++					// Lost Alpha DC parallax bump-map specification
++					desc.m_spec->m_bump_name = bmode + 6;
++					desc.m_spec->m_use_steep_parallax = true;
+ 				}
+-				// parallax
+-				if (res == 3)
++				else if (0 == strncmp(bmode, "use:", 4))
+ 				{
+-					if ((bparallax[0] == 'y') && (bparallax[1] == 'e') && (bparallax[2] == 's'))
+-					{
+-						desc.m_spec->m_use_steep_parallax = true;
+-					}
+-					else
+-					{
+-						desc.m_spec->m_use_steep_parallax = false;
+-					}
++					// bump-map specified
++					desc.m_spec->m_bump_name = bmode + 4;
+ 				}
+-				else
++
++				if (res == 3 && 0 == strncmp(bparallax, "yes", 3))
+ 				{
+-					desc.m_spec->m_use_steep_parallax = false;
++					desc.m_spec->m_use_steep_parallax = true;
+ 				}
+ 			}
+ 		}//"specification"
+@@ -121,7 +126,11 @@ void CTextureDescrMngr::LoadLTX()
+ 			}
+ 		}//"types"
+ #endif
+-	}//file-exist
++	};
++
++	LoadSingleLTX("textures.ltx");
++	LoadSingleLTX("textures_associations.ltx");
++	LoadSingleLTX("textures_specifications.ltx");
+ }
+ 
+ void CTextureDescrMngr::LoadTHM(const char* initial)
+diff --git a/src/Layers/xrRender/dxEnvironmentRender.cpp b/src/Layers/xrRender/dxEnvironmentRender.cpp
+index 311cf6e03d..0c7b63457b 100644
+--- a/src/Layers/xrRender/dxEnvironmentRender.cpp
++++ b/src/Layers/xrRender/dxEnvironmentRender.cpp
+@@ -174,14 +174,14 @@ void dxEnvironmentRender::OnFrame(CEnvironment& env) {
+ 
+ 	//. Setup skybox textures, somewhat ugly
+ 
+-	if (!mixRen.sky_r_textures.empty())
++	if (!mixRen.sky_r_textures.empty() && mixRen.sky_r_textures[0].second)
+ 	{
+ 		IRHISurface* E0 = mixRen.sky_r_textures[0].second->surface_get();
+ 		tsky0->surface_set(E0);
+ 		_RELEASE(E0);
+ 	}
+ 
+-	if (mixRen.sky_r_textures.size() >= 2)
++	if (mixRen.sky_r_textures.size() >= 2 && mixRen.sky_r_textures[1].second)
+ 	{
+ 		IRHISurface* E1 = mixRen.sky_r_textures[1].second->surface_get();
+ 		tsky1->surface_set(E1);
+diff --git a/src/xrEngine/Environment.cpp b/src/xrEngine/Environment.cpp
+index b8515d5025..92da212ad4 100644
+--- a/src/xrEngine/Environment.cpp
++++ b/src/xrEngine/Environment.cpp
+@@ -464,6 +464,7 @@ void CEnvironment::SetEnvDesc(const char* weather_section, CEnvDescriptor*& e)
+ 		for (CEnvDescriptor* descriptor : descriptors) {
+ 			if (descriptor->m_identifier == weather_section) {
+ 				e = descriptor;
++				e->on_device_create();
+ 				return;
+ 			}
+ 		}
+diff --git a/src/xrEngine/IGame_ObjectPool.cpp b/src/xrEngine/IGame_ObjectPool.cpp
+index 0ba355ba8c..6c08656892 100644
+--- a/src/xrEngine/IGame_ObjectPool.cpp
++++ b/src/xrEngine/IGame_ObjectPool.cpp
+@@ -22,15 +22,23 @@ void IGame_ObjectPool::prefetch()
+ 	xr_string section = "prefetch_objects_";
+ 	section += g_pGamePersistent->m_game_params.m_game_type;
+ 
+-	// Workaround for SoC sections
++	// Workaround for SoC / Lost Alpha sections
+ 	if (!pSettings->section_exist(section.c_str()))
+ 	{
+-		if (section.compare("prefetch_objects_dm"))
++		if (section.compare("prefetch_objects_dm") == 0)
+ 			section = "prefetch_objects_deathmatch";
+-		if (section.compare("prefetch_objects_tdm"))
++		else if (section.compare("prefetch_objects_tdm") == 0)
+ 			section = "prefetch_objects_teamdeathmatch";
+-		if (section.compare("prefetch_objects_ah"))
++		else if (section.compare("prefetch_objects_ah") == 0)
+ 			section = "prefetch_objects_artefacthunt";
++		else if (pSettings->section_exist("prefetch_objects"))
++			section = "prefetch_objects";
++	}
++
++	if (!pSettings->section_exist(section.c_str()))
++	{
++		Msg("~ Prefetch section [%s] not found, skipping object prefetch", section.c_str());
++		return;
+ 	}
+ 
+ 	CInifile::Sect const& sect = pSettings->r_section(section.c_str());

@@ -1,0 +1,2 @@
+# Preserve exact line endings inside patch files (required by git apply on mixed LF/CRLF upstream sources)
+patches/*.patch -text

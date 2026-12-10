@@ -1,0 +1,447 @@
+diff --git a/src/xrEngine/Device_create_render.cpp b/src/xrEngine/Device_create_render.cpp
+index dc8c7eb825..1eec877399 100644
+--- a/src/xrEngine/Device_create_render.cpp
++++ b/src/xrEngine/Device_create_render.cpp
+@@ -102,6 +102,11 @@ bool CRenderDevice::InitRenderDevice(ERHI_API_LAYER API)
+ 	ImManager.ApplyMainViewport(DrawMainViewport);
+ 	ImManager.Subscribe("Dockspace", CImGuiManager::ERenderPriority::eHight, []()
+ 	{
++		if (!CImGuiManager::Instance().IsMenuBarVisible())
++		{
++			return;
++		}
++
+ 		auto& States = Engine.External.EditorStates;
+ 
+ 		if (ImGui::BeginMainMenuBar()) 
+@@ -207,7 +212,7 @@ bool CRenderDevice::InitRenderDevice(ERHI_API_LAYER API)
+ 				ImGui::EndMenu();
+ 			}
+ 
+-			ImGui::MenuItem("Click `Alt`");
++			ImGui::MenuItem("Console: ui_dbg_input on/off");
+ 			ImGui::EndMainMenuBar();
+ 		}
+ 
+@@ -311,21 +316,37 @@ void CRenderDevice::ResizeWindow(u32 width, u32 height)
+ {
+ 	if (psDeviceFlags.is(rsFullscreen)) 
+ 	{
+-		SDL_DisplayMode displayMode;
+-		displayMode.w = psCurrentVidMode[0];
+-		displayMode.h = psCurrentVidMode[1];
+-		SDL_SetWindowFullscreenMode(g_AppInfo.Window, &displayMode);
+-		SDL_SetWindowFullscreen(g_AppInfo.Window, SDL_WINDOW_FULLSCREEN);
++		SDL_DisplayID displayID = SDL_GetDisplayForWindow(g_AppInfo.Window);
++		if (!displayID)
++		{
++			displayID = SDL_GetPrimaryDisplay();
++		}
++
++		const SDL_DisplayMode* desktopMode = displayID ? SDL_GetDesktopDisplayMode(displayID) : nullptr;
++		SDL_DisplayMode closestMode = {};
++		if (desktopMode && (desktopMode->w != (int)width || desktopMode->h != (int)height) &&
++			SDL_GetClosestFullscreenDisplayMode(displayID, (int)width, (int)height, 0.0f, true, &closestMode))
++		{
++			SDL_SetWindowFullscreenMode(g_AppInfo.Window, &closestMode);
++		}
++		else
++		{
++			SDL_SetWindowFullscreenMode(g_AppInfo.Window, nullptr);
++		}
++		SDL_SetWindowFullscreen(g_AppInfo.Window, true);
++		SDL_SyncWindow(g_AppInfo.Window);
+ 	}
+ 	else 
+ 	{
+-		SDL_SetWindowFullscreen(g_AppInfo.Window, 0);
+-		SDL_SetWindowSize(g_AppInfo.Window, width, height);
++		SDL_SetWindowFullscreen(g_AppInfo.Window, false);
++		SDL_SyncWindow(g_AppInfo.Window);
++		SDL_SetWindowSize(g_AppInfo.Window, (int)width, (int)height);
+ 
+ 		const bool bCentered = !Core.ParamsData.test(ECoreParams::no_center_screen);
+ 		if (bCentered) {
+ 			SDL_SetWindowPosition(g_AppInfo.Window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+ 		}
++		SDL_SyncWindow(g_AppInfo.Window);
+ 	}
+ 
+ 	ResizeBuffers(width, height);
+diff --git a/src/xrEngine/Device_wndproc.cpp b/src/xrEngine/Device_wndproc.cpp
+index 544ee71d50..e6cac26218 100644
+--- a/src/xrEngine/Device_wndproc.cpp
++++ b/src/xrEngine/Device_wndproc.cpp
+@@ -207,22 +207,29 @@ bool CRenderDevice::on_event	(SDL_Event& Event)
+ 
+ 	switch (Event.type)
+ 	{
+-		case SDL_EVENT_WINDOW_MOUSE_ENTER:
+-		{	OnWM_Activate(true, false);
+-			break;
+-		}
+-		case SDL_EVENT_WINDOW_MOUSE_LEAVE:
++		case SDL_EVENT_WINDOW_FOCUS_GAINED:
++		case SDL_EVENT_WINDOW_RESTORED:
++		case SDL_EVENT_WINDOW_SHOWN:
+ 		{
+-			OnWM_Activate(false, false);
++			OnWM_Activate(true, false);
+ 			break;
+ 		}
+-		case SDL_EVENT_WINDOW_SHOWN:
++		case SDL_EVENT_WINDOW_FOCUS_LOST:
+ 		{
+-			OnWM_Activate(true, false);
++			if (pInput)
++			{
++				pInput->ClearInputState();
++			}
++			OnWM_Activate(false, false);
+ 			break;
+ 		}
++		case SDL_EVENT_WINDOW_MINIMIZED:
+ 		case SDL_EVENT_WINDOW_HIDDEN:
+ 		{
++			if (pInput)
++			{
++				pInput->ClearInputState();
++			}
+ 			OnWM_Activate(false, true);
+ 			break;
+ 		}
+diff --git a/src/xrEngine/EngineApp.cpp b/src/xrEngine/EngineApp.cpp
+index 26f386f7ba..337b3f33c9 100644
+--- a/src/xrEngine/EngineApp.cpp
++++ b/src/xrEngine/EngineApp.cpp
+@@ -218,6 +218,10 @@ void CEngineApp::DestroyLoadingScreen() { xr_delete(GLoadingScreen); }
+ void CEngineApp::LoadDraw()
+ {
+ 	if (g_appLoaded)				return;
++	if (g_AppInfo.Window)
++	{
++		SDL_PumpEvents();
++	}
+ 	Device.dwFrame += 1;
+ 
+ 
+diff --git a/src/xrEngine/ImGuiManager.cpp b/src/xrEngine/ImGuiManager.cpp
+index d112b876c6..f8b77fbe04 100644
+--- a/src/xrEngine/ImGuiManager.cpp
++++ b/src/xrEngine/ImGuiManager.cpp
+@@ -187,13 +187,30 @@ void CImGuiManager::AfterRender()
+ #endif
+ }
+ 
++bool CImGuiManager::HasAnyDebugToolOpen() const
++{
++	for (bool State : Engine.External.EditorStates)
++	{
++		if (State)
++		{
++			return true;
++		}
++	}
++	return false;
++}
++
++bool CImGuiManager::IsMenuBarVisible() const
++{
++	return DrawUIRender && ShowDebugMenuBar;
++}
++
+ void CImGuiManager::Render()
+ {
+ #ifdef IXR_WINDOWS
+ 	ImGui::NewFrame();
+ 
+ #ifdef DEBUG_DRAW
+-	if (DrawUIRender && !psDeviceFlags.test(rsClearBB))
++	if (DrawUIRender && !psDeviceFlags.test(rsClearBB) && (ShowDebugMenuBar || HasAnyDebugToolOpen()))
+ 	{
+ 		for (const auto& [Id, CommandData] : RenderFrameData)
+ 		{
+@@ -224,31 +241,10 @@ void CImGuiManager::Render()
+ 
+ void CImGuiManager::UpdateCapture()
+ {
+-    static bool keyProcessed = false;
+-
+-    if (ImGui::IsKeyDown(ImGuiMod_Alt))
+-    {
+-        if (!keyProcessed)
+-        {
+-            if (ImGui::IsKeyDown(ImGuiMod_Ctrl))
+-            {
+-                DrawUIRender = !DrawUIRender;
+-
+-                if (!DrawUIRender)
+-                    CaptureInputs = false;
+-            }
+-            else if (DrawUIRender)
+-            {
+-                CaptureInputs = !CaptureInputs;
+-            }
+-
+-            keyProcessed = true;
+-        }
+-    }
+-    else
+-    {
+-        keyProcessed = false;
+-    }
++	if (!DrawUIRender || (!ShowDebugMenuBar && !HasAnyDebugToolOpen()))
++	{
++		CaptureInputs = false;
++	}
+ 
+ 	ImGuiIO& IO = ImGui::GetIO();
+     if (CaptureInputs || g_dedicated_server)
+@@ -282,7 +278,7 @@ void CImGuiManager::NewHardwareFrame() const
+ 
+ bool CImGuiManager::IsGUIRendering() const
+ {
+-	return DrawUIRender;
++	return DrawUIRender && ShowDebugMenuBar;
+ }
+ 
+ CImGuiManager& CImGuiManager::Instance()
+diff --git a/src/xrEngine/ImGuiManager.h b/src/xrEngine/ImGuiManager.h
+index d2f15f6ef5..0ae423611a 100644
+--- a/src/xrEngine/ImGuiManager.h
++++ b/src/xrEngine/ImGuiManager.h
+@@ -16,6 +16,7 @@ private:
+ 	xr_vector<IReader*> ImGuiFontsPtr;
+ 
+ 	bool DrawUIRender = true;
++	bool ShowDebugMenuBar = false;
+ 	bool CaptureInputs = false;
+ 
+ public:
+@@ -42,6 +43,10 @@ public:
+ 
+ 	void UpdateCapture();
+ 	bool IsCapturingInputs() const;
++	bool IsMenuBarVisible() const;
++	bool HasAnyDebugToolOpen() const;
++	bool* GetDebugMenuBarState() { return &ShowDebugMenuBar; }
++	bool* GetCaptureInputsState() { return &CaptureInputs; }
+ 
+ 	void NewPlatformFrame() const;
+ 	void NewHardwareFrame() const;
+diff --git a/src/xrEngine/Xr_input.cpp b/src/xrEngine/Xr_input.cpp
+index 77c5739045..400b056f9f 100644
+--- a/src/xrEngine/Xr_input.cpp
++++ b/src/xrEngine/Xr_input.cpp
+@@ -684,6 +684,17 @@ void CInput::acquire()
+ 	SDL_SetWindowRelativeMouseMode(g_AppInfo.Window, true);
+ }
+ 
++void CInput::ClearInputState()
++{
++	ZeroMemory(mouseState, sizeof(mouseState));
++	ZeroMemory(old_mouseState, sizeof(old_mouseState));
++	ZeroMemory(KBState, sizeof(KBState));
++	ZeroMemory(old_KBState, sizeof(old_KBState));
++	offs[0] = offs[1] = offs[2] = 0.f;
++	mouseMoved = false;
++	mouseScrolled = false;
++}
++
+ void  CInput::feedback(u16 s1, u16 s2, float time)
+ {
+ 	if (GetControllerMode())
+diff --git a/src/xrEngine/device.cpp b/src/xrEngine/device.cpp
+index 34c808cde0..2d8c51bd38 100644
+--- a/src/xrEngine/device.cpp
++++ b/src/xrEngine/device.cpp
+@@ -18,6 +18,7 @@ ENGINE_API CLoadScreenRenderer load_screen_renderer;
+ ENGINE_API CTimer loading_save_timer;
+ ENGINE_API bool loading_save_timer_started = false;
+ ENGINE_API xr_atomic_bool g_bRendering = false;
++extern ENGINE_API bool g_appLoaded;
+ extern ENGINE_API float psHUD_FOV;
+ bool IsFpsShow = false;
+ 
+@@ -157,11 +158,16 @@ void CRenderDevice::on_idle		()
+ 	Platform::SetThreadName("X-Ray Primary Thread");
+ 
+ 	Device.BeginRender();
+-	const bool Minimized = SDL_GetWindowFlags(g_AppInfo.Window) & SDL_WINDOW_MINIMIZED;
+-	const bool Focus = psDeviceFlags.test(rsFullscreen) || (!Minimized && !main_menu_active && !CImGuiManager::Instance().IsCapturingInputs());
+-
+-	SDL_SetWindowMouseGrab(g_AppInfo.Window, !g_dedicated_server && !Autotest::Active() && Focus);
+-	SDL_SetWindowRelativeMouseMode(g_AppInfo.Window, !g_dedicated_server && !Autotest::Active() && Focus);
++	const SDL_WindowFlags WndFlags = SDL_GetWindowFlags(g_AppInfo.Window);
++	const bool Minimized = (WndFlags & SDL_WINDOW_MINIMIZED) != 0;
++	const bool HasFocus = (WndFlags & SDL_WINDOW_INPUT_FOCUS) != 0;
++	const bool IsLoading = !g_loading_events.empty() || !g_appLoaded || dwPrecacheFrame != 0;
++	const bool CanInteract = !g_dedicated_server && !Autotest::Active() && HasFocus && !Minimized && !CImGuiManager::Instance().IsCapturingInputs();
++	const bool ShouldRelativeMouse = CanInteract && !main_menu_active && !IsLoading;
++	const bool ShouldGrabMouse = ShouldRelativeMouse || (CanInteract && psDeviceFlags.test(rsFullscreen));
++
++	SDL_SetWindowMouseGrab(g_AppInfo.Window, ShouldGrabMouse);
++	SDL_SetWindowRelativeMouseMode(g_AppInfo.Window, ShouldRelativeMouse);
+ 
+ 	g_bEnableStatGather = psDeviceFlags.test(rsStatistic);
+ 
+diff --git a/src/xrEngine/xr_input.h b/src/xrEngine/xr_input.h
+index 7c1425aec3..1f174a4a63 100644
+--- a/src/xrEngine/xr_input.h
++++ b/src/xrEngine/xr_input.h
+@@ -164,6 +164,7 @@ public:
+ 
+ 	void						unacquire();
+ 	void						acquire();
++	void						ClearInputState();
+ 	bool						get_dik_name(int dik, LPSTR dest, int dest_sz);
+ 	static u32 GetRussianKeyCharacter(SDL_Scancode Scancode);
+ 
+diff --git a/src/xrEngine/xr_ioc_cmd.cpp b/src/xrEngine/xr_ioc_cmd.cpp
+index 9b3429d788..41ac81ad2a 100644
+--- a/src/xrEngine/xr_ioc_cmd.cpp
++++ b/src/xrEngine/xr_ioc_cmd.cpp
+@@ -712,12 +712,21 @@ public:
+ 	}
+ };
+ #endif
++class CCC_DebugTransientBoolean : public CCC_Boolean
++{
++public:
++	CCC_DebugTransientBoolean(const char* N, bool* V) : CCC_Boolean(N, V) {}
++	virtual void Save(IWriter* F) override {}
++};
++
+ void CCC_Register()
+ {
+ 	extern XRCORE_API bool ignore_error_window;
+ 	CMD2(CCC_Boolean, "ignore_error_window", &ignore_error_window);
+ 	CMD2(CCC_Boolean, "use_smoothed_delta", &use_smoothed_delta);
+ 
++	CMD2(CCC_DebugTransientBoolean, "ui_dbg_panel", CImGuiManager::Instance().GetDebugMenuBarState());
++	CMD2(CCC_DebugTransientBoolean, "ui_dbg_input", CImGuiManager::Instance().GetCaptureInputsState());
+ 	CMD2(CCC_Boolean, "ui_dbg_weather",		&Engine.External.EditorStates[(int)EditorUI::Weather]);
+ 	CMD2(CCC_Boolean, "ui_dbg_draw",		&Engine.External.EditorStates[(int)EditorUI::DebugDraw]);
+ 	CMD2(CCC_Boolean, "ui_dbg_cmd_vars",	&Engine.External.EditorStates[(int)EditorUI::CmdVars]);
+@@ -787,10 +796,7 @@ void CCC_Register()
+ 
+ 
+ 	CMD3(CCC_Mask32,		"rs_v_sync",			&psDeviceFlags,		rsVSync				);
+-	
+-#ifdef MASTER_GOLD
+-	CMD3(CCC_Mask32, "rs_fullscreen", &psDeviceFlags, rsFullscreen);
+-#endif // MASTER_GOLD
++	CMD3(CCC_Mask32,		"rs_fullscreen",		&psDeviceFlags,		rsFullscreen		);
+ 
+ 	//CMD3(CCC_Mask32,		"rs_refresh_60hz",		&psDeviceFlags,		rsRefresh60hz			);
+ 	CMD3(CCC_Mask32,		"rs_stats",				&psDeviceFlags,		rsStatistic				);
+diff --git a/src/xrPlay/Application.cpp b/src/xrPlay/Application.cpp
+index 6ba1b9245c..371512d16e 100644
+--- a/src/xrPlay/Application.cpp
++++ b/src/xrPlay/Application.cpp
+@@ -41,17 +41,16 @@ int CApplication::Run()
+ 	SteamWorks.BeginPlay();
+ 	InitEngine();
+ 	splash::Close();
++	if (SplashThread.joinable())
++	{
++		SplashThread.join();
++	}
+ 
+ 	MigrateToGameWindow();
+ 	EngineLoopAndDestroy();
+ 
+ 	EndPlay();
+ 
+-	if (SplashThread.joinable())
+-	{
+-		SplashThread.join();
+-	}
+-
+ 	return Autotest::Verdict();
+ }
+ 
+diff --git a/src/xrPlay/Splash.cpp b/src/xrPlay/Splash.cpp
+index 09d9970512..712e988e6c 100644
+--- a/src/xrPlay/Splash.cpp
++++ b/src/xrPlay/Splash.cpp
+@@ -439,17 +439,7 @@ namespace splash
+ 		}
+ #endif
+ 
+-		SDL_PropertiesID props = SDL_GetWindowProperties(window);
+-		HWND hwnd = (HWND)SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+-
+-		if (!hwnd)
+-		{
+-			SDL_Log("Failed to get HWND: %s", SDL_GetError());
+-		}
+-		else
+-		{
+-			SetForegroundWindow(hwnd);
+-		}
++		// Splash window is non-focusable and already always-on-top; do not steal foreground focus.
+ 
+ 		while (running)
+ 		{
+diff --git a/src/xrRHI/D3D11/Device.cpp b/src/xrRHI/D3D11/Device.cpp
+index be524d759e..f815e09b55 100644
+--- a/src/xrRHI/D3D11/Device.cpp
++++ b/src/xrRHI/D3D11/Device.cpp
+@@ -52,7 +52,7 @@ namespace SwapChainSetup
+ 		Desc.SampleDesc.Quality = 0;
+ 		Desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+ 		Desc.OutputWindow = Window;
+-		Desc.Windowed = !psDeviceFlags.is(rsFullscreen);
++		Desc.Windowed = TRUE;
+ 		Desc.Flags = Flags;
+ 
+ 		Desc.BufferCount = FlipModel ? 2 : 1;
+@@ -479,6 +479,16 @@ bool InternalDevice11::CreateD3D11()
+ 		}
+ 	}
+ 
++	if (HWSwapchain != nullptr)
++	{
++		IDXGIFactory* Factory = nullptr;
++		if (SUCCEEDED(((IDXGISwapChain*)HWSwapchain)->GetParent(__uuidof(IDXGIFactory), (void**)&Factory)) && Factory)
++		{
++			Factory->MakeWindowAssociation(hwnd, DXGI_MWA_NO_ALT_ENTER);
++			Factory->Release();
++		}
++	}
++
+ 	if (!UpdateBuffersD3D11())
+ 	{
+ 		return false;
+@@ -532,10 +542,14 @@ void InternalDevice11::ResizeBuffers(u32 Width, u32 Height)
+ 	Desc.RefreshRate.Numerator = 0;
+ 	Desc.RefreshRate.Denominator = 0;
+ 
+-	HRESULT R = ((IDXGISwapChain*)HWSwapchain)->ResizeTarget(&Desc);
+-	R_CHK(R);
++	BOOL Fullscreen = FALSE;
++	if (SUCCEEDED(((IDXGISwapChain*)HWSwapchain)->GetFullscreenState(&Fullscreen, nullptr)) && Fullscreen)
++	{
++		HRESULT R = ((IDXGISwapChain*)HWSwapchain)->ResizeTarget(&Desc);
++		R_CHK(R);
++	}
+ 
+-	R = ((IDXGISwapChain*)HWSwapchain)->ResizeBuffers(0, Width, Height, DXGI_FORMAT_UNKNOWN, SwapChainFlags);
++	HRESULT R = ((IDXGISwapChain*)HWSwapchain)->ResizeBuffers(0, Width, Height, DXGI_FORMAT_UNKNOWN, SwapChainFlags);
+ 	R_CHK(R);
+ 
+ 	UpdateBuffersD3D11();
+diff --git a/src/xrRHI/RHI.cpp b/src/xrRHI/RHI.cpp
+index 0de73cf7b9..86bcf2dcfb 100644
+--- a/src/xrRHI/RHI.cpp
++++ b/src/xrRHI/RHI.cpp
+@@ -22,7 +22,7 @@
+ #include "Private/RHIRenderViewManager.h"
+ 
+ RHI_API u32 psCurrentVidMode[2] = { 1024,768 };
+-RHI_API Flags32 psDeviceFlags = { rsDetails | mtPhysics | mtSound | mtNetwork | rsDrawStatic | rsDrawDynamic | rsDeviceActive | mtParticles };
++RHI_API Flags32 psDeviceFlags = { rsFullscreen | rsDetails | mtPhysics | mtSound | mtNetwork | rsDrawStatic | rsDrawDynamic | rsDeviceActive | mtParticles };
+ RHI_API Ivector2 HalfTarget = { 0, 0 };
+ RHI_API void* g_pAnnotation = nullptr;
+ RHI_API CRHI* GRHI = nullptr;

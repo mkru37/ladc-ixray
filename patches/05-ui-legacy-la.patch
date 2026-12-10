@@ -1,0 +1,1402 @@
+diff --git a/src/xrGame/ScriptXMLInit.cpp b/src/xrGame/ScriptXMLInit.cpp
+index b271b312fb..b8ab11168b 100644
+--- a/src/xrGame/ScriptXMLInit.cpp
++++ b/src/xrGame/ScriptXMLInit.cpp
+@@ -254,6 +254,38 @@ CUI3tButton* CScriptXmlInit::Init3tButton(const char* path, CUIWindow* parent)
+ 	return pWnd;	
+ }
+ 
++CUIButton* CScriptXmlInit::InitButton(const char* path, CUIWindow* parent)
++{
++	string256 buf;
++	bool is_3t = false;
++	if (m_xml.NavigateToNode(xr_strconcat(buf, path, ":texture_e"), 0) ||
++		m_xml.NavigateToNode(xr_strconcat(buf, path, ":texture_h"), 0) ||
++		m_xml.NavigateToNode(xr_strconcat(buf, path, ":texture_t"), 0) ||
++		m_xml.NavigateToNode(xr_strconcat(buf, path, ":texture_d"), 0))
++	{
++		is_3t = true;
++	}
++	else if (m_xml.NavigateToNode(xr_strconcat(buf, path, ":texture"), 0))
++	{
++		const char* tex = m_xml.Read(buf, 0, nullptr);
++		if (tex && tex[0])
++		{
++			string256 tex_e;
++			xr_strconcat(tex_e, tex, "_e");
++			if (CUITextureMaster::ItemExist(tex_e))
++				is_3t = true;
++		}
++	}
++
++	if (is_3t)
++		return Init3tButton(path, parent);
++
++	CUIButton* pWnd = new CUIButton();
++	CUIXmlInit::InitStatic(m_xml, path, 0, pWnd);
++	_attach_child(pWnd, parent);
++	return pWnd;
++}
++
+ CUITabControl* CScriptXmlInit::InitTab(const char* path, CUIWindow* parent)
+ {
+ 	CUITabControl* pWnd = new CUITabControl();
+@@ -383,6 +415,7 @@ void CScriptXmlInit::script_register(lua_State *L){
+ 		.def("InitTextWnd",				&CScriptXmlInit::InitStatic)
+ 		.def("InitAnimStatic",			&CScriptXmlInit::InitAnimStatic)
+ 		.def("Init3tButton",			&CScriptXmlInit::Init3tButton)
++		.def("InitButton",				&CScriptXmlInit::InitButton)
+ 		.def("InitCheck",				&CScriptXmlInit::InitCheck)
+ 		.def("InitSpinNum",				&CScriptXmlInit::InitSpinNum)
+ 		.def("InitSpinFlt",				&CScriptXmlInit::InitSpinFlt)
+diff --git a/src/xrGame/ScriptXMLInit.h b/src/xrGame/ScriptXMLInit.h
+index c7d0ab15aa..3497479336 100644
+--- a/src/xrGame/ScriptXMLInit.h
++++ b/src/xrGame/ScriptXMLInit.h
+@@ -63,6 +63,7 @@ public:
+ 	CUISpinText*		InitSpinText(const char* path, CUIWindow* parent);
+ 	CUIComboBox*		InitComboBox(const char* path, CUIWindow* parent);
+ 	CUI3tButton*		Init3tButton(const char* path, CUIWindow* parent);
++	CUIButton*			InitButton(const char* path, CUIWindow* parent);
+ 	CUIListWnd*			InitListWnd(const char* path, CUIWindow* parent);
+ 
+ 	CUITabControl*		InitTab(const char* path, CUIWindow* parent);
+diff --git a/src/xrGame/ui/Restrictions.cpp b/src/xrGame/ui/Restrictions.cpp
+index 44a039abbe..fb1ef315c6 100644
+--- a/src/xrGame/ui/Restrictions.cpp
++++ b/src/xrGame/ui/Restrictions.cpp
+@@ -12,26 +12,36 @@ shared_str	g_ranks[_RANK_COUNT];
+ 
+ u32 get_rank(const shared_str &section)
+ {
++	if (section.size() && pSettings->section_exist(section) && pSettings->line_exist(section, "weapon_rank"))
++	{
++		return pSettings->r_u32(section, "weapon_rank");
++	}
++
+ 	int res = -1;
+-	if( g_ranks[0].size()==0 )
++	static bool b_ranks_loaded = false;
++	if (!b_ranks_loaded)
+ 	{ //load
++		b_ranks_loaded = true;
+ 		string32			buff;
+ 		for (int i = 0; i<_RANK_COUNT; i++)
+ 		{
+ 			xr_sprintf(buff, "rank_%d", i);
+-			g_ranks[i] = pSettings->r_string(buff, "available_items");
++			if (pSettings->section_exist(buff) && pSettings->line_exist(buff, "available_items"))
++			{
++				g_ranks[i] = pSettings->r_string(buff, "available_items");
++			}
+ 		}
+ 	}
+ 	for (u32 i = 0; i<_RANK_COUNT; i++)
+ 	{
+-		if (strstr(g_ranks[i].c_str(), section.c_str()))
++		if (g_ranks[i].size() && section.size() && strstr(g_ranks[i].c_str(), section.c_str()))
+ 		{
+ 			res = i;
+ 			break;
+ 		}
+ 	}
+ 
+-	if (IsGameTypeSingle() && res < 0) {
++	if ((IsGameTypeSingle() || !pSettings->section_exist("rank_0")) && res < 0) {
+ 		return 0;
+ 	}
+ 
+diff --git a/src/xrGame/ui/UIActorMenuBase.cpp b/src/xrGame/ui/UIActorMenuBase.cpp
+index 512718b9de..62837c68bb 100644
+--- a/src/xrGame/ui/UIActorMenuBase.cpp
++++ b/src/xrGame/ui/UIActorMenuBase.cpp
+@@ -137,6 +137,62 @@ void CUIActorMenuBase::InitSlots(CUIXml& uiXml)
+ 	XML_NODE* node = uiXml.NavigateToNode("inventory_slot_wnd", 0);
+ 	if (!node)
+ 	{
++		auto initLegacySlot = [&](u16 slotIdx, LPCSTR tagName, int index = 0) -> bool
++		{
++			if (slotIdx == NO_ACTIVE_SLOT || slotIdx > LAST_SLOT || m_pInvList[slotIdx] != nullptr)
++				return false;
++
++			uiXml.SetLocalRoot(stored_root);
++			if (!uiXml.NavigateToNode(tagName, index))
++				return false;
++
++			if (slotIdx == OUTFIT_SLOT && uiXml.ReadAttribBool(tagName, index, "use_full_scale_icon", false))
++			{
++				m_pInvList[slotIdx] = new CUIOutfitDragDropList();
++				if (CUIOutfitDragDropList* outfitSlot = m_pInvList[OUTFIT_SLOT]->ui_cast_outfit_dragdrop_list())
++				{
++					outfitSlot->SetVisualAnimation(uiXml.ReadAttrib(tagName, index, "full_scale_animation", "$editor"));
++				}
++			}
++			else
++			{
++				m_pInvList[slotIdx] = new CUIDragDropListEx();
++			}
++
++			AttachChild(m_pInvList[slotIdx]);
++			CUIXmlInitGame::InitDragDropListEx(uiXml, tagName, index, m_pInvList[slotIdx]);
++			m_pInvList[slotIdx]->SetAutoDelete(true);
++			BindDragDropListEvents(m_pInvList[slotIdx]);
++			return true;
++		};
++
++		initLegacySlot(KNIFE_SLOT, "dragdrop_knife");
++
++		uiXml.SetLocalRoot(stored_root);
++		const bool hasTwoAutomaticSlots = uiXml.NavigateToNode("dragdrop_automatic", 1) != nullptr;
++		if (hasTwoAutomaticSlots)
++		{
++			initLegacySlot(INV_SLOT_3, "dragdrop_automatic", 0);
++			initLegacySlot(INV_SLOT_2, "dragdrop_automatic", 1);
++			initLegacySlot(PISTOL_SLOT_NEW, "dragdrop_pistol");
++		}
++		else
++		{
++			initLegacySlot(INV_SLOT_2, "dragdrop_pistol");
++			initLegacySlot(INV_SLOT_3, "dragdrop_automatic", 0);
++		}
++
++		initLegacySlot(BINOCULAR_SLOT, "dragdrop_binocular");
++		initLegacySlot(OUTFIT_SLOT, "dragdrop_outfit");
++		if (!initLegacySlot(DEVICE_SLOT, "dragdrop_detecor"))
++			initLegacySlot(DEVICE_SLOT, "dragdrop_detector");
++		initLegacySlot(TORCH_SLOT, "dragdrop_torch");
++		if (!initLegacySlot(HELMET_SLOT, "dragdrop_helmets"))
++			initLegacySlot(HELMET_SLOT, "dragdrop_helmet");
++		initLegacySlot(BACKPACK_SLOT, "dragdrop_pnv");
++		initLegacySlot(POWER_BANK_SLOT, "dragdrop_anomaly_detector");
++
++		uiXml.SetLocalRoot(stored_root);
+ 		return;
+ 	}
+ 
+@@ -271,31 +327,54 @@ void CUIActorMenuBase::InitBase(CUIXml& uiXml)
+ 	m_allowed_drops[iQuickSlot].push_back(iActorBag);
+ 	m_allowed_drops[iQuickSlot].push_back(iActorTrade);
+ 
+-	m_cell_item_color_default = CUIXmlInit::GetColor(uiXml, "item_colors:default", 0, 0xFFFFFFFF);
+-	m_cell_item_color_slot = CUIXmlInit::GetColor(uiXml, "item_colors:slot", 0, m_cell_item_color_default);
+-	m_cell_item_color_unavaliable = CUIXmlInit::GetColor(uiXml, "item_colors:unavaliable", 0, 0xFFFF6464);
++	m_cell_item_color_default = uiXml.NavigateToNode("item_colors:default", 0)
++		? CUIXmlInit::GetColor(uiXml, "item_colors:default", 0, 0xFFFFFFFF)
++		: 0xFFFFFFFF;
++	m_cell_item_color_slot = uiXml.NavigateToNode("item_colors:slot", 0)
++		? CUIXmlInit::GetColor(uiXml, "item_colors:slot", 0, m_cell_item_color_default)
++		: m_cell_item_color_default;
++	m_cell_item_color_unavaliable = uiXml.NavigateToNode("item_colors:unavaliable", 0)
++		? CUIXmlInit::GetColor(uiXml, "item_colors:unavaliable", 0, 0xFFFF6464)
++		: 0xFFFF6464;
+ 
+ 	XML_NODE* stored_root							= uiXml.GetLocalRoot	();
+-	uiXml.SetLocalRoot					(uiXml.NavigateToNode	("action_sounds",0));
+-	::Sound->create						(sounds[eSndOpen],		uiXml.Read("snd_open",			0,	"interface\\inv_open"), st_Effect, sg_SourceType);
+-	::Sound->create						(sounds[eSndClose],		uiXml.Read("snd_close",			0,	"interface\\inv_close"), st_Effect, sg_SourceType);
+-	::Sound->create						(sounds[eItemToSlot],	uiXml.Read("snd_item_to_slot",	0,	"interface\\inv_slot"), st_Effect, sg_SourceType);
+-	::Sound->create						(sounds[eItemToBelt],	uiXml.Read("snd_item_to_belt",	0,	"interface\\inv_belt"), st_Effect, sg_SourceType);
+-	::Sound->create						(sounds[eItemToRuck],	uiXml.Read("snd_item_to_ruck",	0,	"interface\\inv_ruck"), st_Effect, sg_SourceType);
+-	::Sound->create						(sounds[eProperties],	uiXml.Read("snd_properties",	0,	"interface\\inv_properties"), st_Effect, sg_SourceType);
+-	::Sound->create						(sounds[eDropItem],		uiXml.Read("snd_drop_item",		0,	"interface\\inv_drop"), st_Effect, sg_SourceType);
+-	::Sound->create						(sounds[eAttachAddon],	uiXml.Read("snd_attach_addon",	0,	"interface\\inv_attach_addon"), st_Effect, sg_SourceType);
+-	::Sound->create						(sounds[eDetachAddon],	uiXml.Read("snd_detach_addon",	0,	"interface\\inv_detach_addon"), st_Effect, sg_SourceType);
+-	::Sound->create						(sounds[eItemUse],		uiXml.Read("snd_item_use",		0,	"interface\\inv_slot"), st_Effect, sg_SourceType);
+-	if (uiXml.NavigateToNode("snd_unload_magazine", 0))
+-	{
+-		LPCSTR snd_unload = uiXml.Read("snd_unload_magazine", 0, "");
+-		if (snd_unload && snd_unload[0])
+-		{
+-			::Sound->create(sounds[eUnloadMagazine], snd_unload, st_Effect, sg_SourceType);
+-		}
+-	}
+-	uiXml.SetLocalRoot					(stored_root);
++	XML_NODE* sounds_root							= uiXml.NavigateToNode	("action_sounds",0);
++	if (sounds_root)
++	{
++		uiXml.SetLocalRoot				(sounds_root);
++		::Sound->create					(sounds[eSndOpen],		uiXml.Read("snd_open",			0,	"interface\\inv_open"), st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eSndClose],		uiXml.Read("snd_close",			0,	"interface\\inv_close"), st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eItemToSlot],	uiXml.Read("snd_item_to_slot",	0,	"interface\\inv_slot"), st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eItemToBelt],	uiXml.Read("snd_item_to_belt",	0,	"interface\\inv_belt"), st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eItemToRuck],	uiXml.Read("snd_item_to_ruck",	0,	"interface\\inv_ruck"), st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eProperties],	uiXml.Read("snd_properties",	0,	"interface\\inv_properties"), st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eDropItem],		uiXml.Read("snd_drop_item",		0,	"interface\\inv_drop"), st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eAttachAddon],	uiXml.Read("snd_attach_addon",	0,	"interface\\inv_attach_addon"), st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eDetachAddon],	uiXml.Read("snd_detach_addon",	0,	"interface\\inv_detach_addon"), st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eItemUse],		uiXml.Read("snd_item_use",		0,	"interface\\inv_slot"), st_Effect, sg_SourceType);
++		if (uiXml.NavigateToNode("snd_unload_magazine", 0))
++		{
++			LPCSTR snd_unload = uiXml.Read("snd_unload_magazine", 0, "");
++			if (snd_unload && snd_unload[0])
++			{
++				::Sound->create(sounds[eUnloadMagazine], snd_unload, st_Effect, sg_SourceType);
++			}
++		}
++		uiXml.SetLocalRoot				(stored_root);
++	}
++	else
++	{
++		::Sound->create					(sounds[eSndOpen],		"interface\\inv_open", st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eSndClose],		"interface\\inv_close", st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eItemToSlot],	"interface\\inv_slot", st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eItemToBelt],	"interface\\inv_belt", st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eItemToRuck],	"interface\\inv_ruck", st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eProperties],	"interface\\inv_properties", st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eDropItem],		"interface\\inv_drop", st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eAttachAddon],	"interface\\inv_attach_addon", st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eDetachAddon],	"interface\\inv_detach_addon", st_Effect, sg_SourceType);
++		::Sound->create					(sounds[eItemUse],		"interface\\inv_slot", st_Effect, sg_SourceType);
++	}
+ }
+ 
+ CUICellItem* CUIActorMenuBase::CurrentItem()
+diff --git a/src/xrGame/ui/UICarPanel.cpp b/src/xrGame/ui/UICarPanel.cpp
+index dce6680587..e14a78c822 100644
+--- a/src/xrGame/ui/UICarPanel.cpp
++++ b/src/xrGame/ui/UICarPanel.cpp
+@@ -9,65 +9,81 @@ constexpr const char* POINTER_ARROW_TEX = "ui\\hud_map_arrow";
+ 
+ void CUICarPanel::Init()
+ {
++    UIStaticCarHealth = nullptr;
++    UICarHealthBar = nullptr;
++    UICarFuelBar = nullptr;
++    UIEngineSpeedMode = nullptr;
++    UIEngineLamp = nullptr;
++    UIEngineLampOff = nullptr;
++    UILightLamp = nullptr;
++    UILightLampOff = nullptr;
++
+     CUIXml uiXml;
+     uiXml.Load(CONFIG_PATH, UI_PATH, CAR_PANEL_XML);
+ 
+     CUIXmlInit xml_init;
+-    xml_init.InitWindow(uiXml, "car_panel", 0, this);
+-    ////////////////////////////////////////////////////////////////////
+-    UIStaticCarHealth = UIHelper::CreateStatic(uiXml, "car_panel:car_static", this);
+-    UIStaticCarHealth->SetAutoDelete(true);
+-
+-    UIEngineSpeedMode = UIHelper::CreateStatic(uiXml, "car_panel:car_speed_mode", UIStaticCarHealth);
+-    UIEngineSpeedMode->SetAutoDelete(true);
+-
+-    UIEngineLamp = UIHelper::CreateStatic(uiXml, "car_panel:car_engine_lamp:on", UIStaticCarHealth);
+-    UIEngineLamp->SetAutoDelete(true);
+-    
+-    UIEngineLampOff = UIHelper::CreateStatic(uiXml, "car_panel:car_engine_lamp:off", UIStaticCarHealth);
+-    UIEngineLampOff->SetAutoDelete(true);
+-
+-    UILightLamp = UIHelper::CreateStatic(uiXml, "car_panel:car_light_lamp:on", UIStaticCarHealth);
+-    UILightLamp->SetAutoDelete(true);
+-    
+-    UILightLampOff = UIHelper::CreateStatic(uiXml, "car_panel:car_light_lamp:off", UIStaticCarHealth);
+-    UILightLampOff->SetAutoDelete(true);
+-
+-    UICarHealthBar = UIHelper::CreateProgressBar(uiXml, "car_panel:car_health_progress_bar", UIStaticCarHealth);
+-    UICarHealthBar->SetAutoDelete(true);
+-    
+-    UICarFuelBar = UIHelper::CreateProgressBar(uiXml, "car_panel:car_fuel_progress_bar", UIStaticCarHealth);
+-    UICarHealthBar->SetAutoDelete(true);
++    if (uiXml.NavigateToNode("car_panel", 0))
++    {
++        xml_init.InitWindow(uiXml, "car_panel", 0, this);
++        ////////////////////////////////////////////////////////////////////
++        UIStaticCarHealth = UIHelper::CreateStatic(uiXml, "car_panel:car_static", this);
++        UIStaticCarHealth->SetAutoDelete(true);
++
++        UIEngineSpeedMode = UIHelper::CreateStatic(uiXml, "car_panel:car_speed_mode", UIStaticCarHealth);
++        UIEngineSpeedMode->SetAutoDelete(true);
++
++        UIEngineLamp = UIHelper::CreateStatic(uiXml, "car_panel:car_engine_lamp:on", UIStaticCarHealth);
++        UIEngineLamp->SetAutoDelete(true);
++        
++        UIEngineLampOff = UIHelper::CreateStatic(uiXml, "car_panel:car_engine_lamp:off", UIStaticCarHealth);
++        UIEngineLampOff->SetAutoDelete(true);
++
++        UILightLamp = UIHelper::CreateStatic(uiXml, "car_panel:car_light_lamp:on", UIStaticCarHealth);
++        UILightLamp->SetAutoDelete(true);
++        
++        UILightLampOff = UIHelper::CreateStatic(uiXml, "car_panel:car_light_lamp:off", UIStaticCarHealth);
++        UILightLampOff->SetAutoDelete(true);
++
++        UICarHealthBar = UIHelper::CreateProgressBar(uiXml, "car_panel:car_health_progress_bar", UIStaticCarHealth);
++        UICarHealthBar->SetAutoDelete(true);
++        
++        UICarFuelBar = UIHelper::CreateProgressBar(uiXml, "car_panel:car_fuel_progress_bar", UIStaticCarHealth);
++        UICarFuelBar->SetAutoDelete(true);
++    }
++    else
++    {
++        // Lost Alpha DC car panel layout (car_panel_3.xml / car_panel_3_16.xml)
++        if (!uiXml.NavigateToNode("car_health_static", 0))
++        {
++            uiXml.Load(CONFIG_PATH, UI_PATH, "car_panel_3.xml");
++        }
++        if (uiXml.NavigateToNode("car_health_static", 0))
++        {
++            UIStaticCarHealth = UIHelper::CreateStatic(uiXml, "car_health_static", this);
++            if (UIStaticCarHealth && uiXml.NavigateToNode("car_health_progress_bar", 0))
++                UICarHealthBar = UIHelper::CreateProgressBar(uiXml, "car_health_progress_bar", UIStaticCarHealth);
++        }
++        if (uiXml.NavigateToNode("car_fuel_static", 0))
++        {
++            CUIStatic* fuelStatic = UIHelper::CreateStatic(uiXml, "car_fuel_static", this);
++            if (fuelStatic && uiXml.NavigateToNode("car_fuel_progress_bar", 0))
++                UICarFuelBar = UIHelper::CreateProgressBar(uiXml, "car_fuel_progress_bar", fuelStatic);
++        }
++    }
+ 
+     Show(false);
+ }
+ 
+ void CUICarPanel::SetEngineLamp(bool On)
+ {
+-    if (On)
+-    {
+-        UIEngineLamp->Show(true);
+-        UIEngineLampOff->Show(false);
+-    }
+-    else
+-    {
+-        UIEngineLamp->Show(false);
+-        UIEngineLampOff->Show(true);
+-    }
++    if (UIEngineLamp) UIEngineLamp->Show(On);
++    if (UIEngineLampOff) UIEngineLampOff->Show(!On);
+ }
+ 
+ void CUICarPanel::SetLightLamp(bool On)
+ {
+-    if (On)
+-    {
+-        UILightLamp->Show(true);
+-        UILightLampOff->Show(false);
+-    }
+-    else
+-    {
+-        UILightLamp->Show(false);
+-        UILightLampOff->Show(true);
+-    }
++    if (UILightLamp) UILightLamp->Show(On);
++    if (UILightLampOff) UILightLampOff->Show(!On);
+ }
+ 
+ void CUICarPanel::Draw()
+@@ -83,6 +99,7 @@ CUICarPanel::~CUICarPanel()
+ 
+ void CUICarPanel::SetCarHealth(float value)
+ {
++    if (!UICarHealthBar) return;
+     float pos = value;
+     clamp(pos, 0.0f, 100.0f);
+     UICarHealthBar->SetProgressPos(pos);
+@@ -90,6 +107,7 @@ void CUICarPanel::SetCarHealth(float value)
+ 
+ void CUICarPanel::SetCarFuel(float value)
+ {
++    if (!UICarFuelBar) return;
+     float pos = value;
+     clamp(pos, 0.0f, 100.0f);
+     UICarFuelBar->SetProgressPos(pos);
+@@ -113,5 +131,6 @@ void CUICarPanel::SetRPM(float rpm)
+ 
+ void CUICarPanel::SetSpeedMode(const xr_string& Mode)
+ {
+-    UIEngineSpeedMode->SetText(Mode.c_str());
++    if (UIEngineSpeedMode)
++        UIEngineSpeedMode->SetText(Mode.c_str());
+ }
+\ No newline at end of file
+diff --git a/src/xrGame/ui/UIInvUpgradeInfo.cpp b/src/xrGame/ui/UIInvUpgradeInfo.cpp
+index f455ac5a6d..0ad6a35c14 100644
+--- a/src/xrGame/ui/UIInvUpgradeInfo.cpp
++++ b/src/xrGame/ui/UIInvUpgradeInfo.cpp
+@@ -43,7 +43,9 @@ void UIInvUpgradeInfo::init_from_xml(const char* xml_name)
+ 
+ 	xml_init.InitWindow(ui_xml, "main_frame", 0, this);
+ 
+-	m_background = UIHelper::CreateFrameWindow(ui_xml, "background_frame", this);
++	m_background = (!EngineExternal().LostAlphaMode() && ui_xml.NavigateToNode("background_frame", 0))
++		? UIHelper::CreateFrameWindow(ui_xml, "background_frame", this)
++		: nullptr;
+ 	m_name = UIHelper::CreateStatic(ui_xml, "info_name", this);
+ 
+ 	if (ui_xml.NavigateToNode("info_cost"))
+@@ -263,7 +265,8 @@ bool UIInvUpgradeInfo::init_upgrade(Upgrade_type* upgr, CInventoryItem* inv_item
+ 	Fvector2 new_size;
+ 	new_size.x = GetWndSize().x;
+ 	new_size.y = m_properties_wnd->GetWndPos().y + m_properties_wnd->GetWndSize().y + 10.0f;
+-	m_background->SetWndSize(new_size);
++	if (m_background)
++		m_background->SetWndSize(new_size);
+ 
+ 	SetWndSize(new_size);
+ 
+diff --git a/src/xrGame/ui/UIInventoryWnd.cpp b/src/xrGame/ui/UIInventoryWnd.cpp
+index 7097b2b842..e1c3ddccf8 100644
+--- a/src/xrGame/ui/UIInventoryWnd.cpp
++++ b/src/xrGame/ui/UIInventoryWnd.cpp
+@@ -121,7 +121,10 @@ void CUIInventoryWnd::Init()
+ 	xml_init.InitProgressBar (uiXml, "progress_bar_health", 0, &UIProgressBarHealth);
+ 	
+ 	UIProgressBack.AttachChild	(&UIProgressBarPsyHealth);
+-	xml_init.InitProgressBar (uiXml, "progress_bar_psy", 0, &UIProgressBarPsyHealth);
++	if (uiXml.NavigateToNode("progress_bar_psy", 0))
++		xml_init.InitProgressBar (uiXml, "progress_bar_psy", 0, &UIProgressBarPsyHealth);
++	else if (uiXml.NavigateToNode("progress_bar_mozg", 0))
++		xml_init.InitProgressBar (uiXml, "progress_bar_mozg", 0, &UIProgressBarPsyHealth);
+ 
+ 	UIProgressBack.AttachChild	(&UIProgressBarRadiation);
+ 	xml_init.InitProgressBar (uiXml, "progress_bar_radiation", 0, &UIProgressBarRadiation);
+diff --git a/src/xrGame/ui/UIMainIngameWnd.cpp b/src/xrGame/ui/UIMainIngameWnd.cpp
+index d8e764c67d..4955ccf1a7 100644
+--- a/src/xrGame/ui/UIMainIngameWnd.cpp
++++ b/src/xrGame/ui/UIMainIngameWnd.cpp
+@@ -49,6 +49,7 @@
+ 
+ #include "../../xrEngine/string_table.h"
+ #include "../../xrEngine/CustomHUD.h"
++#include "../ScriptsSubsystems/Compability/LostAlphaLuaLayer.h"
+ 
+ #ifdef DEBUG
+ #	include "../attachable_item.h"
+@@ -180,6 +181,7 @@ CUIMainIngameWnd::~CUIMainIngameWnd()
+ 	xr_delete					(UIThirstIcon);
+ 	xr_delete					(UISleepinessIcon);
+ 	xr_delete					(UIIntoxicationIcon);
++	xr_delete					(m_ui_static_time);
+ }
+ 
+ void CUIMainIngameWnd::Init()
+@@ -447,6 +449,19 @@ void CUIMainIngameWnd::Init()
+ 	AttachChild(m_ui_hud_states);
+ 	m_ui_hud_states->InitFromXml(uiXml, "hud_states");
+ 
++	if (uiXml.NavigateToNode("static_time", 0))
++	{
++		m_ui_static_time = UIHelper::CreateStatic(uiXml, "static_time", nullptr);
++	}
++	if (uiXml.NavigateToNode("static_date", 0))
++	{
++		m_ui_static_date = UIHelper::CreateStatic(uiXml, "static_date", this);
++	}
++	if (EngineExternal().LostAlphaMode())
++	{
++		InitLaStateIcons();
++	}
++
+ 	if (uiXml.NavigateToNode("static_pda_online") && IsGameTypeSingleCompatible())
+ 	{
+ 		UIPdaOnline = new CUIStatic();
+@@ -782,6 +797,11 @@ void CUIMainIngameWnd::Draw()
+ 	UIMotionIcon->SetNoise((s16)(0xffff&iFloor(pActor->m_snd_noise*100)));
+ 	UIMotionIcon->Draw();
+ 
++	if (m_ui_static_time && m_ui_static_time->IsShown())
++	{
++		m_ui_static_time->Draw();
++	}
++
+ 	DrawNavigationHud();
+ 
+ 	bool tmp = UIMotionIcon->IsShown();
+@@ -834,6 +854,10 @@ void CUIMainIngameWnd::Update()
+ 	}
+ 
+ 	CUIWindow::Update();
++	if (m_ui_static_time)
++	{
++		m_ui_static_time->Update();
++	}
+ 
+ 	if (m_pMPChatWnd)
+ 	{
+@@ -855,10 +879,18 @@ void CUIMainIngameWnd::Update()
+ 	UpdatePickUpItem			();
+ 
+ 	TickQuickSlotsPanelFade();
++
++	if (!m_laClockInitialized && (m_ui_static_time || m_ui_static_date))
++	{
++		UpdateLaClock();
++		m_laClockInitialized = true;
++	}
+ 	
+ 	if( Device.dwFrame % 10 )
+ 		return;
+ 
++	UpdateLaClock();
++
+ 	game_PlayerState* lookat_player = Game().local_player;
+ 	if (Level().IsDemoPlayStarted())
+ 	{
+@@ -882,7 +914,11 @@ void CUIMainIngameWnd::Update()
+ 	};
+ 
+ 	bool b_God = ( ( IsGameTypeSingle() && psActorFlags.test(AF_GOD_MODE) ) || ( !lookat_player ) )? true : lookat_player->testFlag(GAME_PLAYER_FLAG_INVINCIBLE);
+-	if ( b_God )
++	if (m_useLaStateIcons)
++	{
++		UpdateLaStateIcons(pActor, b_God);
++	}
++	else if ( b_God )
+ 	{
+ 		SetWarningIconColor( ewiInvincible, 0xffffffff );
+ 	}
+@@ -930,7 +966,7 @@ void CUIMainIngameWnd::Update()
+ 		}
+ 	}
+ 
+-	if (!useLegacyIndicators)
++	if (!useLegacyIndicators || m_useLaStateIcons)
+ 		return;
+ 
+ 	EWarningIcons i = ewiWeaponJammed;
+@@ -1009,6 +1045,189 @@ void CUIMainIngameWnd::Update()
+ 	}
+ }//update
+ 
++void CUIMainIngameWnd::InitLaStateIcons()
++{
++	CUIXml stateXml;
++	shared_str resolved = stateXml.correct_file_name(UI_PATH, "actor_state_icon.xml");
++	string_path checkPath = {};
++	if (!FS.exist(checkPath, CONFIG_PATH, "ui\\", resolved.c_str()))
++	{
++		return;
++	}
++
++	if (!stateXml.Load(CONFIG_PATH, UI_PATH, "actor_state_icon.xml"))
++	{
++		return;
++	}
++
++	static const char* kGroupNames[eLaIconCount] = {
++		"radiation_icon",
++		"bleeding_icon",
++		"psi_damage_icon",
++		"weapon_jamming_icon",
++		"hunger_icon",
++		"thirst_icon",
++		"sleep_icon",
++		"godmode_icon"
++	};
++	static const char* kStateNames[4] = { "inactive", "green", "yellow", "red" };
++
++	bool anyLoaded = false;
++	for (int i = 0; i < eLaIconCount; ++i)
++	{
++		for (int s = 0; s < 4; ++s)
++		{
++			string128 path;
++			xr_sprintf(path, "%s:%s", kGroupNames[i], kStateNames[s]);
++			if (stateXml.NavigateToNode(path, 0))
++			{
++				CUIStatic* st = UIHelper::CreateStatic(stateXml, path, this, false);
++				if (st)
++				{
++					m_laStateIcons[i].states[s] = st;
++					st->Show(false);
++					anyLoaded = true;
++				}
++			}
++		}
++	}
++
++	if (!anyLoaded)
++	{
++		return;
++	}
++
++	m_useLaStateIcons = true;
++	useLegacyIndicators = false;
++
++	// Default thresholds from [la_main_ingame_indicators_thresholds]
++	static const char* kThresholdKeys[6] = { "radiation", "wounds", "jammed", "starvation", "thirst", "fatigue" };
++	static const float kDefaults[6][3] = {
++		{ 0.1f,  0.4f,  0.7f },
++		{ 0.01f, 0.3f,  0.7f },
++		{ 0.25f, 0.55f, 0.8f },
++		{ 0.5f,  0.7f,  0.9f },
++		{ 0.5f,  0.7f,  0.9f },
++		{ 0.3f,  0.7f,  0.9f }
++	};
++	for (int k = 0; k < 6; ++k)
++	{
++		m_laThresholds[k][0] = kDefaults[k][0];
++		m_laThresholds[k][1] = kDefaults[k][1];
++		m_laThresholds[k][2] = kDefaults[k][2];
++		if (pSettings && pSettings->section_exist("la_main_ingame_indicators_thresholds") &&
++			pSettings->line_exist("la_main_ingame_indicators_thresholds", kThresholdKeys[k]))
++		{
++			shared_str rec = pSettings->r_string("la_main_ingame_indicators_thresholds", kThresholdKeys[k]);
++			u32 count = _GetItemCount(*rec);
++			for (u32 j = 0; j < count && j < 3; ++j)
++			{
++				string32 tok;
++				_GetItem(*rec, j, tok);
++				m_laThresholds[k][j] = static_cast<float>(atof(tok));
++			}
++		}
++	}
++
++	for (int i = 0; i < eLaIconGodmode; ++i)
++	{
++		SetLaStateIconLevel(static_cast<ELaStateIcon>(i), 0);
++	}
++	SetLaStateIconLevel(eLaIconGodmode, -1);
++}
++
++void CUIMainIngameWnd::UpdateLaClock()
++{
++	if (m_ui_static_time)
++	{
++		m_ui_static_time->TextItemControl()->SetText(
++			InventoryUtilities::GetGameTimeAsString(InventoryUtilities::etpTimeToMinutes).c_str());
++	}
++	if (m_ui_static_date)
++	{
++		m_ui_static_date->TextItemControl()->SetText(
++			InventoryUtilities::GetDateAsStringLegacy(Level().GetGameTime(), InventoryUtilities::edpDateToDay, '/').c_str());
++	}
++}
++
++void CUIMainIngameWnd::SetLaStateIconLevel(ELaStateIcon icon, int level)
++{
++	for (int s = 0; s < 4; ++s)
++	{
++		if (CUIStatic* st = m_laStateIcons[icon].states[s])
++		{
++			st->Show(s == level);
++		}
++	}
++}
++
++void CUIMainIngameWnd::UpdateLaStateIcons(CActor* pActor, bool bGod)
++{
++	if (!pActor)
++	{
++		return;
++	}
++
++	auto evalLevel = [&](int thrIdx, float value) -> int
++	{
++		if (value >= m_laThresholds[thrIdx][2]) return 3;
++		if (value >= m_laThresholds[thrIdx][1]) return 2;
++		if (value >= m_laThresholds[thrIdx][0]) return 1;
++		return 0;
++	};
++
++	// 1. Radiation
++	SetLaStateIconLevel(eLaIconRadiation, evalLevel(0, pActor->conditions().GetRadiation()));
++
++	// 2. Bleeding
++	SetLaStateIconLevel(eLaIconBleeding, evalLevel(1, pActor->conditions().BleedingSpeed()));
++
++	// 3. Psi damage
++	SetLaStateIconLevel(eLaIconPsi, evalLevel(5, 1.0f - pActor->conditions().GetPsyHealth()));
++
++	// 4. Weapon jamming / wear
++	int jamLevel = 0;
++	{
++		u16 slot = pActor->inventory().GetActiveSlot();
++		PIItem activeItem = pActor->inventory().ItemFromSlot(slot);
++		if (CWeapon* weapon = activeItem ? activeItem->cast_weapon() : nullptr)
++		{
++			jamLevel = evalLevel(2, 1.0f - weapon->GetConditionToShow());
++			if (weapon->IsMisfire())
++			{
++				jamLevel = 3;
++			}
++		}
++	}
++	SetLaStateIconLevel(eLaIconWeaponJam, jamLevel);
++
++	// 5. Hunger (+ sync LA script icon states 12=idle, 15=green, 14=yellow, 13=red)
++	int hungerLevel = evalLevel(3, 1.0f - pActor->conditions().GetSatiety());
++	SetLaStateIconLevel(eLaIconHunger, hungerLevel);
++	LA_SetIconState(12, hungerLevel == 0);
++	LA_SetIconState(15, hungerLevel == 1);
++	LA_SetIconState(14, hungerLevel == 2);
++	LA_SetIconState(13, hungerLevel == 3);
++
++	// 6. Thirst (+ sync LA script icon states 16=idle, 19=green, 18=yellow, 17=red)
++	int thirstLevel = evalLevel(4, 1.0f - pActor->conditions().GetThirst());
++	SetLaStateIconLevel(eLaIconThirst, thirstLevel);
++	LA_SetIconState(16, thirstLevel == 0);
++	LA_SetIconState(19, thirstLevel == 1);
++	LA_SetIconState(18, thirstLevel == 2);
++	LA_SetIconState(17, thirstLevel == 3);
++
++	// 7. Sleep (driven by la_actor_sleep.script via set_icon_state: 24=idle, 27=green, 26=yellow, 25=red)
++	int sleepLevel = 0;
++	if (LA_GetIconState(25))      sleepLevel = 3;
++	else if (LA_GetIconState(26)) sleepLevel = 2;
++	else if (LA_GetIconState(27)) sleepLevel = 1;
++	SetLaStateIconLevel(eLaIconSleep, sleepLevel);
++
++	// 8. Godmode (hidden unless active)
++	SetLaStateIconLevel(eLaIconGodmode, bGod ? 1 : -1);
++}
++
+ 
+ void CUIMainIngameWnd::RenderQuickInfos()
+ {
+@@ -1275,9 +1494,18 @@ void CUIMainIngameWnd::InitFlashingIcons(CUIXml* node)
+ 
+ 		if		(iconType == "pda")		type = efiPdaTask;
+ 		else if (iconType == "mail")	type = efiMail;
+-		else	R_ASSERT(!"Unknown type of mainingame flashing icon");
++		else
++		{
++			Msg("~ Ignoring unknown mainingame flashing icon type '%s'", iconType.c_str());
++			xr_delete(pIcon);
++			continue;
++		}
+ 
+-		R_ASSERT2(m_FlashingIcons.find(type) == m_FlashingIcons.end(), "Flashing icon with this type already exists");
++		if (m_FlashingIcons.find(type) != m_FlashingIcons.end())
++		{
++			xr_delete(pIcon);
++			continue;
++		}
+ 
+ 		CUIStatic* &val	= m_FlashingIcons[type];
+ 		val			= pIcon;
+diff --git a/src/xrGame/ui/UIOutfitInfo.cpp b/src/xrGame/ui/UIOutfitInfo.cpp
+index d585da6e0f..317a1cf012 100644
+--- a/src/xrGame/ui/UIOutfitInfo.cpp
++++ b/src/xrGame/ui/UIOutfitInfo.cpp
+@@ -105,7 +105,9 @@ CUIOutfitImmunity::InitResult CUIOutfitImmunity::InitPlain(CUIXml& xml, const ch
+ 
+ 	TextOff();
+ 	m_text_legacy = UIHelper::CreateStatic(xml, buf, this);
++	m_text_legacy->DetachAll();
+ 	m_text_legacy->TextureOff();
++	m_text_legacy->SetWndPos(Fvector2().set(0.f, 0.f));
+ 	m_text_legacy->SetWidth(1000.f); // St4lker0k765: hack for complex mode
+ 
+ 	m_legacy_mode = true;
+diff --git a/src/xrGame/ui/UIPdaSpot.cpp b/src/xrGame/ui/UIPdaSpot.cpp
+index 1fd65bb917..aac430e6e8 100644
+--- a/src/xrGame/ui/UIPdaSpot.cpp
++++ b/src/xrGame/ui/UIPdaSpot.cpp
+@@ -73,7 +73,8 @@ void CUIPdaSpot::InitControls()
+ 	Register(m_btn_ok);
+ 	AddCallback(m_btn_ok, BUTTON_CLICKED, CUIWndCallback::void_function(this, &CUIPdaSpot::OnApply));
+ 
+-	m_btn_cancel = UIHelper::Create3tButton(uiXml, "btn_cancel", this);
++	const char* cancelNode = uiXml.NavigateToNode("btn_cancel", 0) ? "btn_cancel" : "btn_remove";
++	m_btn_cancel = UIHelper::Create3tButton(uiXml, cancelNode, this);
+ 	Register(m_btn_cancel);
+ 	AddCallback(m_btn_cancel, BUTTON_CLICKED, CUIWndCallback::void_function(this, &CUIPdaSpot::OnExit));
+ }
+diff --git a/src/xrGame/ui/UIScriptWnd_script.cpp b/src/xrGame/ui/UIScriptWnd_script.cpp
+index 04b8e3b5bd..d660e124f9 100644
+--- a/src/xrGame/ui/UIScriptWnd_script.cpp
++++ b/src/xrGame/ui/UIScriptWnd_script.cpp
+@@ -15,6 +15,7 @@
+ #include "../../xrUI/Widgets/UIProgressBar.h"
+ #include "../../xrUI/Widgets/UITabControl.h"
+ #include "../../xrUI/Widgets/UIListWnd.h"
++#include "../../xrUI/Widgets/UIListBox.h"
+ #include "../../xrUI/Widgets/UITrackBar.h"
+ #include "../../xrUI/Widgets/UIComboBox.h"
+ #include "uiscriptwnd_script.h"
+@@ -57,8 +58,14 @@ export_class script_register_ui_window1(export_class &&instance)
+ 		.def("GetProgressBar",	(CUIProgressBar * (BaseType::*)(const char*)) & BaseType::GetControl<CUIProgressBar>)
+ 		.def("GetTabControl",	(CUITabControl * (BaseType::*)(const char*)) & BaseType::GetControl<CUITabControl>)
+ 		.def("GetListWnd",		(CUIListWnd* (BaseType::*)(const char*)) &BaseType::GetControl<CUIListWnd>)
++		.def("GetListBox",		(CUIListBox* (BaseType::*)(const char*)) &BaseType::GetControl<CUIListBox>)
+ 		.def("GetTrackBar",		(CUITrackBar* (BaseType::*)(const char*)) &BaseType::GetControl<CUITrackBar>)
+ 		.def("GetComboBox",		(CUIComboBox* (BaseType::*)(const char*)) &BaseType::GetControl<CUIComboBox>)
+ 		.def("GetCheck",		(CUICheckButton* (BaseType::*)(const char*)) &BaseType::GetControl<CUICheckButton>)
++		.def("GetCheckButton",	(CUICheckButton* (BaseType::*)(const char*)) &BaseType::GetControl<CUICheckButton>)
++		.def("GetButton",		(CUIButton* (BaseType::*)(const char*)) &BaseType::GetControl<CUIButton>)
++		.def("GetMessageBox",	(CUIMessageBox* (BaseType::*)(const char*)) &BaseType::GetControl<CUIMessageBox>)
++		.def("GetPropertiesBox",(CUIPropertiesBox* (BaseType::*)(const char*)) &BaseType::GetControl<CUIPropertiesBox>)
++		.def("GetRadioButton",	(CUIRadioButton* (BaseType::*)(const char*)) &BaseType::GetControl<CUIRadioButton>)
+ 	;
+ }
+diff --git a/src/xrGame/ui/ui_export_script.cpp b/src/xrGame/ui/ui_export_script.cpp
+index a5fb385810..a09f443145 100644
+--- a/src/xrGame/ui/ui_export_script.cpp
++++ b/src/xrGame/ui/ui_export_script.cpp
+@@ -104,6 +104,7 @@ void UIRegistrator::script_register(lua_State *L)
+ 			.def("GetProgress",		&Patch_Dawnload_Progress::GetProgress),
+ 
+ 		class_<CMainMenu>("CMainMenu")
++			.def("IsActive",				&CMainMenu::IsActive)
+ 			.def("GetPatchProgress",		&CMainMenu::GetPatchProgress)
+ 			.def("CancelDownload",			&CMainMenu::CancelDownload)
+ 			.def("ValidateCDKey",			&CMainMenu::ValidateCDKey)
+diff --git a/src/xrUI/UITextureMaster.cpp b/src/xrUI/UITextureMaster.cpp
+index 09dca3d76a..fbbde81bea 100644
+--- a/src/xrUI/UITextureMaster.cpp
++++ b/src/xrUI/UITextureMaster.cpp
+@@ -32,30 +32,55 @@ void CUITextureMaster::FreeCachedShaders()
+ void CUITextureMaster::ParseShTexInfoLegacy(const char* xml_file)
+ {
+ 	CUIXml xml;
+-	xml.Load(CONFIG_PATH, UI_PATH, xml_file);
+-	shared_str file = xml.Read("file_name",0,""); 
+-
+-//	shared_textures_it	sht_it = m_shTex.find(texture);
+-//	if (m_shTex.end() == sht_it)
+-//	{
+-		int num = xml.GetNodesNum("",0,"texture");
+-//		regions regs;
+-		for (int i = 0; i<num; i++)
++	if (!xml.Load(CONFIG_PATH, UI_PATH, xml_file))
++		return;
++
++	int files_num = xml.GetNodesNum("", 0, "file");
++	for (int fi = 0; fi < files_num; ++fi)
++	{
++		XML_NODE* root_node = xml.GetLocalRoot();
++		shared_str file = xml.ReadAttrib("file", fi, "name");
++		float fileScale = xml.ReadAttribFlt("file", fi, "scale", 1.f);
++
++		XML_NODE* node = xml.NavigateToNode("file", fi);
++
++		int num = xml.GetNodesNum(node, "texture");
++		for (int i = 0; i < num; i++)
+ 		{
+ 			TEX_INFO info;
+ 
+ 			info.file = file;
+ 
+-			info.rect.x1 = xml.ReadAttribFlt("texture",i,"x");
+-			info.rect.x2 = xml.ReadAttribFlt("texture",i,"width") + info.rect.x1;
+-			info.rect.y1 = xml.ReadAttribFlt("texture",i,"y");
+-			info.rect.y2 = xml.ReadAttribFlt("texture",i,"height") + info.rect.y1;
+-			shared_str id = xml.ReadAttrib("texture",i,"id");
++			info.rect.x1 = xml.ReadAttribFlt(node, "texture", i, "x") * fileScale;
++			info.rect.x2 = xml.ReadAttribFlt(node, "texture", i, "width") * fileScale + info.rect.x1;
++			info.rect.y1 = xml.ReadAttribFlt(node, "texture", i, "y") * fileScale;
++			info.rect.y2 = xml.ReadAttribFlt(node, "texture", i, "height") * fileScale + info.rect.y1;
++			shared_str id = xml.ReadAttrib(node, "texture", i, "id");
++			m_textures.insert(std::make_pair(id, info));
++		}
+ 
+-			m_textures.insert(std::make_pair(id,info));
++		xml.SetLocalRoot(root_node);
++	}
++
++	shared_str file = xml.Read("file_name", 0, "");
++	if (file.size() > 0)
++	{
++		int num = xml.GetNodesNum("", 0, "texture");
++		for (int i = 0; i < num; i++)
++		{
++			TEX_INFO info;
++
++			info.file = file;
++
++			info.rect.x1 = xml.ReadAttribFlt("texture", i, "x");
++			info.rect.x2 = xml.ReadAttribFlt("texture", i, "width") + info.rect.x1;
++			info.rect.y1 = xml.ReadAttribFlt("texture", i, "y");
++			info.rect.y2 = xml.ReadAttribFlt("texture", i, "height") + info.rect.y1;
++			shared_str id = xml.ReadAttrib("texture", i, "id");
++
++			m_textures.insert(std::make_pair(id, info));
+ 		}
+-//		m_shTex.insert(std::make_pair(texture, regs));
+-//	}
++	}
+ }
+ void CUITextureMaster::ParseShTexInfo(const char* xml_file)
+ {
+diff --git a/src/xrUI/UIXmlInit.cpp b/src/xrUI/UIXmlInit.cpp
+index 04bbae563b..aa790e2045 100644
+--- a/src/xrUI/UIXmlInit.cpp
++++ b/src/xrUI/UIXmlInit.cpp
+@@ -1211,7 +1211,14 @@ bool CUIXmlInit::InitFrameLine(CUIXml& xml_doc, const char* path, int index, CUI
+ 	InitWindow		(xml_doc, path, index, pWnd);
+ 
+ 	xr_strconcat(buf, path, ":title");
+-	if (xml_doc.NavigateToNode(buf, index)) InitStatic(xml_doc, buf, index, &pWnd->UITitleText);
++	if (xml_doc.NavigateToNode(buf, index))
++		InitStatic(xml_doc, buf, index, &pWnd->UITitleText);
++	else
++	{
++		xr_strconcat(buf, path, ":text");
++		if (xml_doc.NavigateToNode(buf, index))
++			InitText(xml_doc, buf, index, &pWnd->UITitleText);
++	}
+ 
+ 	return pWnd->InitFrameLineWnd(*base_name, pos, size, !vertical, fatal);
+ }
+@@ -1653,6 +1660,10 @@ bool CUIXmlInit::InitListBox(CUIXml& xml_doc, const char* path, int index, CUILi
+ {
+ 	InitScrollView(xml_doc, path, index, pWnd);
+ 
++	// Lost Alpha DC compatibility: CUIListBox is selectable by default unless XML explicitly sets can_select="0"
++	const bool bCanSelect = (1 == xml_doc.ReadAttribInt(path, index, "can_select", 1));
++	pWnd->SetSelectionsAllowed(bCanSelect);
++
+ 	string512		_path;
+ 	u32				t_color;
+ 	CGameFont*		pFnt;
+diff --git a/src/xrUI/Widgets/UI3tButton.cpp b/src/xrUI/Widgets/UI3tButton.cpp
+index f316f9ef79..8015eb58f7 100644
+--- a/src/xrUI/Widgets/UI3tButton.cpp
++++ b/src/xrUI/Widgets/UI3tButton.cpp
+@@ -1,5 +1,6 @@
+ #include "stdafx.h"
+ #include "UI3tButton.h"
++#include "UITextureMaster.h"
+ #include "UIXmlInit.h"
+ #include "UIHint.h"
+ #include "UIStatic.h"
+@@ -162,6 +163,12 @@ bool CUI3tButton::InitTexture(const char* tex_name, bool fatal)
+ 	xr_strcpy				(tex_enabled,    tex_name);
+ 	xr_strcat				(tex_enabled,   "_e");
+ 
++	if (!CUITextureMaster::ItemExist(tex_enabled) && CUITextureMaster::ItemExist(tex_name))
++	{
++		this->InitTexture(tex_name, tex_name, tex_name, tex_name, fatal);
++		return true;
++	}
++
+ 	// pressed state texture
+ 	xr_strcpy				(tex_disabled,   tex_name);
+ 	xr_strcat				(tex_disabled,   "_d");
+diff --git a/src/xrUI/Widgets/UIButton_script.cpp b/src/xrUI/Widgets/UIButton_script.cpp
+index ceba689dbc..52e75f2325 100644
+--- a/src/xrUI/Widgets/UIButton_script.cpp
++++ b/src/xrUI/Widgets/UIButton_script.cpp
+@@ -38,12 +38,16 @@ void CheckButton_Toggle(CUICheckButton* btn)
+ 	btn->SendClickCallback();
+ }
+ 
++struct CUIButtonWrapper : public CUIButton, public luabind::wrap_base
++{
++};
++
+ #pragma optimize("s",on)
+ void CUIButton::script_register(lua_State *L)
+ {
+ 	module(L)
+ 	[
+-		class_<CUIButton, CUIStatic>("CUIButton")
++		class_<CUIButton, CUIStatic, CUIButtonWrapper>("CUIButton")
+ 		.def(							constructor<>())
+ 		.def("SetHighlightColor",		&CUIButton::SetHighlightColor)
+ 		.def("EnableTextHighlighting",	&CUIButton::EnableTextHighlighting)
+@@ -53,11 +57,43 @@ void CUIButton::script_register(lua_State *L)
+ 		.def(							constructor<>())
+ 		.def("OnClick",					&CUI3tButton::OnClick)
+ 		.def("SetHighlighted",			&CUI3tButton::SetHighlighted)
++		.def("Init",					+[](CUI3tButton* self, Frect rect)
++			{
++				CUIWindow::VerifyScriptAccess(self, "Init");
++				self->InitButton(rect.lt, Fvector2().set(rect.width(), rect.height()));
++			})
++		.def("Init",					+[](CUI3tButton* self, float x, float y, float width, float height)
++			{
++				CUIWindow::VerifyScriptAccess(self, "Init");
++				self->InitButton(Fvector2().set(x, y), Fvector2().set(width, height));
++			})
++		.def("Init",					+[](CUI3tButton* self, const char* texture, float x, float y, float width, float height)
++			{
++				CUIWindow::VerifyScriptAccess(self, "Init");
++				self->InitButton(Fvector2().set(x, y), Fvector2().set(width, height));
++				if (texture && texture[0])
++					self->InitTexture(texture, false);
++			})
+ 		,
+ 
+ 
+ 		class_<CUICheckButton, CUI3tButton>("CUICheckButton")
+ 		.def(							constructor<>())
++		.def("Init",					+[](CUICheckButton* self, Frect rect)
++			{
++				CUIWindow::VerifyScriptAccess(self, "Init");
++				self->InitCheckButton(rect.lt, Fvector2().set(rect.width(), rect.height()), "ui_checker");
++			})
++		.def("Init",					+[](CUICheckButton* self, float x, float y, float width, float height)
++			{
++				CUIWindow::VerifyScriptAccess(self, "Init");
++				self->InitCheckButton(Fvector2().set(x, y), Fvector2().set(width, height), "ui_checker");
++			})
++		.def("Init",					+[](CUICheckButton* self, const char* texture, float x, float y, float width, float height)
++			{
++				CUIWindow::VerifyScriptAccess(self, "Init");
++				self->InitCheckButton(Fvector2().set(x, y), Fvector2().set(width, height), (texture && texture[0]) ? texture : "ui_checker");
++			})
+ 		.def("GetCheck",				&CUICheckButton::GetCheck)
+ 		.def("SetCheck",				&CUICheckButton::SetCheck)
+ 		.def("SetDependControl",		&CUICheckButton::SetDependControl)
+diff --git a/src/xrUI/Widgets/UIComboBox.cpp b/src/xrUI/Widgets/UIComboBox.cpp
+index b8936a6816..79234d47a1 100644
+--- a/src/xrUI/Widgets/UIComboBox.cpp
++++ b/src/xrUI/Widgets/UIComboBox.cpp
+@@ -170,7 +170,8 @@ void CUIComboBox::SetCurrentOptValue()
+ 		tok++;
+ 	}
+ 
+-	const char* cur_val		= *g_pStringTable->translate( GetOptTokenValue());
++	const char* opt_tok = GetOptTokenValue();
++	const char* cur_val		= opt_tok ? *g_pStringTable->translate( opt_tok ) : "";
+ 	m_text.SetText		( cur_val );
+ 	m_list_box.SetSelectedText( cur_val );
+ 	
+@@ -234,6 +235,8 @@ const char* CUIComboBox::GetValueOf(int index) {
+ 		return "";
+ 
+ 	auto token = GetOptToken();
++	if (!token)
++		return "";
+ 	return token[index].name;
+ }
+ 
+diff --git a/src/xrUI/Widgets/UIListBox_script.cpp b/src/xrUI/Widgets/UIListBox_script.cpp
+index c24abc4aaa..f46d3a96ae 100644
+--- a/src/xrUI/Widgets/UIListBox_script.cpp
++++ b/src/xrUI/Widgets/UIListBox_script.cpp
+@@ -14,6 +14,7 @@ using namespace luabind;
+ 
+ struct CUIListBoxItemWrapper : public CUIListBoxItem, public luabind::wrap_base 
+ {
++	CUIListBoxItemWrapper():CUIListBoxItem(22.f){}
+ 	CUIListBoxItemWrapper(float h):CUIListBoxItem(h){}
+ };
+ 
+@@ -32,23 +33,35 @@ void CUIListBox::script_register(lua_State *L)
+ 
+ 		class_<CUIListBox, CUIScrollView>("CUIListBox")
+ 		.def(							constructor<>())
+-		.def("ShowSelectedItem",		&CUIListBox::Show)
++		.def("ShowSelectedItem",		&CUIListBox::SetSelectionsAllowed)
+ 		.def("RemoveAll",				&CUIListBox::Clear)
+ 		.def("GetSize",					&CUIListBox::GetSize)
+ 		.def("GetSelectedItem",			&CUIListBox::GetSelectedItem)
+-		.def("GetSelectedIndex",		&CUIListBox::GetSelectedIDX)		
++		.def("GetSelectedIndex",		+[](CUIListBox* self) -> int {
++			return self ? static_cast<int>(self->GetSelectedIDX()) : -1;
++		})
+ 		.def("SetSelectedIndex",		&CUIListBox::SetSelectedIDX)
+ 		.def("SetItemHeight", 			&CUIListBox::SetItemHeight)
+ 		.def("GetItemHeight", 			&CUIListBox::GetItemHeight)
+ 		.def("GetItemByIndex",			&CUIListBox::GetItemByIDX)		
+-		.def("GetItem",					&CUIListBox::GetItem)		
++		.def("GetItem",					&CUIListBox::GetItemByIDX)		
++		.def("Remove",					&CUIListBox::RemoveWindow)
+ 		.def("RemoveItem",				&CUIListBox::RemoveWindow)
++		.def("RemoveItem",				+[](CUIListBox* self, int idx) {
++			if (self && idx >= 0)
++			{
++				if (CUIListBoxItem* item = self->GetItemByIDX(idx))
++					self->RemoveWindow(item);
++			}
++		})
+ 		.def("AddTextItem",				&CUIListBox::AddTextItem)
+ 		.def("AddExistingItem",         &CUIListBox::AddExistingItem, adopt<2>())
++		.def("AddItem",                 &CUIListBox::AddExistingItem, adopt<2>())
+ 		.def("PrevItem",				&CUIListBox::PrevItem)
+ 		.def("NextItem",				&CUIListBox::NextItem),
+ 
+ 		class_<CUIListBoxItem, CUIFrameLineWnd, CUIListBoxItemWrapper>("CUIListBoxItem")
++		.def(							constructor<>())
+ 		.def(							constructor<float>())
+ 		.def("GetTextItem",             &CUIListBoxItem::GetTextItem)
+ 		.def("AddTextField",            &CUIListBoxItem::AddTextField)
+@@ -58,4 +71,11 @@ void CUIListBox::script_register(lua_State *L)
+ 		class_<CUIListBoxItemMsgChain, CUIListBoxItem, CUIListBoxItemMsgChainWrapper>("CUIListBoxItemMsgChain")
+ 		.def(							constructor<float>())
+ 	];
++
++	// Lost Alpha DC alias: CUIListBoxItemEx -> CUIListBoxItem
++	lua_getglobal(L, "CUIListBoxItem");
++	if (!lua_isnil(L, -1))
++		lua_setglobal(L, "CUIListBoxItemEx");
++	else
++		lua_pop(L, 1);
+ }
+\ No newline at end of file
+diff --git a/src/xrUI/Widgets/UIOptionsManagerScript.cpp b/src/xrUI/Widgets/UIOptionsManagerScript.cpp
+index 5579871cdc..5bea33d027 100644
+--- a/src/xrUI/Widgets/UIOptionsManagerScript.cpp
++++ b/src/xrUI/Widgets/UIOptionsManagerScript.cpp
+@@ -39,6 +39,10 @@ bool CUIOptionsManagerScript::NeedVidRestart()
+ {
+ 	return CUIOptionsItem::GetOptionsManager()->NeedVidRestart();
+ }
++bool CUIOptionsManagerScript::NeedLevelRestart()
++{
++	return false;
++}
+ 
+ #pragma optimize("s",on)
+ void CUIOptionsManagerScript::script_register(lua_State *L)
+@@ -54,7 +58,8 @@ void CUIOptionsManagerScript::script_register(lua_State *L)
+ 			.def("OptionsPostAccept",	&CUIOptionsManagerScript::OptionsPostAccept )
+ 			.def("SendMessage2Group",	&CUIOptionsManagerScript::SendMessage2Group )
+ 			.def("NeedSystemRestart",	&CUIOptionsManagerScript::NeedSystemRestart )
+-			.def("NeedVidRestart",		&CUIOptionsManagerScript::NeedVidRestart ),
++			.def("NeedVidRestart",		&CUIOptionsManagerScript::NeedVidRestart )
++			.def("NeedLevelRestart",	&CUIOptionsManagerScript::NeedLevelRestart ),
+ 
+ 		class_<enum_exporter<CUIOptionsItem::ESystemDepends> >("system_depends")
+ 			.enum_("depends")
+diff --git a/src/xrUI/Widgets/UIOptionsManagerScript.h b/src/xrUI/Widgets/UIOptionsManagerScript.h
+index 0fdc7164ec..87734f7b89 100644
+--- a/src/xrUI/Widgets/UIOptionsManagerScript.h
++++ b/src/xrUI/Widgets/UIOptionsManagerScript.h
+@@ -13,5 +13,6 @@ public:
+ 	void 		SendMessage2Group		(const char* group, const char* message);
+ 	bool 		NeedSystemRestart		();
+ 	bool 		NeedVidRestart			();
++	bool 		NeedLevelRestart		();
+ 	DECLARE_SCRIPT_REGISTER_FUNCTION
+ };
+diff --git a/src/xrUI/Widgets/UIStatic_script.cpp b/src/xrUI/Widgets/UIStatic_script.cpp
+index 30b67ab315..bc53357640 100644
+--- a/src/xrUI/Widgets/UIStatic_script.cpp
++++ b/src/xrUI/Widgets/UIStatic_script.cpp
+@@ -53,6 +53,32 @@ void CUIStatic::script_register(lua_State *L)
+         .def("InitTexture",			+[](CUIStatic* self, const char* texture) { self->InitTexture(texture); })
+         .def("InitTextureEx",		&CUIStatic::InitTextureEx)
+         .def("InitTextureEx",		+[](CUIStatic* self, const char* texture, const char* shader) { self->InitTextureEx(texture, shader); })
++		.def("Init",				+[](CUIStatic* self, Frect rect)
++			{
++				self->SetWndRect_script(rect);
++			})
++		.def("Init",				+[](CUIStatic* self, float x, float y, float width, float height)
++			{
++				CUIWindow::VerifyScriptAccess(self, "Init");
++				self->SetWndPos(Fvector2().set(x, y));
++				self->SetWndSize(Fvector2().set(width, height));
++			})
++		.def("Init",				+[](CUIStatic* self, const char* texture, float x, float y, float width, float height)
++			{
++				CUIWindow::VerifyScriptAccess(self, "Init");
++				self->SetWndPos(Fvector2().set(x, y));
++				self->SetWndSize(Fvector2().set(width, height));
++				if (texture && texture[0])
++					self->InitTexture(texture, false);
++			})
++		.def("InitEx",				+[](CUIStatic* self, const char* texture, const char* shader, float x, float y, float width, float height)
++			{
++				CUIWindow::VerifyScriptAccess(self, "InitEx");
++				self->SetWndPos(Fvector2().set(x, y));
++				self->SetWndSize(Fvector2().set(width, height));
++				if (texture && texture[0])
++					self->InitTextureEx(texture, (shader && shader[0]) ? shader : "hud\\default", false);
++			})
+         .def("ResetOriginalRect", &CUIStatic::ResetOriginalRect)
+ 
+ 		.def("SetTextureOffset",	&CUIStatic::SetTextureOffset)
+@@ -61,6 +87,10 @@ void CUIStatic::script_register(lua_State *L)
+ 		.def("GetTextureRect",		&CUIStatic::GetTextureRect_script)
+ 
+         .def("SetOriginalRect",		&CUIStatic::SetTextureRect_script)
++        .def("SetOriginalRect",		+[](CUIStatic* self, float x1, float y1, float x2, float y2) {
++			if (self)
++				self->SetTextureRect(Frect().set(x1, y1, x2, y2));
++		})
+         .def("GetOriginalRect",		&CUIStatic::GetTextureRect_script)
+ 
+ 		.def("SetStretchTexture",	&CUIStatic::SetStretchTexture)
+diff --git a/src/xrUI/Widgets/UITrackBar.cpp b/src/xrUI/Widgets/UITrackBar.cpp
+index e346e7b776..25e5ccaac1 100644
+--- a/src/xrUI/Widgets/UITrackBar.cpp
++++ b/src/xrUI/Widgets/UITrackBar.cpp
+@@ -230,9 +230,12 @@ void CUITrackBar::UpdateText()
+ 			}break;
+ 			case eTrackBarModeToken:
+ 			{
+-				xr_token* tok = GetOptToken();
+-				const char* cur_val = get_token_name(tok, m_i_val - 1);
+-				out_str = g_pStringTable->translate(cur_val).c_str();
++				if (xr_token* tok = GetOptToken())
++				{
++					const char* cur_val = get_token_name(tok, m_i_val - 1);
++					if (cur_val)
++						out_str = g_pStringTable->translate(cur_val).c_str();
++				}
+ 			}
+ 			break;
+ 			case eTrackBarModeBool:
+@@ -253,12 +256,15 @@ void CUITrackBar::SetCurrentOptValue()
+ 	if (IsTokenMode())
+ 	{
+ 		const char* val = GetOptStringValue();
+-		for (xr_token* tok = GetOptToken(); tok->name; ++tok)
++		if (xr_token* tok = GetOptToken(); tok && val)
+ 		{
+-			if (stricmp(tok->name, val) == 0)
++			for (; tok->name; ++tok)
+ 			{
+-				m_i_val = tok->id + 1;
+-				break;
++				if (stricmp(tok->name, val) == 0)
++				{
++					m_i_val = tok->id + 1;
++					break;
++				}
+ 			}
+ 		}
+ 	}
+@@ -302,9 +308,11 @@ void CUITrackBar::SaveOptValue()
+ 	{
+ 		if (strcmp("not_an_option", GetEntry()))
+ 		{
+-			xr_token* tok = GetOptToken();
+-			const char* cur_val = get_token_name(tok, m_i_val - 1);
+-			SaveOptStringValue(cur_val);
++			if (xr_token* tok = GetOptToken())
++			{
++				if (const char* cur_val = get_token_name(tok, m_i_val - 1))
++					SaveOptStringValue(cur_val);
++			}
+ 		}
+ 	}
+ 	else
+diff --git a/src/xrUI/Widgets/UIWindow_script.cpp b/src/xrUI/Widgets/UIWindow_script.cpp
+index 6180a608e3..f489312095 100644
+--- a/src/xrUI/Widgets/UIWindow_script.cpp
++++ b/src/xrUI/Widgets/UIWindow_script.cpp
+@@ -213,8 +213,8 @@ void CUIWindow::script_register(lua_State *L)
+ 		.def("SetWndRect", +[](CUIWindow* self, float x, float y, float width, float height)
+ 			{
+ 				CUIWindow::VerifyScriptAccess(self, "SetWndRect");
+-				const Frect rect{ x, y, width, height };
+-				self->SetWndRect(rect);
++				self->SetWndPos(Fvector2().set(x, y));
++				self->SetWndSize(Fvector2().set(width, height));
+ 			})
+ 
+ 		.def("SetWndPos",				(void (CUIWindow::*)(Fvector2)) &CUIWindow::SetWndPos_script)
+@@ -268,19 +268,48 @@ void CUIWindow::script_register(lua_State *L)
+ 		.def(constructor<>())
+ 		.def("ShowDialog",				&CUIDialogWnd::ShowDialog)
+ 		.def("HideDialog",				&CUIDialogWnd::HideDialog)
+-		.def("GetHolder",				&CUIDialogWnd::GetHolder),
++		.def("GetHolder",				&CUIDialogWnd::GetHolder)
++		.def("NeedCenterCursor",		+[](CUIDialogWnd*, bool val) { if (val) GetUICursor().SetUICursorPosition(Fvector2().set(512.f, 384.f)); }),
+ 
+ 		class_<CUIFrameWindow, CUIWindow>("CUIFrameWindow")
+ 		.def(							constructor<>())
+ 		.def("SetWidth",				&CUIFrameWindow::SetWidth)
+ 		.def("SetHeight",				&CUIFrameWindow::SetHeight)
+-		.def("SetColor",				&CUIFrameWindow::SetTextureColor),
++		.def("SetColor",				&CUIFrameWindow::SetTextureColor)
++		.def("InitTexture",				(bool (CUIFrameWindow::*)(const char*, bool)) &CUIFrameWindow::InitTexture)
++		.def("InitTexture",				+[](CUIFrameWindow* self, const char* texture)
++			{
++				if (self && texture && texture[0])
++					self->InitTexture(texture, false);
++			})
++		.def("Init",					+[](CUIFrameWindow* self, Frect rect)
++			{
++				self->SetWndRect_script(rect);
++			})
++		.def("Init",					+[](CUIFrameWindow* self, float x, float y, float width, float height)
++			{
++				CUIWindow::VerifyScriptAccess(self, "Init");
++				self->SetWndPos(Fvector2().set(x, y));
++				self->SetWndSize(Fvector2().set(width, height));
++			})
++		.def("Init",					+[](CUIFrameWindow* self, const char* texture, float x, float y, float width, float height)
++			{
++				CUIWindow::VerifyScriptAccess(self, "Init");
++				self->SetWndPos(Fvector2().set(x, y));
++				self->SetWndSize(Fvector2().set(width, height));
++				if (texture && texture[0])
++					self->InitTexture(texture, false);
++			}),
+ 
+ 		class_<CUIFrameLineWnd, CUIWindow>("CUIFrameLineWnd")
+ 		.def(							constructor<>())
+ 		.def("SetWidth",				&CUIFrameLineWnd::SetWidth)
+ 		.def("SetHeight",				&CUIFrameLineWnd::SetHeight)
+-		.def("SetColor",				&CUIFrameLineWnd::SetTextureColor),
++		.def("SetColor",				&CUIFrameLineWnd::SetTextureColor)
++		.def("SetText",					+[](CUIFrameLineWnd* w, const char* s) { if (w) w->UITitleText.SetText(s); })
++		.def("SetTextST",				+[](CUIFrameLineWnd* w, const char* s) { if (w) w->UITitleText.SetTextST(s); })
++		.def("GetText",					+[](CUIFrameLineWnd* w) -> const char* { return w ? w->UITitleText.GetText() : ""; })
++		.def("GetTitleStatic",			&CUIFrameLineWnd::GetTitleStatic),
+ 
+ 		class_<CUIStackPanel, CUIWindow>("CUIStackPanel")
+ 		.def(							constructor<>())
+@@ -371,6 +400,8 @@ void CUIWindow::script_register(lua_State *L)
+ 				value("MESSAGE_BOX_QUIT_WIN_CLICKED",	int(MESSAGE_BOX_QUIT_WIN_CLICKED)),
+ 
+ 				value("EDIT_TEXT_COMMIT",				int(EDIT_TEXT_COMMIT)),
++				value("EDIT_TEXT_CHANGED",				int(EDIT_TEXT_COMMIT)),
++				value("STATIC_FOCUS_RECEIVED",			int(WINDOW_FOCUS_RECEIVED)),
+ 	// CMainMenu
+ 				value("MAIN_MENU_RELOADED",				int(MAIN_MENU_RELOADED)),
+ 	// CUITrackBar
+diff --git a/src/xrUI/ui_base.cpp b/src/xrUI/ui_base.cpp
+index a063efec28..26b7392c31 100644
+--- a/src/xrUI/ui_base.cpp
++++ b/src/xrUI/ui_base.cpp
+@@ -585,6 +585,65 @@ shared_str	ui_core::get_xml_name(const char* fn)
+ 		Msg("[16-9] get_xml_name for[%s] returns [%s]", fn, str);
+ #endif // #ifdef DEBUG
+ 	}
++
++	// Lost Alpha DC uses numbered UI HUD styles (<stem>_3_16.xml / <stem>_3.xml, fallback _2/_1).
++	// Prefer style 3 over unnumbered legacy style-1 files (e.g. motion_icon_16.xml, actor_state_icon.xml, car_panel_16.xml).
++	if (EngineExternal().LostAlphaMode())
++	{
++		string_path probe = {};
++		string_path stem = {};
++		xr_strcpy(stem, fn);
++		if (char* ext = strext(stem))
++			*ext = 0;
++
++		bool resolvedStyle3 = false;
++		{
++			string_path cand = {};
++			if (is_widescreen())
++			{
++				xr_sprintf(cand, "%s_3_16.xml", stem);
++				if (FS.exist(probe, _game_config_, "ui\\", cand))
++				{
++					xr_strcpy(str, cand);
++					resolvedStyle3 = true;
++				}
++			}
++			if (!resolvedStyle3)
++			{
++				xr_sprintf(cand, "%s_3.xml", stem);
++				if (FS.exist(probe, _game_config_, "ui\\", cand))
++				{
++					xr_strcpy(str, cand);
++					resolvedStyle3 = true;
++				}
++			}
++		}
++
++		if (!resolvedStyle3 && !FS.exist(probe, _game_config_, "ui\\", str))
++		{
++			static const int kStyles[] = { 2, 1 };
++			for (int style : kStyles)
++			{
++				string_path cand = {};
++				if (is_widescreen())
++				{
++					xr_sprintf(cand, "%s_%d_16.xml", stem, style);
++					if (FS.exist(probe, _game_config_, "ui\\", cand))
++					{
++						xr_strcpy(str, cand);
++						break;
++					}
++				}
++				xr_sprintf(cand, "%s_%d.xml", stem, style);
++				if (FS.exist(probe, _game_config_, "ui\\", cand))
++				{
++					xr_strcpy(str, cand);
++					break;
++				}
++			}
++		}
++	}
++
+ 	return str;
+ }
+ 

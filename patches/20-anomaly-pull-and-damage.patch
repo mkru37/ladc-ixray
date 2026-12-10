@@ -1,0 +1,131 @@
+diff --git a/src/xrGame/ArmorBase.cpp b/src/xrGame/ArmorBase.cpp
+index c68c24576c..3b49f413d7 100644
+--- a/src/xrGame/ArmorBase.cpp
++++ b/src/xrGame/ArmorBase.cpp
+@@ -281,6 +281,11 @@ void CArmorBase::load(IReader& packet)
+ 
+ EEngineExternalBalance CArmorBase::GetArmorBalance() const
+ {
++	if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode])
++	{
++		return EEngineExternalBalance::CallOfPripyat;
++	}
++
+ 	const EEngineExternalBalance Balance = EngineExternal().GetBalanceMode();
+ 	if (Balance != EEngineExternalBalance::Auto)
+ 	{
+@@ -336,6 +341,17 @@ float CArmorBase::HitThroughArmor(float hit_power, u16 element, float ap, bool&
+ 				add_wound = false; 	//раны нет
+ 			}
+ 		}
++		else if (hit_type == ALife::eHitTypeWound && EngineExternal()[EEngineExternalGame::EnableLostAlphaMode])
++		{
++			const float protect = GetDefHitTypeProtection(hit_type);
++			const float min_hit = std::max(0.0f, hit_power * m_boneProtection->m_fHitFrac);
++			NewHitPower = hit_power - protect;
++			if (NewHitPower < min_hit)
++			{
++				NewHitPower = min_hit;
++				add_wound = false;
++			}
++		}
+ 		else
+ 		{
+ 			float one = 0.1f;
+diff --git a/src/xrGame/EntityCondition.cpp b/src/xrGame/EntityCondition.cpp
+index 2782e891bb..5a0c6e2280 100644
+--- a/src/xrGame/EntityCondition.cpp
++++ b/src/xrGame/EntityCondition.cpp
+@@ -622,6 +622,14 @@ CWound* CEntityCondition::ConditionHit(SHit* pHDS)
+ 		bAddWound = pHDS->hit_type == ALife::eHitTypeBurn && CanCatchFire();
+ 		break;
+ 	case ALife::eHitTypeChemicalBurn:
++		if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode])
++		{
++			hit_power *= GetHitImmunity(pHDS->hit_type);
++			m_fHealthLost = hit_power * m_fHealthHitPart * 0.5f;
++			m_fDeltaHealth -= CanBeHarmed() ? m_fHealthLost : 0;
++			m_fDeltaPower -= hit_power * m_fPowerHitPart;
++			break;
++		}
+ 		if (IsShadowOfChernobylBalance)
+ 		{
+ 			hit_power *= GetHitImmunity(pHDS->hit_type);
+diff --git a/src/xrGame/GraviZone.cpp b/src/xrGame/GraviZone.cpp
+index d438109b4a..ae3e65cd9b 100644
+--- a/src/xrGame/GraviZone.cpp
++++ b/src/xrGame/GraviZone.cpp
+@@ -26,6 +26,7 @@ void CBaseGraviZone ::Load(const char* section)
+ 	m_fThrowInImpulse		= pSettings->r_float(section,	"throw_in_impulse");//800.f;
+ 	m_fThrowInImpulseAlive	= pSettings->r_float(section,	"throw_in_impulse_alive");//800.f;
+ 	m_fThrowInAtten			= pSettings->r_float(section,	"throw_in_atten");
++	m_fThrowInHitKoefAlive	= READ_IF_EXISTS(pSettings, r_float, section, "throw_in_hit_koef_alive", 1.0f);
+ 	m_fBlowoutRadiusPercent = pSettings->r_float(section,	"blowout_radius_percent");//0.3f;
+ 
+ 	m_fTeleHeight			= pSettings->r_float(section,	"tele_height");//1.5f;
+@@ -200,10 +201,23 @@ void CBaseGraviZone::AffectPull(CPhysicsShellHolder* GO,const Fvector& throw_in_
+ 	}
+ }
+ 
++float CBaseGraviZone::GraviRelativePower(float dist) const
++{
++	const float radius = Radius() * m_fThrowInAtten;
++	const float power = (radius < dist || fis_zero(radius)) ? 0.0f : (1.0f - m_fAttenuation * (dist / radius) * (dist / radius));
++	return (power < 0.0f) ? 0.0f : power;
++}
++
+ void CBaseGraviZone::AffectPullAlife(CEntityAlive* EA,const Fvector& throw_in_dir,float dist)
+ {
+ 	float rel_power = RelativePower(dist, Radius());
+-	float throw_power = m_fThrowInImpulseAlive*rel_power*rel_power*rel_power*rel_power*rel_power;
++	float dt_scale = 1.0f;
++	if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode])
++	{
++		const float dt_sec = float(m_iStateTime - m_iPreviousStateTime) * 0.001f;
++		dt_scale = std::clamp(dt_sec * 60.0f, 0.0f, 2.0f);
++	}
++	float throw_power = m_fThrowInImpulseAlive*dt_scale*rel_power*rel_power*rel_power*rel_power*rel_power;
+ 
+ 	Fvector vel;
+ 	vel.set(throw_in_dir);
+diff --git a/src/xrGame/GraviZone.h b/src/xrGame/GraviZone.h
+index dd07cb37cc..3ace02c8f4 100644
+--- a/src/xrGame/GraviZone.h
++++ b/src/xrGame/GraviZone.h
+@@ -39,6 +39,7 @@ public:
+ 	virtual void shedule_Update(u32 dt);
+ 	virtual bool BlowoutState();
+ 	virtual bool IdleState();
++	float GraviRelativePower(float dist) const;
+ 
+ 	virtual float BlowoutRadiusPercent(CPhysicsShellHolder* /*GO*/) { return m_fBlowoutRadiusPercent; }
+ 
+@@ -51,6 +52,8 @@ protected:
+ 	float m_fThrowInImpulseAlive;
+ 	//коэфф. зат€гивани€ (чем меньше, тем плавнее зат€гивает)
+ 	float m_fThrowInAtten;
++	//коэфф. силы хита при затягивании живых существ (LA DC)
++	float m_fThrowInHitKoefAlive = 1.0f;
+ 	//радиус действи€ выброса (в процентах от всего)
+ 	float m_fBlowoutRadiusPercent;
+ 
+diff --git a/src/xrGame/Mincer.cpp b/src/xrGame/Mincer.cpp
+index b43e8e8c3b..8a2b4586ec 100644
+--- a/src/xrGame/Mincer.cpp
++++ b/src/xrGame/Mincer.cpp
+@@ -159,9 +159,14 @@ void CMincer::NotificateDestroy(CPHDestroyableNotificate* dn)
+ void CMincer::AffectPullAlife(CEntityAlive* EA,const Fvector& throw_in_dir,float dist)
+ {
+ 	float power = Power(dist, Radius());
++	if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode])
++	{
++		const float dt_sec = float(m_iStateTime - m_iPreviousStateTime) * 0.001f;
++		power *= dt_sec * m_fThrowInHitKoefAlive;
++	}
+ 	//Fvector dir;
+ 	//dir.random_dir(throw_in_dir,2.f*M_PI);
+-	if (EA != nullptr && EA->cast_actor() == nullptr)
++	if (EA != nullptr && EA->cast_actor() == nullptr && power > EPS_S)
+ 	{
+ 		Fvector pos_in_bone_space;
+ 		pos_in_bone_space.set(0,0,0);
