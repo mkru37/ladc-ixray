@@ -1,0 +1,17 @@
+diff --git a/src/xrGame/ui/UIMap.cpp b/src/xrGame/ui/UIMap.cpp
+index c74175446f..1872ffcde1 100644
+--- a/src/xrGame/ui/UIMap.cpp
++++ b/src/xrGame/ui/UIMap.cpp
+@@ -23,6 +23,12 @@ CUICustomMap::CUICustomMap ()
+ 
+ void CUICustomMap::Initialize(shared_str name, const char* sh_name)
+ {
++	if (EngineExternal().LostAlphaMode() && pGameIni->section_exist(name))
++	{
++		Init_internal(name, *pGameIni, name.c_str(), sh_name);
++		return;
++	}
++
+ 	CInifile* levelIni = nullptr;
+ 	if (name == g_pGameLevel->name())
+ 	{

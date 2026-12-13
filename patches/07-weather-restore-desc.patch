@@ -1,13 +1,28 @@
 diff --git a/src/xrEngine/Environment.cpp b/src/xrEngine/Environment.cpp
+index b8515d5025..a555eaa735 100644
 --- a/src/xrEngine/Environment.cpp
 +++ b/src/xrEngine/Environment.cpp
-@@ -461,4 +461,16 @@ void CEnvironment::SetEnvDesc(const char* weather_section, CEnvDescriptor*& e)
+@@ -356,7 +356,7 @@ bool CEnvironment::RestoreWeatherCycle(shared_str Cycle, shared_str PastCycle, s
+ 		const auto& Keyframes = Weather->second;
+ 		const auto Keyframe = std::find_if(Keyframes.begin(), Keyframes.end(), [&Section](const CEnvDescriptor* Descriptor)
+ 		{
+-			return Descriptor->m_identifier == Section;
++			return Descriptor->m_identifier == Section || Descriptor->m_section == Section;
+ 		});
+ 		return Keyframe != Keyframes.end() ? *Keyframe : nullptr;
+ 	};
+@@ -460,10 +460,62 @@ void CEnvironment::StopWFX	()
+ 
+ void CEnvironment::SetEnvDesc(const char* weather_section, CEnvDescriptor*& e)
  {
-+	// m_identifier is only a time string ("HH:MM:SS") shared by all weather cycles,
-+	// so prefer keyframes of the currently selected cycle (restored by save load).
++	if (!weather_section || !weather_section[0])
++		return;
++
++	// 1. Prefer exact match in the currently selected cycle (handles both unique
++	//    SoC/LA DC section names like "default_foggy_06_00" and "HH:MM:SS" ids).
 +	if (CurrentWeather) {
 +		for (CEnvDescriptor* descriptor : *CurrentWeather) {
-+			if (descriptor->m_identifier == weather_section) {
++			if (descriptor->m_section == weather_section || descriptor->m_identifier == weather_section) {
 +				e = descriptor;
 +				e->on_device_create();
 +				return;
@@ -15,6 +30,100 @@ diff --git a/src/xrEngine/Environment.cpp b/src/xrEngine/Environment.cpp
 +		}
 +	}
 +
++	// 2. Match by unique config section name across all cycles. This preserves
++	//    mid-transition keyframes (e.g. Current[0] from previous cycle, Current[1]
++	//    from next cycle) across save/load and level changes.
++	for (const auto& [key, descriptors] : WeatherCycles) {
++		for (CEnvDescriptor* descriptor : descriptors) {
++			if (descriptor->m_section.size() && descriptor->m_section != descriptor->m_identifier &&
++				descriptor->m_section == weather_section) {
++				e = descriptor;
++				e->on_device_create();
++				return;
++			}
++		}
++	}
++
++	// 3. Existing saves that stored only a "HH:MM:SS" time string: if CurrentWeather
++	//    lacks that exact timestamp, pick the closest keyframe in CurrentWeather
++	//    instead of falling back to the alphabetically first cycle (e.g. "aa_foggy").
++	Ivector3 tm = { 0, 0, 0 };
++	if (CurrentWeather && !CurrentWeather->empty() &&
++		sscanf(weather_section, "%d:%d:%d", &tm.x, &tm.y, &tm.z) == 3) {
++		float target_time = tm.x * 3600.f + tm.y * 60.f + tm.z;
++		CEnvDescriptor* best = CurrentWeather->front();
++		float best_diff = fabsf(best->exec_time - target_time);
++		for (CEnvDescriptor* descriptor : *CurrentWeather) {
++			float diff = fabsf(descriptor->exec_time - target_time);
++			if (diff < best_diff) {
++				best_diff = diff;
++				best = descriptor;
++			}
++		}
++		e = best;
++		e->on_device_create();
++		return;
++	}
++
++	// 4. Final fallback: search by m_identifier across all cycles.
  	for (const auto& [key, descriptors] : WeatherCycles) {
  		for (CEnvDescriptor* descriptor : descriptors) {
  			if (descriptor->m_identifier == weather_section) {
+ 				e = descriptor;
++				e->on_device_create();
+ 				return;
+ 			}
+ 		}
+diff --git a/src/xrEngine/Environment.h b/src/xrEngine/Environment.h
+index 6ca33e4a68..7969b4fae5 100644
+--- a/src/xrEngine/Environment.h
++++ b/src/xrEngine/Environment.h
+@@ -201,6 +201,7 @@ public:
+ 	void				on_device_destroy	();
+ 
+ 	shared_str			m_identifier;
++	shared_str			m_section;
+ };
+ 
+ class ENGINE_API		CEnvDescriptorMixer: public CEnvDescriptor{
+diff --git a/src/xrEngine/Environment_misc.cpp b/src/xrEngine/Environment_misc.cpp
+index 0b6eef0bd5..8e1c7009de 100644
+--- a/src/xrEngine/Environment_misc.cpp
++++ b/src/xrEngine/Environment_misc.cpp
+@@ -369,8 +369,13 @@ void CEnvDescriptor::load	(CEnvironment& environment, CInifile& config, const ch
+ 	if (section)
+ 	{
+ 		identifier = section;
++		m_section = section;
+ 		oldStyle = true;
+ 	}
++	else
++	{
++		m_section = m_identifier;
++	}
+ 
+ 	Ivector3 tm				={0,0,0};
+     [[maybe_unused]] const int result = sscanf(m_identifier.c_str(), "%d:%d:%d", &tm.x, &tm.y, &tm.z);
+diff --git a/src/xrGame/level_script.cpp b/src/xrGame/level_script.cpp
+index 1f3b310faf..6aaa4ae0c0 100644
+--- a/src/xrGame/level_script.cpp
++++ b/src/xrGame/level_script.cpp
+@@ -253,12 +253,16 @@ CScriptGameObject *get_object_by_id(u16 id)
+ 
+ const char* get_past_wdesc()
+ {
+-	return			(g_pGamePersistent->Environment().Current[0] ? g_pGamePersistent->Environment().Current[0]->m_identifier.c_str() : "null");
++	const auto* desc = g_pGamePersistent->Environment().Current[0];
++	if (!desc) return "null";
++	return desc->m_section.size() ? desc->m_section.c_str() : desc->m_identifier.c_str();
+ }
+ 
+ const char* get_next_wdesc()
+ {
+-	return			(g_pGamePersistent->Environment().Current[1] ? g_pGamePersistent->Environment().Current[1]->m_identifier.c_str() : "null");
++	const auto* desc = g_pGamePersistent->Environment().Current[1];
++	if (!desc) return "null";
++	return desc->m_section.size() ? desc->m_section.c_str() : desc->m_identifier.c_str();
+ }
+ 
+ float get_past_wdesc_execution_time()

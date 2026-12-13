@@ -1,0 +1,20 @@
+diff --git a/src/xrGame/Level_input.cpp b/src/xrGame/Level_input.cpp
+index b458e90d75..a1c6a41784 100644
+--- a/src/xrGame/Level_input.cpp
++++ b/src/xrGame/Level_input.cpp
+@@ -352,6 +352,7 @@ void CLevel::IR_OnKeyboardPress	(int key)
+ 
+ #ifndef MASTER_GOLD
+ 	switch (key) {
++#ifdef DEBUG
+ 	case SDL_SCANCODE_F7: {
+ 		if (!IsGameTypeSingle()) return;
+ 		FS.get_path					(_game_config_)->m_Flags.set(FS_Path::flNeedRescan, true);
+@@ -362,6 +363,7 @@ void CLevel::IR_OnKeyboardPress	(int key)
+ 		Send						(net_packet,net_flags(true));
+ 		return;
+ 	}
++#endif // DEBUG
+ 	case SDL_SCANCODE_KP_DIVIDE: {
+ 		if (!Server)
+ 			break;

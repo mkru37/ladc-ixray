@@ -24,3 +24,6 @@
 24-ssgi-renderer.patch
 07-object-id-reuse.patch
 07-weather-restore-desc.patch
+07-quickload-f7.patch
+07-minimap-bound-rect.patch
+07-single-item-pickup.patch
