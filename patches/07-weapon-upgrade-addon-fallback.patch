@@ -1,0 +1,127 @@
+diff --git a/src/xrGame/Weapon.cpp b/src/xrGame/Weapon.cpp
+index 486fca2716..692bd4e852 100644
+--- a/src/xrGame/Weapon.cpp
++++ b/src/xrGame/Weapon.cpp
+@@ -3265,7 +3265,7 @@ void CWeapon::reload(const char* section)
+ 
+ 	bUseAltScope = !!bReloadSectionScope(section);
+ 
+-	if (m_eScopeStatus == ALife::eAddonAttachable) {
++	if (m_eScopeStatus == ALife::eAddonAttachable && !m_scopes.empty()) {
+ 		m_addon_holder_range_modifier = READ_IF_EXISTS(
+ 			pSettings, r_float, GetScopeName(), "holder_range_modifier", m_holder_range_modifier);
+ 		m_addon_holder_fov_modifier = READ_IF_EXISTS(pSettings, r_float, GetScopeName(),
+diff --git a/src/xrGame/WeaponUpgrade.cpp b/src/xrGame/WeaponUpgrade.cpp
+index 473e9ac742..840e2c922d 100644
+--- a/src/xrGame/WeaponUpgrade.cpp
++++ b/src/xrGame/WeaponUpgrade.cpp
+@@ -260,7 +260,7 @@ bool CWeapon::install_upgrade_hit(const char* section, bool test)
+ bool CWeapon::install_upgrade_addon(const char* section, bool test)
+ {
+ 	bool result = false;
+-	//const char* weapon_section = cNameSect().c_str(); 
++	const char* weapon_section = cNameSect().c_str();
+ 
+ 	// 0 - no addon // 1 - permanent // 2 - attachable
+ 	int temp_int = (int)m_eScopeStatus;
+@@ -272,11 +272,18 @@ bool CWeapon::install_upgrade_addon(const char* section, bool test)
+ 		{
+ 			result |= process_if_exists(section, "holder_range_modifier", m_addon_holder_range_modifier, test);
+ 			result |= process_if_exists(section, "holder_fov_modifier", m_addon_holder_fov_modifier, test);
+-			bUseAltScope = pSettings->line_exist(section, "scopes");
++
++			const char* alt_scopes_source = nullptr;
++			if (bReloadSectionScope(section))
++				alt_scopes_source = section;
++			else if (bReloadSectionScope(weapon_section))
++				alt_scopes_source = weapon_section;
++
++			bUseAltScope = (alt_scopes_source != nullptr);
+ 
+ 			if (bUseAltScope)
+ 			{
+-				const char* str = pSettings->r_string(section, "scopes");
++				const char* str = pSettings->r_string(alt_scopes_source, "scopes");
+ 				for (int i = 0, count = _GetItemCount(str); i < count; ++i)
+ 				{
+ 					string128 scope_section;
+@@ -306,14 +313,35 @@ bool CWeapon::install_upgrade_addon(const char* section, bool test)
+ 							m_scopes.push_back(scope_section);
+ 						}
+ 					}
+-					else
++					else if (pSettings->line_exist(section, "scope_name"))
+ 					{
+ 						m_scopes.push_back(section);
+ 					}
++					else if (m_scopes.empty())
++					{
++						if (pSettings->line_exist(weapon_section, "scopes_sect"))
++						{
++							const char* str = pSettings->r_string(weapon_section, "scopes_sect");
++							for (int i = 0, count = _GetItemCount(str); i < count; ++i)
++							{
++								string128						scope_section;
++								_GetItem(str, i, scope_section);
++								m_scopes.push_back(scope_section);
++							}
++						}
++						else if (pSettings->line_exist(weapon_section, "scope_name"))
++						{
++							m_scopes.push_back(weapon_section);
++						}
++					}
+ 				}
+ 				else
+ 				{
+-					m_scopes.push_back(section);
++					if (pSettings->line_exist(section, "scope_name"))
++						m_scopes.push_back(section);
++					else if (m_scopes.empty() && pSettings->line_exist(weapon_section, "scope_name"))
++						m_scopes.push_back(weapon_section);
++
+ 					if (m_eScopeStatus == ALife::eAddonPermanent)
+ 						InitAddons();
+ 				}
+@@ -330,10 +358,17 @@ bool CWeapon::install_upgrade_addon(const char* section, bool test)
+ 		m_eSilencerStatus = (ALife::EWeaponAddonStatus)temp_int;
+ 		if (m_eSilencerStatus == ALife::eAddonAttachable || m_eSilencerStatus == ALife::eAddonPermanent)
+ 		{
+-			m_sSilencerName = pSettings->r_string(section, "silencer_name");
++			const char* sil_name_sect = pSettings->line_exist(section, "silencer_name") ? section : weapon_section;
++			if (pSettings->line_exist(sil_name_sect, "silencer_name"))
++				m_sSilencerName = pSettings->r_string(sil_name_sect, "silencer_name");
++
++			const char* sil_x_sect = pSettings->line_exist(section, "silencer_x") ? section : weapon_section;
++			if (pSettings->line_exist(sil_x_sect, "silencer_x"))
++				m_iSilencerX = pSettings->r_s32(sil_x_sect, "silencer_x") * ScaleIcon;
+ 
+-			m_iSilencerX = pSettings->r_s32(section, "silencer_x") * ScaleIcon;
+-			m_iSilencerY = pSettings->r_s32(section, "silencer_y") * ScaleIcon;
++			const char* sil_y_sect = pSettings->line_exist(section, "silencer_y") ? section : weapon_section;
++			if (pSettings->line_exist(sil_y_sect, "silencer_y"))
++				m_iSilencerY = pSettings->r_s32(sil_y_sect, "silencer_y") * ScaleIcon;
+ 
+ 			if (m_eSilencerStatus == ALife::eAddonPermanent)
+ 				InitAddons();
+@@ -348,10 +383,17 @@ bool CWeapon::install_upgrade_addon(const char* section, bool test)
+ 		m_eGrenadeLauncherStatus = (ALife::EWeaponAddonStatus)temp_int;
+ 		if (m_eGrenadeLauncherStatus == ALife::eAddonAttachable || m_eGrenadeLauncherStatus == ALife::eAddonPermanent)
+ 		{
+-			m_sGrenadeLauncherName = pSettings->r_string(section, "grenade_launcher_name");
++			const char* gl_name_sect = pSettings->line_exist(section, "grenade_launcher_name") ? section : weapon_section;
++			if (pSettings->line_exist(gl_name_sect, "grenade_launcher_name"))
++				m_sGrenadeLauncherName = pSettings->r_string(gl_name_sect, "grenade_launcher_name");
++
++			const char* gl_x_sect = pSettings->line_exist(section, "grenade_launcher_x") ? section : weapon_section;
++			if (pSettings->line_exist(gl_x_sect, "grenade_launcher_x"))
++				m_iGrenadeLauncherX = pSettings->r_s32(gl_x_sect, "grenade_launcher_x") * ScaleIcon;
+ 
+-			m_iGrenadeLauncherX = pSettings->r_s32(section, "grenade_launcher_x") * ScaleIcon;
+-			m_iGrenadeLauncherY = pSettings->r_s32(section, "grenade_launcher_y") * ScaleIcon;
++			const char* gl_y_sect = pSettings->line_exist(section, "grenade_launcher_y") ? section : weapon_section;
++			if (pSettings->line_exist(gl_y_sect, "grenade_launcher_y"))
++				m_iGrenadeLauncherY = pSettings->r_s32(gl_y_sect, "grenade_launcher_y") * ScaleIcon;
+ 
+ 			if (m_eGrenadeLauncherStatus == ALife::eAddonPermanent)
+ 				InitAddons();

@@ -12,7 +12,6 @@
 12-car-enter-and-trunk.patch
 13-car-level-change.patch
 14-car-explode-particles.patch
-15-lamp-dynamic-shadows.patch
 16-sun-shadows.patch
 17-hud-la-style.patch
 18-qol-focus-fullscreen-debugbar.patch
@@ -21,9 +20,10 @@
 21-actor-death-game-over.patch
 22-options-menu-ui-and-cmds.patch
 23-visor-glass-mask.patch
-24-ssgi-renderer.patch
 07-object-id-reuse.patch
 07-weather-restore-desc.patch
 07-quickload-f7.patch
 07-minimap-bound-rect.patch
 07-single-item-pickup.patch
+07-visual-zone-anim-fallback.patch
+07-weapon-upgrade-addon-fallback.patch

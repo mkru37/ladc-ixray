@@ -1434,10 +1434,29 @@ index 7a70b2cce5..df90ee1a59 100644
  			.def("get_bool",				&get_console_bool)
  			.def("get_float",				&get_console_float)
 diff --git a/src/xrGame/level_script.cpp b/src/xrGame/level_script.cpp
-index 1f3b310faf..38d3f2a14e 100644
+index 1f3b310faf..6aaa4ae0c0 100644
 --- a/src/xrGame/level_script.cpp
 +++ b/src/xrGame/level_script.cpp
-@@ -696,6 +696,8 @@ void disable_input()
+@@ -253,12 +253,16 @@ CScriptGameObject *get_object_by_id(u16 id)
+ 
+ const char* get_past_wdesc()
+ {
+-	return			(g_pGamePersistent->Environment().Current[0] ? g_pGamePersistent->Environment().Current[0]->m_identifier.c_str() : "null");
++	const auto* desc = g_pGamePersistent->Environment().Current[0];
++	if (!desc) return "null";
++	return desc->m_section.size() ? desc->m_section.c_str() : desc->m_identifier.c_str();
+ }
+ 
+ const char* get_next_wdesc()
+ {
+-	return			(g_pGamePersistent->Environment().Current[1] ? g_pGamePersistent->Environment().Current[1]->m_identifier.c_str() : "null");
++	const auto* desc = g_pGamePersistent->Environment().Current[1];
++	if (!desc) return "null";
++	return desc->m_section.size() ? desc->m_section.c_str() : desc->m_identifier.c_str();
+ }
+ 
+ float get_past_wdesc_execution_time()
+@@ -696,6 +700,8 @@ void disable_input()
  {
  	g_bDisableAllInput = true;
  	g_bDisableMouseMove = true;
@@ -1446,7 +1465,7 @@ index 1f3b310faf..38d3f2a14e 100644
  #ifdef DEBUG
  	Msg("input disabled");
  #endif // #ifdef DEBUG
-@@ -705,6 +707,8 @@ void enable_input()
+@@ -705,6 +711,8 @@ void enable_input()
  {
  	g_bDisableAllInput = false;
  	g_bDisableMouseMove = false;
@@ -1455,7 +1474,7 @@ index 1f3b310faf..38d3f2a14e 100644
  #ifdef DEBUG
  	Msg("input enabled");
  #endif // #ifdef DEBUG
-@@ -1980,6 +1984,8 @@ void CLevel::script_register(lua_State *L)
+@@ -1980,6 +1988,8 @@ void CLevel::script_register(lua_State *L)
  		def("set_weather_fx",					set_weather_fx),
  		def("set_past_weather", set_past_wdesc),
  		def("set_next_weather", set_next_wdesc),
@@ -1464,7 +1483,7 @@ index 1f3b310faf..38d3f2a14e 100644
  		def("get_weather_keyframe_cycle", GetWeatherKeyframeCycle),
  		def("restore_weather_cycle", RestoreWeatherCycle),
  		def("get_weather_game_time", get_weather_game_time),
-@@ -1987,6 +1993,8 @@ void CLevel::script_register(lua_State *L)
+@@ -1987,6 +1997,8 @@ void CLevel::script_register(lua_State *L)
  		def("get_next_wdesc_execution_time", get_next_wdesc_execution_time),
  		def("get_past_weather", get_past_wdesc),
  		def("get_next_weather", get_next_wdesc),
@@ -1559,7 +1578,7 @@ index 5a6df1ab7e..ececc8e6d6 100644
  			]
  			.property("frequency",				&CScriptSound::GetFrequency,	&CScriptSound::SetFrequency)
 diff --git a/src/xrScripts/script_engine.cpp b/src/xrScripts/script_engine.cpp
-index 77c1adef55..865665a9ac 100644
+index 77c1adef55..7bd9db1494 100644
 --- a/src/xrScripts/script_engine.cpp
 +++ b/src/xrScripts/script_engine.cpp
 @@ -61,6 +61,7 @@ int CScriptEngine::lua_panic			(lua_State *L)
@@ -1579,7 +1598,7 @@ index 77c1adef55..865665a9ac 100644
  		g_pScriptEngine->print_stack();
  
  	lua_getglobal(L, "debug");
-@@ -155,11 +156,32 @@ int auto_load(lua_State* L)
+@@ -155,11 +156,41 @@ int auto_load(lua_State* L)
  	}
  
  	xr_string file_name_space = lua_tostring(L, 2);
@@ -1591,10 +1610,19 @@ index 77c1adef55..865665a9ac 100644
 +	}
  
 -	if (g_pScriptEngine->xray_scripts.contains(file_name_space))
-+	if (g_pScriptEngine->xray_scripts.contains(lookup_name))
++	if (lookup_name == "_g")
  	{
 -		g_pScriptEngine->process_file_if_exists(file_name_space.c_str(), false);
 -		lua_rawget(L, 1);
++		// _g.script is already loaded into _G at startup; never reload it mid-game
++		// (reloading wipes global tables). Return _G directly without creating a
++		// raw _G["_g"] cycle that could break pairs(_G) walkers.
++		lua_pushvalue(L, 1);
++		return 1;
++	}
++
++	if (g_pScriptEngine->xray_scripts.contains(lookup_name))
++	{
 +		g_pScriptEngine->process_file_if_exists(lookup_name.c_str(), false);
 +		if (lookup_name != file_name_space)
 +		{
@@ -1615,7 +1643,12 @@ index 77c1adef55..865665a9ac 100644
  	}
  	else
  	{
-@@ -355,12 +377,21 @@ void CScriptEngine::process_file_if_exists(const char* file_name, bool warn_if_n
+@@ -351,16 +382,25 @@ void CScriptEngine::process_file_if_exists(const char* file_name, bool warn_if_n
+ 	if (!*file_name)
+ 		return;
+ 
+-	if (!m_reload_modules && namespace_loaded(file_name))
++	if (!m_reload_modules && namespace_loaded(xr_stricmp(file_name, "_g") == 0 ? "_G" : file_name))
  		return;
  
  	script_list_type::iterator it = xray_scripts.find(xr_string(file_name));
@@ -1640,7 +1673,7 @@ index 77c1adef55..865665a9ac 100644
  	}
  
 diff --git a/src/xrScripts/script_storage.cpp b/src/xrScripts/script_storage.cpp
-index 7e3f5d76d8..c9345ae6b4 100644
+index 7e3f5d76d8..196e7e602c 100644
 --- a/src/xrScripts/script_storage.cpp
 +++ b/src/xrScripts/script_storage.cpp
 @@ -227,9 +227,7 @@ void CScriptStorage::print_stack() {
@@ -1664,6 +1697,67 @@ index 7e3f5d76d8..c9345ae6b4 100644
  		bool bPringName = true;
  		int Iter = 1;
  		while ((LocalVarName = lua_getlocal(L, &LuaDebugInfo, Iter++)) != nullptr) {
+@@ -537,17 +538,52 @@ bool CScriptStorage::print_output(lua_State *L, const char* caScriptFileName, in
+ 	if (iErorCode)
+ 		print_error		(L,iErorCode);
+ 
+-#if 1
+-	lua_getglobal(L, "debug"); // stack: err debug
+-	lua_getfield(L, -1, "traceback"); // stack: err debug debug.traceback
++	xr_string lua_err;
++	if (lua_gettop(L) > 0 && lua_isstring(L, -1))
++		lua_err = lua_tostring(L, -1);
+ 
+-	if (lua_pcall(L, 0, 1, 0)) {
+-		const char* err = lua_tostring(L, -1);
+-		Msg("[LUA] Error in debug.traceback() call: %s\n", err);
++	xr_string lua_tb;
++	const int top_before = lua_gettop(L);
++	lua_getglobal(L, "debug");
++	if (lua_istable(L, -1))
++	{
++		lua_getfield(L, -1, "traceback");
++		if (lua_isfunction(L, -1))
++		{
++			if (lua_pcall(L, 0, 1, 0) == 0)
++			{
++				if (lua_isstring(L, -1))
++					lua_tb = lua_tostring(L, -1);
++			}
++			else
++			{
++				const char* tb_err = lua_isstring(L, -1) ? lua_tostring(L, -1) : "unknown";
++				Msg("[LUA] Error in debug.traceback() call: %s\n", tb_err);
++			}
++		}
+ 	}
+-#endif
++	lua_settop(L, top_before);
++
++	if (!lua_err.empty())
++		Msg("! [LUA] Error: %s", lua_err.c_str());
++	if (!lua_tb.empty())
++		Msg("! [LUA] %s", lua_tb.c_str());
++
++	string4096 desc = {};
++	if (!lua_err.empty() && !lua_tb.empty())
++		std::snprintf(desc, sizeof(desc), "%s\n%s", lua_err.c_str(), lua_tb.c_str());
++	else if (!lua_err.empty())
++		std::snprintf(desc, sizeof(desc), "%s", lua_err.c_str());
++	else if (!lua_tb.empty())
++		std::snprintf(desc, sizeof(desc), "%s", lua_tb.c_str());
++	else if (caScriptFileName && *caScriptFileName)
++		std::snprintf(desc, sizeof(desc), "Script error in %s (see log for details)", caScriptFileName);
++	else
++		xr_strcpy(desc, sizeof(desc), "see call_stack for details!");
++
++	xrLogger::FlushLog();
+ 
+-	const char* err = "see call_stack for details!";
++	const char* err = desc;
+ 	raii_guard guard(iErorCode, err);
+ 
+ 	return true;
 diff --git a/src/xrServerEntities/script_engine_export.cpp b/src/xrServerEntities/script_engine_export.cpp
 index 1e03777081..eb279bba91 100644
 --- a/src/xrServerEntities/script_engine_export.cpp

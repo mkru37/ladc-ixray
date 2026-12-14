@@ -1,3 +1,43 @@
+diff --git a/src/Layers/xrRender/Light_DB.cpp b/src/Layers/xrRender/Light_DB.cpp
+index fc4623a21a..65ce4f1e96 100644
+--- a/src/Layers/xrRender/Light_DB.cpp
++++ b/src/Layers/xrRender/Light_DB.cpp
+@@ -282,10 +282,32 @@ void			CLight_DB::Update			()
+ 		sun_adapted->set_color		(E.sun_color.x*ps_r2_sun_lumscale,E.sun_color.y*ps_r2_sun_lumscale,E.sun_color.z*ps_r2_sun_lumscale);
+ 		sun_adapted->set_range		(600.f	);
+ 		
+-		if (!::Render->is_sun_static() && !EngineExternal().ShadowOfChernobylMode())
++		if (!::Render->is_sun_static() && (!EngineExternal().ShadowOfChernobylMode() || EngineExternal().LostAlphaMode()))
+ 		{
+-			sun_adapted->set_rotation(OD, _sun_original->right);
+-			sun_adapted->set_position (OP);
++			Fvector sun_shadow_dir = OD;
++			if (EngineExternal().LostAlphaMode())
++			{
++				constexpr float min_sun_y = -0.18f; // ~10.4 deg minimum elevation to avoid extreme horizon shadow stretching
++				if (sun_shadow_dir.y > min_sun_y)
++				{
++					const float horiz_sq = sun_shadow_dir.x * sun_shadow_dir.x + sun_shadow_dir.z * sun_shadow_dir.z;
++					if (horiz_sq > EPS_S)
++					{
++						const float horiz_scale = _sqrt((1.f - min_sun_y * min_sun_y) / horiz_sq);
++						sun_shadow_dir.x *= horiz_scale;
++						sun_shadow_dir.z *= horiz_scale;
++						sun_shadow_dir.y = min_sun_y;
++					}
++					else
++					{
++						sun_shadow_dir.set(0.f, -1.f, 0.f);
++					}
++				}
++			}
++			Fvector sun_shadow_pos;
++			sun_shadow_pos.mad(Device.vCameraPosition, sun_shadow_dir, -500.f);
++			sun_adapted->set_rotation(sun_shadow_dir, _sun_original->right);
++			sun_adapted->set_position(sun_shadow_pos);
+ 		}
+ 	}
+ 
 diff --git a/src/Layers/xrRender/R_sun.cpp b/src/Layers/xrRender/R_sun.cpp
 index d329d0d467..47b0474cc7 100644
 --- a/src/Layers/xrRender/R_sun.cpp

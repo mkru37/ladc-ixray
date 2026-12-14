@@ -1,0 +1,58 @@
+diff --git a/src/xrGame/ZoneVisual.cpp b/src/xrGame/ZoneVisual.cpp
+index 392d3103cc..031a21c52c 100644
+--- a/src/xrGame/ZoneVisual.cpp
++++ b/src/xrGame/ZoneVisual.cpp
+@@ -22,24 +22,45 @@ bool CVisualZone::	net_Spawn						(CSE_Abstract* DC)
+ 	CSE_Abstract* e = (CSE_Abstract*)(DC);
+ 	CSE_ALifeZoneVisual* Z = smart_cast<CSE_ALifeZoneVisual*>(e);
+ 	IKinematicsAnimated* SA = Visual()->dcast_PKinematicsAnimated();
+-	m_attack_animation			= SA->ID_Cycle_Safe(Z->attack_animation);
++
++	m_idle_animation.invalidate();
++	if (Z->startup_animation.size())
++		m_idle_animation = SA->ID_Cycle_Safe(Z->startup_animation);
++	if (!m_idle_animation.valid() && pSettings->line_exist(cNameSect(), "idle_anim_name"))
++		m_idle_animation = SA->ID_Cycle_Safe(pSettings->r_string(cNameSect(), "idle_anim_name"));
++	if (!m_idle_animation.valid())
++		m_idle_animation = SA->ID_Cycle_Safe("idle");
+ 	R_ASSERT2				(
+-		m_attack_animation.valid(),
++		m_idle_animation.valid(),
+ 		make_string<const char*>(
+-			"object[%s]: cannot find attack animation[%s] in model[%s]",
++			"object[%s]: cannot find startup animation[%s] in model[%s]",
+ 			cName().c_str(),
+-			Z->attack_animation.c_str(),
++			Z->startup_animation.size() ? Z->startup_animation.c_str() : "",
+ 			cNameVisual().c_str()
+ 		)
+ 	) ;
+ 
+-	m_idle_animation			= SA->ID_Cycle_Safe(Z->startup_animation);
++	m_attack_animation.invalidate();
++	if (Z->attack_animation.size())
++		m_attack_animation = SA->ID_Cycle_Safe(Z->attack_animation);
++	if (!m_attack_animation.valid() && pSettings->line_exist(cNameSect(), "attack_anim_name"))
++		m_attack_animation = SA->ID_Cycle_Safe(pSettings->r_string(cNameSect(), "attack_anim_name"));
++	if (!m_attack_animation.valid() && pSettings->line_exist(cNameSect(), "blast_animation"))
++		m_attack_animation = SA->ID_Cycle_Safe(pSettings->r_string(cNameSect(), "blast_animation"));
++	if (!m_attack_animation.valid() && m_idle_animation.valid())
++	{
++		Msg("! [CVisualZone] object[%s]: cannot find attack animation[%s] in model[%s], falling back to idle animation",
++			cName().c_str(),
++			Z->attack_animation.size() ? Z->attack_animation.c_str() : "",
++			cNameVisual().c_str());
++		m_attack_animation = m_idle_animation;
++	}
+ 	R_ASSERT2				(
+-		m_idle_animation.valid(),
++		m_attack_animation.valid(),
+ 		make_string<const char*>(
+-			"object[%s]: cannot find startup animation[%s] in model[%s]",
++			"object[%s]: cannot find attack animation[%s] in model[%s]",
+ 			cName().c_str(),
+-			Z->startup_animation.c_str(),
++			Z->attack_animation.size() ? Z->attack_animation.c_str() : "",
+ 			cNameVisual().c_str()
+ 		)
+ 	) ;

@@ -11,7 +11,7 @@ index b8515d5025..a555eaa735 100644
  		});
  		return Keyframe != Keyframes.end() ? *Keyframe : nullptr;
  	};
-@@ -460,10 +460,62 @@ void CEnvironment::StopWFX	()
+@@ -460,11 +460,62 @@ void CEnvironment::StopWFX	()
  
  void CEnvironment::SetEnvDesc(const char* weather_section, CEnvDescriptor*& e)
  {
@@ -70,7 +70,7 @@ index b8515d5025..a555eaa735 100644
  		for (CEnvDescriptor* descriptor : descriptors) {
  			if (descriptor->m_identifier == weather_section) {
  				e = descriptor;
-+				e->on_device_create();
+ 				e->on_device_create();
  				return;
  			}
  		}
@@ -104,26 +104,3 @@ index 0b6eef0bd5..8e1c7009de 100644
  
  	Ivector3 tm				={0,0,0};
      [[maybe_unused]] const int result = sscanf(m_identifier.c_str(), "%d:%d:%d", &tm.x, &tm.y, &tm.z);
-diff --git a/src/xrGame/level_script.cpp b/src/xrGame/level_script.cpp
-index 1f3b310faf..6aaa4ae0c0 100644
---- a/src/xrGame/level_script.cpp
-+++ b/src/xrGame/level_script.cpp
-@@ -253,12 +253,16 @@ CScriptGameObject *get_object_by_id(u16 id)
- 
- const char* get_past_wdesc()
- {
--	return			(g_pGamePersistent->Environment().Current[0] ? g_pGamePersistent->Environment().Current[0]->m_identifier.c_str() : "null");
-+	const auto* desc = g_pGamePersistent->Environment().Current[0];
-+	if (!desc) return "null";
-+	return desc->m_section.size() ? desc->m_section.c_str() : desc->m_identifier.c_str();
- }
- 
- const char* get_next_wdesc()
- {
--	return			(g_pGamePersistent->Environment().Current[1] ? g_pGamePersistent->Environment().Current[1]->m_identifier.c_str() : "null");
-+	const auto* desc = g_pGamePersistent->Environment().Current[1];
-+	if (!desc) return "null";
-+	return desc->m_section.size() ? desc->m_section.c_str() : desc->m_identifier.c_str();
- }
- 
- float get_past_wdesc_execution_time()
