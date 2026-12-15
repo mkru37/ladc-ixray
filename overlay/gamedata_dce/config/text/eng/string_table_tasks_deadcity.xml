@@ -1,0 +1,12 @@
+	<string id="cit_save_doctor_title">
+		<text>Release the Doctor from captivity</text>
+	</string>
+	<string id="cit_save_doctor_1"> <!-- cit_meet_entrance_guard_text -->
+		<text>Help the men of Freedom.</text>
+	</string>
+	<string id="cit_save_doctor_2">
+		<text>Clean the mercenary base.</text>
+	</string>
+	<string id="cit_save_doctor_3"> <!-- cit_meet_informer_text -->
+		<text>Release the Doctor.</text>
+	</string>

@@ -1,0 +1,1516 @@
+	<string id="actor_name">
+		<text>Marked One</text>
+	</string>
+	<string id="aes_dudaev_name">
+		<text>Lt. Dudaev</text>
+	</string>
+	<string id="aes_makarov_name">
+		<text>Makarov</text>
+	</string>
+	<string id="aes_Monolit_master_bio">
+		<text>Sentinel of the Monolith grouping. Better stay away from him. No details available.</text>
+	</string>
+	<string id="aes_Monolit_rpg_bio">
+		<text>Stalker from the Monolith grouping. No details available.</text>
+	</string>
+	<string id="aes_Monolit_sniper_bio">
+		<text>Stalker from the Monolith grouping. No details available.</text>
+	</string>
+	<string id="aes_Monolit_sniper_gauss_bio">
+		<text>Stalker from the Monolith grouping. No details available.</text>
+	</string>
+	<string id="aes_Monolit_specnaz_bio">
+		<text>Militant from the Monolith grouping. Well equipped. No details available.</text>
+	</string>
+	<string id="aes_Soldier_commander_bio">
+		<text>Commander of the military raid.</text>
+	</string>
+	<string id="aes_Soldier_military_bio">
+		<text>Military stalker. Well armed and highly dangerous. No details available.</text>
+	</string>
+	<string id="aes_Soldier_sniper_bio">
+		<text>No details available.</text>
+	</string>
+	<string id="aes_Soldier_specnaz_aes_bio">
+		<text>Army Spetsnaz. Well equipped. No details available.</text>
+	</string>
+	<string id="aes_Soldier_specnaz_aes_name">
+		<text>Vasil Luckless</text>
+	</string>
+	<string id="aes_Soldier_specnaz_bio">
+		<text>Army Spetsnaz. Well equipped. No details available.</text>
+	</string>
+	<string id="agr_krot_bio">
+		<text>Former digger who raids all the desolate laboratories and bunkers he and his associates come across.</text>
+	</string>
+	<string id="agr_krot_name">
+		<text>Mole</text>
+	</string>
+	<string id="agr_ratcatcher_name">
+		<text>Ratcatcher</text>
+	</string>
+	<string id="agr_task_liar_bio">
+		<text>A stranger to these parts.</text>
+	</string>
+	<string id="agroprom_fixer_name">
+		<text>Kulibin</text>
+	</string>
+	<string id="bandit_huckster_name">
+		<text>Huckster</text>
+	</string>
+	<string id="bar_arena_stalker">
+		<text>One of the participants of the deadly fights in the Arena. No details available.</text>
+	</string>
+	<string id="bar_arny_bio">
+		<text>Experienced smuggler. Earned his fame by smuggling several hundred stuffed mutants out of the restricted area within a short period of time.</text>
+	</string>
+	<string id="bar_arny_name">
+		<text>Arnie</text>
+	</string>
+	<string id="bar_bar_guard_bio">
+		<text>Bouncer at the bar. Or the Barkeep's bodyguard if you wish. Nothing is known about his present or his past.</text>
+	</string>
+	<string id="bar_bar_guard_name">
+		<text>Garik</text>
+	</string>
+	<string id="bar_bar_guard2_bio">
+		<text>Garik's twin brother. Bouncer at the bar. As close-mouthed as his brother.</text>
+	</string>
+	<string id="bar_bar_guard2_name">
+		<text>Zhorik</text>
+	</string>
+	<string id="bar_barmen_bio">
+		<text>Neither a saint, nor a scoundrel. The Barkeep knows his worth and is respected by all stalkers. Rumor has it he is hiding in the Zone from some dark events in his past. After an encounter with the anomaly, he started limping slightly and decided to change jobs. He set up a bar by the Duty faction, and the place gradually turned into the meeting point for all the Zone's veterans. The Barkeep has numerous connections both in the Zone and in the outside world.</text>
+	</string>
+	<string id="bar_barmen_name">
+		<text>Barkeep</text>
+	</string>
+	<string id="bar_beast_name">
+		<text>Beast</text>
+	</string>
+	<string id="bar_drunk_bio">
+		<text>Member of the Duty faction, more often off the wagon than on it. The Duty gave him his last chance for redemption by carrying out a mission. However, he was too drunk to get himself together and pull it off.</text>
+	</string>
+	<string id="bar_drunk_name">
+		<text>Brome</text>
+	</string>
+	<string id="bar_hunter_bio">
+		<text>Good-natured, cheerful guy whose only problem is that he can't shoot from anything other than a hunting rifle. Hunter hasn't even tried any other guns lately. He recently got into a scrap in the Wild Territory and lost his family rifle. Now he is lounging about in the bar hoping that someone will give him his rifle back.</text>
+	</string>
+	<string id="bar_hunter_name">
+		<text>Hunter</text>
+	</string>
+	<string id="bar_informer_bio">
+		<text>Mysterious know-it-all stalker. Trades information in the bar.</text>
+	</string>
+	<string id="bar_informer_name">
+		<text>Snitch</text>
+	</string>
+	<string id="bar_ivancov_bio">
+		<text>Commander of all punitive raids and expeditions against any horde of mutants.</text>
+	</string>
+	<string id="bar_ivancov_name">
+		<text>Captain Ivancov</text>
+	</string>
+	<string id="bar_kicenko_name">
+		<text>Sergeant Kitsenko</text>
+	</string>
+	<string id="bar_lelik_bio">
+		<text>The Arena owner's bodyguard. Not much is known about his past, but all of it is bad. He hates his brothers.</text>
+	</string>
+	<string id="bar_lelik_name">
+		<text>Liolik</text>
+	</string>
+	<string id="bar_lisiy_name">
+		<text>Baldy</text>
+	</string>
+	<string id="bar_petrenko_bio">
+		<text>One of Duty's Founding Fathers, and their leading idea-monger. Responsible for formulating the faction's sacred code, he basically recruited all of Duty's key members. Second only to his good friend, General Voronin. He also leads the hunt for the Dark Stalkers, which has been foiled again and again.</text>
+	</string>
+	<string id="bar_petrenko_name">
+		<text>Colonel Petrenko</text>
+	</string>
+	<string id="bar_plichko_bio">
+		<text>Chief of Duty's territory security.</text>
+	</string>
+	<string id="bar_plichko_name">
+		<text>Sergeant Plichko</text>
+	</string>
+	<string id="bar_registrator_name">
+		<text>Ukurok</text>
+	</string>
+	<string id="bar_ryaboy_bio">
+		<text>Stranger affected by the Brain Scorcher.</text>
+	</string>
+	<string id="bar_ryaboy_name">
+		<text>Spotty</text>
+	</string>
+	<string id="bar_voronin_bio">
+		<text>The head of the "Duty" group. He has been leading the group for five years.</text>
+	</string>
+	<string id="bar_voronin_name">
+		<text>General Voronin</text>
+	</string>
+	<string id="bun_ecolog_dead_default1_bio">
+		<text>Scientist who died in an underground laboratory. Who knows what happened to him...</text>
+	</string>
+	<string id="bun_ecolog_dead_default2_bio">
+		<text>Another researcher who died in an underground laboratory. Terrible things happened to him...</text>
+	</string>
+	<string id="cit_bandit_drunk_bio">
+		<text>An alkie - just like all the other Bandits.</text>
+	</string>
+	<string id="cit_bandit_general_bio">
+		<text>Unknown stalker. Unsavory reputation. No details available.</text>
+	</string>
+	<string id="cit_bandit_veteran_bio">
+		<text>Unknown stalker. Unsavory reputation. No details available.</text>
+	</string>
+	<string id="cit_bandits_leader_bio">
+		<text>One of the bandit leaders. Well armed and highly dangerous. No details available.</text>
+	</string>
+	<string id="cit_bandits_leader_name">
+		<text>Borziy</text>
+	</string>
+	<string id="cit_colonel_bio">
+		<text>Commander of the military raid.</text>
+	</string>
+	<string id="cit_colonel_name">
+		<text>Col. Sergej D. Dobrosnyan</text>
+	</string>
+	<string id="cit_doctor_bio">
+		<text>Legendary stalker rumored to have a cure for any illness, which he brews using the Zone's fauna. Tends to keep eccentric company and has a domesticated pet Pseudodog. Lives in the Great Swamps. Part of Strelok's group.</text>
+	</string>
+	<string id="cit_doctor_name">
+		<text>Doc</text>
+	</string>
+	<string id="cit_killer_exo_bio">
+		<text>Unknown mercenary. Well armed and highly dangerous. No details available.</text>
+	</string>
+	<string id="cit_killer_general_bio">
+		<text>Unknown mercenary. Possibly well armed. No details available.</text>
+	</string>
+	<string id="cit_killers_leader_bio">
+		<text>Leader of the Merc gang. Well armed and highly dangerous. No details available.</text>
+	</string>
+	<string id="cit_killers_leader_name">
+		<text>Dushman</text>
+	</string>
+	<string id="cit_trader_bio">
+		<text>Merchant. Defected from mercenaries. Skillful man with connections in Freedom".</text>
+	</string>
+	<string id="cit_trader_name">
+		<text>Owl</text>
+	</string>
+	<string id="cit_vp_bio">
+		<text>Experienced stalker. No details available.</text>
+	</string>
+	<string id="cit_vp_name">
+		<text>Vasily Petrovich</text>
+	</string>
+	<string id="Corpse">
+		<text>Corpse</text>
+	</string>
+	<string id="country_bandit_novice_bio">
+		<text>eL Bandito. One of those who made it to somewhere farther than Cordon or Garbage.</text>
+	</string>
+	<string id="country_dead_eco_bio">
+		<text>Field researcher.</text>
+	</string>
+	<string id="country_hermit_bio">
+		<text>A travelling salesman.</text>
+	</string>
+	<string id="country_hermit_name">
+		<text>Hermit</text>
+	</string>
+	<string id="country_killer_regular_bio">
+		<text>Mercenary, hired gun.</text>
+	</string>
+	<string id="country_major_name">
+		<text>Major Griboyedov</text>
+	</string>
+	<string id="country_soldier_leader_bio">
+		<text>Leader of the military presence in North Hills.</text>
+	</string>
+	<string id="country_stalker_novice_bio">
+		<text>Just a regular Joe trying to get by in the zone.</text>
+	</string>
+	<string id="dam_garik_name">
+		<text>Garik</text>
+	</string>
+	<string id="dar_corpse_bio">
+		<text>No information available.</text>
+	</string>
+	<string id="dar_explorer_bio">
+		<text>Experienced stalker. Always keeps his eyes open.</text>
+	</string>
+	<string id="dar_explorer_name">
+		<text>Zheka Doublet</text>
+	</string>
+	<string id="dar_kalugin_name">
+		<text>Kalugin P.I.</text>
+	</string>
+	<string id="darkscape_sin_boss_name">
+		<text>Sin Boss</text>
+	</string>
+	<string id="dolg_ghost_cleargarbage_name">
+		<text>Clear Garbage</text>
+	</string>
+	<string id="dolg_ghost_clearwolf_name">
+		<text>Clear Wolf</text>
+	</string>
+	<string id="dolg_ghost_deadlight_name">
+		<text>Dead Light</text>
+	</string>
+	<string id="dolg_ghost_group_bio">
+		<text>One of the Duty breakaway group members. Still lives by Duty rules but prefers to get things done his own way.</text>
+	</string>
+	<string id="dolg_ghost_monlightre_name">
+		<text>MonLight're</text>
+	</string>
+	<string id="dolg_ghost_nimblevintar_name">
+		<text>Nimble Vintar</text>
+	</string>
+	<string id="dolg_ghost_sidohunter_name">
+		<text>Sido Hunter</text>
+	</string>
+	<string id="dolg_ghost_stalkerespatantalho_name">
+		<text>Stalker Espatantalho</text>
+	</string>
+	<string id="ds_boss_bio">
+		<text>Leader of Sin. Disillusioned and pragmatic, Veles has no qualms regarding moral dilemmas and thinks the end justifies the means. However, he keeps his misanthropy in check whether he reflects upon important matters, and he finds meaningless bloodshed distasteful.</text>
+	</string>
+	<string id="ds_boss_name">
+		<text>Veles</text>
+	</string>
+	<string id="ds_dark_stalker_bio">
+		<text>If you don't know, don't ask!</text>
+	</string>
+	<string id="ds_dark_stalker_name">
+		<text>Dark Stalker</text>
+	</string>
+	<string id="ds_killer_general_bio">
+		<text>Unknown mercenary. Well armed. Do you really need to know more?</text>
+	</string>
+	<string id="ds_sergant_regular_bio">
+		<text>Regular sergeant in the Ukrainian Army. No details available.</text>
+	</string>
+	<string id="ds_soldier_regular_bio">
+		<text>Regular private in the Ukrainian Army. No details available.</text>
+	</string>
+	<string id="esc_bandit_novice_bio">
+		<text>Unknown stalker. Unsavory reputation. No details available.</text>
+	</string>
+	<string id="esc_captain_bio">
+		<text>Long service captain of the Ukrainian Army. No details available.</text>
+	</string>
+	<string id="esc_donut">
+		<text>Donut</text>
+	</string>
+	<string id="esc_fanat_bio">
+		<text>Took over leadership at the rookie camp after Wolf. Full of purpose, aggressive, and has well-deserved authority over newcomers.</text>
+	</string>
+	<string id="esc_fanat_name">
+		<text>Fanatic</text>
+	</string>
+	<string id="esc_fixer_name">
+		<text>Fixer</text>
+	</string>
+	<string id="esc_fox_bio">
+		<text>Decent mechanic who set up shop in the rookie village. Honorable and grateful to those who help him.</text>
+	</string>
+	<string id="esc_fox_name">
+		<text>Fox</text>
+	</string>
+	<string id="esc_killer_specnaz_bio">
+		<text>Unknown mercenary. Possibly well armed. No details available.</text>
+	</string>
+	<string id="esc_petruha_bio">
+		<text>Smart rookie. Wolf seems to like him and often sends him on important missions.</text>
+	</string>
+	<string id="esc_petruha_name">
+		<text>Petruha</text>
+	</string>
+	<string id="esc_proverb_name">
+		<text>Proverb</text>
+	</string>
+	<string id="esc_provodnik_bio">
+		<text>The Man of Myths himself, revered by all for supposedly being the First Stalker of the Zone. They say he can usher you to any place in the Zone, knowing ways to bypass the Brain Scorcher. His services, however, are not for sale. Being the First Stalker, he has been through the length and breadth of the entire Exclusion Zone - including the coveted center. Said to be an associate of Strelok's group.</text>
+	</string>
+	<string id="esc_provodnik_name">
+		<text>Guide</text>
+	</string>
+	<string id="esc_sergant_regular_bio">
+		<text>Regular sergeant in the Ukrainian Army. No details available.</text>
+	</string>
+	<string id="esc_shustryi_bio">
+		<text>Stalker who got his name for being nearly invisible and truly indispensable. The trader turns to him for sensitive missions such as spying on someone, snooping around and eavesdropping.</text>
+	</string>
+	<string id="esc_shustryi_name">
+		<text>Nimble</text>
+	</string>
+	<string id="esc_soldier_commander_bio">
+		<text>Major commanding the army outpost by the bridge. Known to take bribes from stalkers to let them pass over the bridge.</text>
+	</string>
+	<string id="esc_soldier_commander_name">
+		<text>Major Kuznetsov</text>
+	</string>
+	<string id="esc_soldier_regular_bio">
+		<text>Regular private in the Ukrainian Army. No details available.</text>
+	</string>
+	<string id="esc_specnaz_bio">
+		<text>Spetsnaz. Well equipped. No details available.</text>
+	</string>
+	<string id="esc_specnaz_killer_bio">
+		<text>Unknown mercenary. Well armed and highly dangerous. No details available.</text>
+	</string>
+	<string id="esc_stalker_novice_bio">
+		<text>Rookie. New to the Zone. No details available.</text>
+	</string>
+	<string id="esc_tolik_bio">
+		<text>Typical stalker.</text>
+	</string>
+	<string id="esc_tolik_name">
+		<text>Tolik</text>
+	</string>
+	<string id="esc_wolf_bio">
+		<text>Hardened stalker and leader of the rookie village. Was mentored by Father Valerian and had a younger brother who was murdered. Not to be underestimated. Does not like to be called "Papa Wolf".</text>
+	</string>
+	<string id="esc_wolf_name">
+		<text>Wolf</text>
+	</string>
+	<string id="escape_trader_bio">
+		<text>One of the Zone's most prominent traders. Ever since his youth, from school backyards to correctional institutes, he has had the uncanny ability to set up successful, self-sustaining markets. When the Zone emerged, he came here and created the black market of artifacts as it is known today. Even mercenaries deem him untouchable and fear his wrath.</text>
+	</string>
+	<string id="escape_trader_name">
+		<text>Sidorovich</text>
+	</string>
+	<string id="fore_shulga_name">
+		<text>Shulga</text>
+	</string>
+	<string id="fore_stalker_looser_name">
+		<text>Paulie the Stew</text>
+	</string>
+	<string id="forg_bandit_novice_bio">
+		<text>Bandit outcast.</text>
+	</string>
+	<string id="forg_killer_barman_bio">
+		<text>Barman to the swift and dangerous.</text>
+	</string>
+	<string id="forg_killer_barman_name">
+		<text>Spider</text>
+	</string>
+	<string id="forg_killer_regular_bio">
+		<text>Rarely sighted mercenary, stay clear!</text>
+	</string>
+	<string id="forg_stalker_novice_bio">
+		<text>One of a group of stalkers who prefer to stay out of the mainstream.</text>
+	</string>
+	<string id="forg_stalker_trader_bio">
+		<text>A trader from Construction Site. If you need something, he's got it or can get it. He has some memory problems which - according to himself - don't affect his trading.</text>
+	</string>
+	<string id="forg_stalker_trader_name">
+		<text>Alex</text>
+	</string>
+	<string id="gar_alex_sugar_name">
+		<text>Alex Sugar</text>
+	</string>
+	<string id="gar_bandit_leader_bio">
+		<text>Has certain authority with the bandits in the Zone. Borov's sidekick.</text>
+	</string>
+	<string id="gar_bandit_leader_name">
+		<text>Vasya Boar</text>
+	</string>
+	<string id="gar_dolg_blokpost_bio">
+		<text>A stalker from the Duty faction. No details available.</text>
+	</string>
+	<string id="gar_dolg_blokpost_leader_bio">
+		<text>Officer in the Duty faction. No details available.</text>
+	</string>
+	<string id="gar_dolg_blokpost_leader_name">
+		<text>Warrant officer</text>
+	</string>
+	<string id="gar_dram_novice_bio">
+		<text>Rookie. Is breaking ground in the Zone.</text>
+	</string>
+	<string id="gar_dram_novice_name">
+		<text>Yurik</text>
+	</string>
+	<string id="gar_hellcar_bio">
+		<text>Hiding in the Zone from the law. Tries to maintain order in the Zone on his terms. Fights against the bandits. Cruel but fair.</text>
+	</string>
+	<string id="gar_hellcar_name">
+		<text>Bes</text>
+	</string>
+	<string id="gar_negotiador_name">
+		<text>Glob</text>
+	</string>
+	<string id="gar_newbie_bio">
+		<text>Rookie. New to the Zone. No details available.</text>
+	</string>
+	<string id="gar_seryi_bio">
+		<text>Stalker with a face as dirty as his conscience.</text>
+	</string>
+	<string id="gar_seryi_name">
+		<text>Seriy</text>
+	</string>
+	<string id="gar_stalker_regular_bio">
+		<text>An experienced stalker. No details available.</text>
+	</string>
+	<string id="gar_weird_medic_name">
+		<text>Brutus Dragunov</text>
+	</string>
+	<string id="gar_weird_wounded_name">
+		<text>Caesar Veselov</text>
+	</string>
+	<string id="lab_eco_bio">
+		<text>Top secret. No further details.</text>
+	</string>
+	<string id="lab_ghost_bio">
+		<text>Just a ghost - one of the many in the Zone.</text>
+	</string>
+	<string id="lab_ghost_name">
+		<text>Ghost</text>
+	</string>
+	<string id="lab_professor_name">
+		<text>Professor</text>
+	</string>
+	<string id="lab_scientist_name">
+		<text>Scientist</text>
+	</string>
+	<string id="lost_deedee_bio">
+		<text>Colleague of Sakharov and head of science at the lost factory research institute. Studies the effects of electromagnetic fields and ultrasonic frequencies on the human mind by studying the X16 lab and the Brain Scorcher psi-emissions.</text>
+	</string>
+	<string id="lost_deedee_name">
+		<text>Deedee</text>
+	</string>
+	<string id="lost_eco_bio">
+		<text>Just another scientist trying to make sense of this place.</text>
+	</string>
+	<string id="lost_hound_bio">
+		<text>Well known and respected Stalker and brother of Wolf. Fascinated with science and the Zone.</text>
+	</string>
+	<string id="lost_hound_name">
+		<text>Hound</text>
+	</string>
+	<string id="lost_hunter_name">
+		<text>Huntsman</text>
+	</string>
+	<string id="lost_zombied_bio">
+		<text>He never made it.</text>
+	</string>
+	<string id="mil_contact_name">
+		<text>Contact</text>
+	</string>
+	<string id="mil_crazy_stalker_name">
+		<text>Kolovrat</text>
+	</string>
+	<string id="mil_crazy_stalker_bio">
+		<text>Kolovrat is a typical nutter case. Doesn't trust anyone and relies on himself as the sole voice of reason in his personal reality. Because of his neurotic ways, he isolates himself within his shack in the little swamp. Be careful if you approach him, as he is a decent shot. There's a rumor he escaped from a mental hospital, but he probably just went insane after seeing too many horrors.</text>
+	</string>
+	<string id="mil_Dolg_specnaz_bio">
+		<text>Militant from the Duty faction. Usually well equipped. No details available.</text>
+	</string>
+	<string id="mil_Dolg_specnaz_cherep_bio">
+		<text>Commander of the special forces in the Duty faction. Usually well equipped.</text>
+	</string>
+	<string id="mil_Dolg_specnaz_cherep_name">
+		<text>Skull</text>
+	</string>
+	<string id="mil_Dolg_specnaz_silence_bio">
+		<text>A fighter from the Duty faction. Usually well equipped. No details available.</text>
+	</string>
+	<string id="mil_fang_bio">
+		<text>An incredibly talented technician, conceiving numerous gadgets such as the decoder to open the Warlabs, psi-helmets and add-on for Strelok's damaged PDA.</text>
+	</string>
+	<string id="mil_fang_name">
+		<text>Fang</text>
+	</string>
+	<string id="mil_ghost_bio">
+		<text>Former special operative and formidable gunman. Once part of the Zone Task Force, he was left for dead in an operation gone wrong and never got over it. Has a thing for knives and knows several languages. Part of Strelok's group.</text>
+	</string>
+	<string id="mil_ghost_name">
+		<text>Ghost</text>
+	</string>
+	<string id="mil_Killer_informator_bio">
+		<text>A stool pigeon known across the whole Zone.</text>
+	</string>
+	<string id="mil_Killer_informator_name">
+		<text>Ara</text>
+	</string>
+	<string id="mil_killer_master_bio">
+		<text>Unknown mercenary. Well armed and highly dangerous. No details available.</text>
+	</string>
+	<string id="mil_killer_sergey_name">
+		<text>Sergey</text>
+	</string>
+	<string id="mil_killer_sniper_bio">
+		<text>Unknown mercenary. Apparently new to the Zone. No details available.</text>
+	</string>
+	<string id="mil_Killer_specnaz_bio">
+		<text>Unknown mercenary. Possibly well armed. No details available.</text>
+	</string>
+	<string id="mil_lager_guide_name">
+		<text>Marek Boguta</text>
+	</string>
+	<string id="mil_mad_dog_bio">
+		<text>Elite mercenary, known as leader of military base, well armed and highly dangerous. No other details available.</text>
+	</string>
+	<string id="mil_mad_dog_name">
+		<text>MadDog</text>
+	</string>
+	<string id="mil_Monolit_master_bio">
+		<text>Sentinel of the Monolith grouping. Better stay away from him. No details available.</text>
+	</string>
+	<string id="mil_Monolit_regular_bio">
+		<text>Stalker from the Monolith grouping. No details available.</text>
+	</string>
+	<string id="mil_Stalker_master_bio">
+		<text>One of the veterans. Knows the Zone like the back of his hand. Usually well equipped and highly dangerous. No details available.</text>
+	</string>
+	<string id="mil_Stalker_veteran_bio">
+		<text>Veteran stalker. Possibly well equipped. No details available.</text>
+	</string>
+	<string id="mil_Svoboda_blockpost_leader_bio">
+		<text>Stalker from the Freedom faction. Barrier commander. The man who banded together a group of people willing to sacrifice their lives for the common cause.</text>
+	</string>
+	<string id="mil_Svoboda_blockpost_leader_name">
+		<text>Cap</text>
+	</string>
+	<string id="mil_Svoboda_bodyguard_bio">
+		<text>Bodyguard working for Lukash, the leader of the Freedom faction.</text>
+	</string>
+	<string id="mil_Svoboda_cook_bio">
+		<text>The cook of the Freedom faction. A boozer and a brawler, but an excellent cook.</text>
+	</string>
+	<string id="mil_Svoboda_cook_name">
+		<text>Chef</text>
+	</string>
+	<string id="mil_Svoboda_engineer_bio">
+		<text>A mechanic renowned throughout the Zone. Can make a tank out of a tractor or so the story goes.</text>
+	</string>
+	<string id="mil_Svoboda_engineer_name">
+		<text>Screw</text>
+	</string>
+	<string id="mil_Svoboda_leader_bio">
+		<text>Leader of the Freedom faction.</text>
+	</string>
+	<string id="mil_Svoboda_leader_name">
+		<text>Lukash</text>
+	</string>
+	<string id="mil_Svoboda_master_bio">
+		<text>Commander of the Freedom faction. No details available.</text>
+	</string>
+	<string id="mil_Svoboda_master_Max_bio">
+		<text>Guard from the Freedom faction. A fanatic. Very well equipped and highly dangerous. No details available.</text>
+	</string>
+	<string id="mil_Svoboda_master_Max_name">
+		<text>Max</text>
+	</string>
+	<string id="mil_Svoboda_master_Ugrumiy_bio">
+		<text>Guard from the Freedom faction. Very well equipped and highly dangerous. No details available.</text>
+	</string>
+	<string id="mil_Svoboda_master_Ugrumiy_name">
+		<text>Murk</text>
+	</string>
+	<string id="mil_Svoboda_regular_bio">
+		<text>Stalker from the Freedom faction. No details available.</text>
+	</string>
+	<string id="mil_Svoboda_sniper_bio">
+		<text>Sniper from the Freedom faction. No details available.</text>
+	</string>
+	<string id="mil_Svoboda_specnaz_bio">
+		<text>Militant from the Freedom faction. Usually well equipped. No details available.</text>
+	</string>
+	<string id="mil_Svoboda_stukach_bio">
+		<text>Stalker from the Freedom faction. No details available.</text>
+	</string>
+	<string id="mil_Svoboda_stukach_name">
+		<text>Pavlik</text>
+	</string>
+	<string id="mil_Svoboda_trader_bio">
+		<text>Infamous for his greediness and non-compliance, but they say he can get you anything.</text>
+	</string>
+	<string id="mil_Svoboda_trader_name">
+		<text>Skinflint</text>
+	</string>
+	<string id="mil_Svoboda_zombi_stalker_bio">
+		<text>Stalker from the Freedom faction. No details available.</text>
+	</string>
+	<string id="mil_Svoboda_zombi_stalker_name">
+		<text>Insane stalker from the Freedom faction.</text>
+	</string>
+	<string id="mil_Svoboda_zoneguard_bio">
+		<text>Militant from the Freedom faction. Usually well equipped. No details available.</text>
+	</string>
+	<string id="mil_task_controller_bio">
+		<text>One of the few remaining controllers that are still able to communicate via speech.</text>
+	</string>
+	<string id="mil_task_controller_name">
+		<text>Controller</text>
+	</string>
+	<string id="mil_task_mad_guy_name">
+		<text>Alex Golov</text>
+	</string>
+	<string id="mil_ugrymiy_name">
+		<text>Murk</text>
+	</string>
+	<string id="osoznanie_bio">
+		<text>One of the C-Consciousness project members.</text>
+	</string>
+	<string id="osoznanie_name">
+		<text>C-Consciousness repr.</text>
+	</string>
+	<string id="out_dolg_regular_bio">
+		<text>One of the few remaining after the attack on the Rostok bar.</text>
+	</string>
+	<string id="out_monolith_leader_bio">
+		<text>Leader of the guys you really don't want to meet!</text>
+	</string>
+	<string id="out_monolith_regular_bio">
+		<text>Just turn around and leave, you don't want to know these guys!</text>
+	</string>
+	<string id="out_stalker_general_bio">
+		<text>Just a regular bar fly.</text>
+	</string>
+	<string id="out_Svoboda_regular_bio">
+		<text>Freedom, its a way of life in the zone!</text>
+	</string>
+	<string id="pri_ecolog_contact_bio">
+		<text>Head ecologist in the Pripyat region.</text>
+	</string>
+	<string id="pri_ecolog_default_bio">
+		<text>Ecologist in the Pripyat region.</text>
+	</string>
+	<string id="pri_field_agent_bio">
+		<text>Head of field measurement operations in Pripyat.</text>
+	</string>
+	<string id="pri_followers_bomber_name">
+		<text>Sasha Bely</text>
+	</string>
+	<string id="pri_followers_common_bio">
+		<text>Veteran stalker. Possibly well equipped. No details available.</text>
+	</string>
+	<string id="pri_military_bio">
+		<text>Pripyat military. Stay out of their way!</text>
+	</string>
+	<string id="pri_monolith_common_bio">
+		<text>Stalker from the Monolith grouping. No details available.</text>
+	</string>
+	<string id="pri_monolith_exo_bio">
+		<text>Elite stalker from the Monolith grouping. No details available.</text>
+	</string>
+	<string id="pri_monolith_leader_bio">
+		<text>Leader of the Monolith grouping. No details available.</text>
+	</string>
+	<string id="pri_monolith_leader_name">
+		<text>Charon</text>
+	</string>
+	<string id="pri_monolith_regular_bio">
+		<text>Regular stalker from the Monolith grouping. No details available.</text>
+	</string>
+	<string id="pri_monolith_sniper_bio">
+		<text>Elite monolith sniper. Shoot to kill!</text>
+	</string>
+	<string id="pri_monolith_specnaz_bio">
+		<text>Stalker from the special forces of the Monolith grouping. No details available.</text>
+	</string>
+	<string id="pri_vasilev_bio">
+		<text>Military Lieutenant and head of operations in Pripyat.</text>
+	</string>
+	<string id="pri_vasilev_name">
+		<text>Lieutenant Vasilev</text>
+	</string>
+	<string id="pri_zombied_soldier_bio">
+		<text>One of the soldiers who ran out of luck.</text>
+	</string>
+	<string id="pri_zombied_soldier_name">
+		<text>Zombified</text>
+	</string>
+	<string id="pri_zombied_stalker_bio">
+		<text>One of the stalkers who ran out of luck.</text>
+	</string>
+	<string id="pri_zombied_stalker_name">
+		<text>Zombified</text>
+	</string>
+	<string id="prof_soldier_experienced_bio">
+		<text>Army Spetsnaz. Well equipped. No details available.</text>
+	</string>
+	<string id="prof_soldier_master_bio">
+		<text>Commander of the military raid.</text>
+	</string>
+	<string id="prof_soldier_novice_bio">
+		<text>Regular private in the Ukrainian Army. No details available.</text>
+	</string>
+	<string id="prof_soldier_veteran_bio">
+		<text>Military stalker. Well armed and highly dangerous. No details available.</text>
+	</string>
+	<string id="rad_dolg_master_bio">
+		<text>Commander of the Duty faction. Very well equipped. No details available.</text>
+	</string>
+	<string id="rad_ecolog_bio">
+		<text>Scientist. No details available.</text>
+	</string>
+	<string id="rad_ecolog_guard_bio">
+		<text>Scientists' security. No details available.</text>
+	</string>
+	<string id="rad_ecolog_guard_name">
+		<text>Research assistant</text>
+	</string>
+	<string id="rad_ecolog_name">
+		<text>Research assistant</text>
+	</string>
+	<string id="rad_follower_name">
+		<text>Captain</text>
+	</string>
+	<string id="rad_monolith_captain_name">
+		<text>Captain</text>
+	</string>
+	<string id="rad_monolith_general_bio">
+		<text>Stalker from the Monolith grouping. No details available.</text>
+	</string>
+	<string id="rad_monolith_specnaz_bio">
+		<text>Militant from the Monolith grouping. Well equipped. No details available.</text>
+	</string>
+	<string id="rad_mugger_name">
+		<text>Mugger</text>
+	</string>
+	<string id="rad_mutant_bio">
+		<text>Fragile old man who once worked on the secret experiments and became horribly deformed and mutated. Isn't hostile by any means.</text>
+	</string>
+	<string id="rad_mutant_name">
+		<text>Nomad</text>
+	</string>
+	<string id="rad_patriarch_name">
+		<text>Patriarch</text>
+	</string>
+	<string id="rad_robber_name">
+		<text>Robber</text>
+	</string>
+	<string id="rad_specnaz_bio">
+		<text>Spetsnaz. Well equipped. No details available.</text>
+	</string>
+	<string id="rad_stalker_master_bio">
+		<text>One of the veterans. Knows the Zone like the palm of his hand. Usually well equipped and highly dangerous. No details available.</text>
+	</string>
+	<string id="rad_stalker_veteran_bio">
+		<text>Veteran stalker. Possibly well equipped. No details available.</text>
+	</string>
+	<string id="rad_svoboda_master_bio">
+		<text>Commander of the Freedom faction. No details available.</text>
+	</string>
+	<string id="rad_zombied_general_bio">
+		<text>One of the stalkers who ran out of luck.</text>
+	</string>
+	<string id="ros_ecolog_guard_bio">
+		<text>A researcher from the mobile lab. No details available.</text>
+	</string>
+	<string id="ros_freeman_bio">
+		<text>Scientist, expert on anomalous phenomena. Worked in America on top secret projects. Reported missing for a while now.</text>
+	</string>
+	<string id="ros_freeman_name">
+		<text>Freeman</text>
+	</string>
+	<string id="ros_happy_bio">
+		<text>Looter and a murderer. A price has been set for his head. Formerly on good terms with Duty, helped them win over their territory. Now dwells in the Wild Territory and mugs lonely stalkers with his gang.</text>
+	</string>
+	<string id="ros_happy_name">
+		<text>Lucky</text>
+	</string>
+	<string id="ros_kruglov_bio">
+		<text>Ph.D. in biology. Studied pathogenic mutations in animals outside the Zone. Came to the Zone to study blind dog mutations.</text>
+	</string>
+	<string id="ros_kruglov_name">
+		<text>Professor Kruglov</text>
+	</string>
+	<string id="ros_tiran_bio">
+		<text>One of the "heroes" of the Merc gang. A veteran with bullets of all calibers in his body. A rare psychopath and sadist.</text>
+	</string>
+	<string id="ros_tiran_name">
+		<text>Tyran</text>
+	</string>
+	<string id="ros_volkodav_bio">
+		<text>One of the first field commanders of the Mercs. The leader of the gang calling themselves "Curs". An anarchist despising all laws except the law of the jungle.</text>
+	</string>
+	<string id="ros_volkodav_name">
+		<text>Wolfhound</text>
+	</string>
+	<string id="rosf_ecolog_maskman_bio">
+		<text>Scientist working on top secret authority. No further details available.</text>
+	</string>
+	<string id="rosf_fixer_bio">
+		<text>One of the best repairmen in the zone. Highly skilled at upgrading outdated weapons.</text>
+	</string>
+	<string id="rosf_fixer_name">
+		<text>Herstel</text>
+	</string>
+	<string id="rosf_leader_bio">
+		<text>Resident Duty leader in the metal factory and its surrounds.</text>
+	</string>
+	<string id="rosf_leader_name">
+		<text>Dima</text>
+	</string>
+	<string id="rosf_sergant_regular_bio">
+		<text>Regular sergeant in the Ukrainian Army. No details available.</text>
+	</string>
+	<string id="rosf_soldier_regular_bio">
+		<text>Regular private in the Ukrainian Army. No details available.</text>
+	</string>
+	<string id="rosf_stalker_novice_bio">
+		<text>Rookie. New to the Zone. No details available.</text>
+	</string>
+	<string id="sar_monolith_bio">
+		<text>Stalker from the Monolith grouping. No details available.</text>
+	</string>
+	<string id="sar_monolith_cristall_bio">
+		<text>Stalker from the Monolith's special group "Crystal", responsible for the safety of the Monolith itself.</text>
+	</string>
+	<string id="sar2_arena_manager_name">
+		<text>Arnie</text>
+	</string>
+	<string id="sar2_arena_savage_name">
+		<text>Beast</text>
+	</string>
+	<string id="sar2_bandit_leader_name">
+		<text>Vasya Boar</text>
+	</string>
+	<string id="sar2_bio">
+		<text>A psychomaterial form created by the Monolith.</text>
+	</string>
+	<string id="sar2_borov_name">
+		<text>Borov</text>
+	</string>
+	<string id="sar2_crazy_svoboda_name">
+		<text>Insane stalker.</text>
+	</string>
+	<string id="sar2_dolg_blokpost_leader_name">
+		<text>Warrant officer</text>
+	</string>
+	<string id="sar2_dolg_guard_commander_name">
+		<text>Security Chief</text>
+	</string>
+	<string id="sar2_dolg_skull_name">
+		<text>Skull</text>
+	</string>
+	<string id="sar2_dolg_zastava_commander_name">
+		<text>Outpost commander</text>
+	</string>
+	<string id="sar2_dram_novice_name">
+		<text>Yurik</text>
+	</string>
+	<string id="sar2_explorer_name">
+		<text>Zheka Doublet</text>
+	</string>
+	<string id="sar2_fanat_name">
+		<text>Fanatic</text>
+	</string>
+	<string id="sar2_fox_name">
+		<text>Fox</text>
+	</string>
+	<string id="sar2_gordon_name">
+		<text>Gordon</text>
+	</string>
+	<string id="sar2_haron_name">
+		<text>Charon</text>
+	</string>
+	<string id="sar2_hellcar_name">
+		<text>Bes</text>
+	</string>
+	<string id="sar2_informator_name">
+		<text>Ara</text>
+	</string>
+	<string id="sar2_ivancov_name">
+		<text>Captain Ivantsov</text>
+	</string>
+	<string id="sar2_krot_name">
+		<text>Stalker Mole</text>
+	</string>
+	<string id="sar2_kruglov_name">
+		<text>Professor Kruglov</text>
+	</string>
+	<string id="sar2_kuznetsov_name">
+		<text>Major Kuznetsov</text>
+	</string>
+	<string id="sar2_lucky_name">
+		<text>Lucky</text>
+	</string>
+	<string id="sar2_petrenko_name">
+		<text>Colonel Petrenko</text>
+	</string>
+	<string id="sar2_petruha_name">
+		<text>Zhorik</text>
+	</string>
+	<string id="sar2_professor_name">
+		<text>Professor Sakharov</text>
+	</string>
+	<string id="sar2_ryaboy_name">
+		<text>Spotty</text>
+	</string>
+	<string id="sar2_seryi_name">
+		<text>Seriy</text>
+	</string>
+	<string id="sar2_svoboda_blockpost_leader_name">
+		<text>Cap</text>
+	</string>
+	<string id="sar2_svoboda_bodyguard_name">
+		<text>Kaput</text>
+	</string>
+	<string id="sar2_svoboda_cook_name">
+		<text>Chef</text>
+	</string>
+	<string id="sar2_svoboda_engeneer_name">
+		<text>Screw</text>
+	</string>
+	<string id="sar2_svoboda_leader_name">
+		<text>Lukash</text>
+	</string>
+	<string id="sar2_svoboda_max_name">
+		<text>Max</text>
+	</string>
+	<string id="sar2_svoboda_stukach_name">
+		<text>Pavlik</text>
+	</string>
+	<string id="sar2_svoboda_trader_name">
+		<text>Skinflint</text>
+	</string>
+	<string id="sar2_svoboda_ugrumyi_name">
+		<text>Murk</text>
+	</string>
+	<string id="sar2_tiran_name">
+		<text>Tyran</text>
+	</string>
+	<string id="sar2_tolik_name">
+		<text>Tolik</text>
+	</string>
+	<string id="sar2_volkodav_name">
+		<text>Wolfhound</text>
+	</string>
+	<string id="sar2_voronin_name">
+		<text>General Voronin</text>
+	</string>
+	<string id="sar2_wolf_name">
+		<text>Wolf</text>
+	</string>
+	<string id="sci_employee_bio">
+		<text>Scientific worker. No details available.</text>
+	</string>
+	<string id="sim_bandit_general_bio">
+		<text>Unknown stalker. Unsavory reputation. No details available.</text>
+	</string>
+	<string id="sim_bandit_master_bio">
+		<text>Unknown stalker. Unsavory reputation. No details available.</text>
+	</string>
+	<string id="sim_bandit_master_fraer_bio">
+		<text>Came to the Zone looking for adventure. Imitates the characters from popular comics of the 60s. Uses different names: Badman, Macho, the Black Coat, Banderos. Even though he has survived in the Zone for two whole years, no one really takes him seriously and it constantly drives him mad.</text>
+	</string>
+	<string id="sim_bandit_master_fraer_name">
+		<text>Friar</text>
+	</string>
+	<string id="sim_bandit_master_kocherga_bio">
+		<text>Fierce, wicked, crude, selfish, cruel, insensitive, cold. Nobody knows when and how he got to the Zone. Everyone fears him and he has no friends. He simply lives in the Zone, with no future and no past. After one of his numerous forays into the Zone, he lost his memory, forgetting nearly everything. He doesn't remember where he comes from, doesn't remember his real name, suffers from frequent lapses of memory. Known to completely forget his new acquaintance within an hour, take him for an enemy and kill him.</text>
+	</string>
+	<string id="sim_bandit_master_kocherga_name">
+		<text>Poker</text>
+	</string>
+	<string id="sim_bandit_novice_bio">
+		<text>Unknown stalker. Unsavory reputation. No details available.</text>
+	</string>
+	<string id="sim_bandit_veteran_bio">
+		<text>Unknown stalker. Unsavory reputation. No details available.</text>
+	</string>
+	<string id="sim_dolg_master_bio">
+		<text>Guard from the Duty faction. If you are not their friend, stay away from them. No details available.</text>
+	</string>
+	<string id="sim_dolg_regular_bio">
+		<text>Stalker from the Duty faction. No details available.</text>
+	</string>
+	<string id="sim_dolg_sniper_bio">
+		<text>Militant from the Duty faction. Usually well equipped. No details available.</text>
+	</string>
+	<string id="sim_dolg_veteran_barin_bio">
+		<text>A cad, bootlicker, hypocrite and coward. Barin's motto could well be, "After us, the Deluge". Takes advantage of any situation. Extremely ambitious and touchy. He came to the Zone, unsurprisingly, for money. For two years now he's been procuring material assets by all possible means. </text>
+	</string>
+	<string id="sim_dolg_veteran_barin_name">
+		<text>Barin</text>
+	</string>
+	<string id="sim_dolg_veteran_bio">
+		<text>Militant from the Duty faction. Usually well equipped. No details available.</text>
+	</string>
+	<string id="sim_dolg_veteran_prapor_bio">
+		<text>Official recruiter for the Ukrainian Security Service. A frequent visitor of the bar. Everyone knows who he is, as well as the fact that he is the man to turn to when you fall on hard times. However, once you cross this line, there is no way back in the ranks of the honest stalkers.</text>
+	</string>
+	<string id="sim_dolg_veteran_prapor_name">
+		<text>Warrant officer</text>
+	</string>
+	<string id="sim_ecolog_default1_bio">
+		<text>A mobile scientific laboratory guard. No details available.</text>
+	</string>
+	<string id="sim_ecolog_default2_bio">
+		<text>A scientific worker. No details available.</text>
+	</string>
+	<string id="sim_ecolog_zob_bio">
+		<text>In everyday life a phlegmatic who keeps his emotions to himself and always stays cool. However, when under stress, he gets peppery and aggressive. Highly intellectual. A materialist regretting he had come to the Zone in the first place. After graduating from the medical university, was sent into the Zone where the scientists' camp needed a neurosurgeon assistant. Dissects mutant brains and researches their psychokinetic properties. Looking forward to his retirement when he can move back to the capital, as far as possible from this rotten place.</text>
+	</string>
+	<string id="sim_ecolog_zob_name">
+		<text>Crop</text>
+	</string>
+	<string id="sim_fresh_Zombied_bio">
+		<text>One of the stalkers who ran out of luck.</text>
+	</string>
+	<string id="sim_killer_general_bio">
+		<text>Unknown mercenary. Possibly well armed. No details available.</text>
+	</string>
+	<string id="sim_killer_master_bio">
+		<text>Unknown mercenary. Possibly well armed. No details available.</text>
+	</string>
+	<string id="sim_killer_sniper_bio">
+		<text>Unknown mercenary. Possibly well armed. No details available.</text>
+	</string>
+	<string id="sim_killer_veteran_bio">
+		<text>Unknown mercenary. Possibly well armed. No details available.</text>
+	</string>
+	<string id="sim_monolith_master_bio">
+		<text>Stalker from the Monolith grouping. No details available.</text>
+	</string>
+	<string id="sim_monolith_regular_bio">
+		<text>Stalker from the Monolith grouping. No details available.</text>
+	</string>
+	<string id="sim_monolith_sniper_bio">
+		<text>Stalker from the Monolith grouping. No details available.</text>
+	</string>
+	<string id="sim_monolith_specnaz_bio">
+		<text>Stalker from the Monolith grouping. No details available.</text>
+	</string>
+	<string id="sim_soldier_commander_bio">
+		<text>No details available.</text>
+	</string>
+	<string id="sim_Soldier_master_bio">
+		<text>Military stalker. Well armed and highly dangerous. No details available.</text>
+	</string>
+	<string id="sim_soldier_regular_bio">
+		<text>Regular soldier. No details available.</text>
+	</string>
+	<string id="sim_soldier_sniper_bio">
+		<text>No details available.</text>
+	</string>
+	<string id="sim_soldier_specnaz_bio">
+		<text>Spetsnaz. Well equipped. No details available.</text>
+	</string>
+	<string id="sim_stalker_general_bio">
+		<text>Experienced stalker. No details available.</text>
+	</string>
+	<string id="sim_stalker_general_upir_bio">
+		<text>Stalker born under a lucky star. Many times, the teams he was with would end up in tight spots and every time he was the only survivor. Most stalkers stay away from him on account of the bad luck he is said to bring. Has been roaming the Zone on his own for quite some time now.</text>
+	</string>
+	<string id="sim_stalker_general_upir_name">
+		<text>Vampire</text>
+	</string>
+	<string id="sim_stalker_master_bio">
+		<text>One of the veterans. Knows the Zone like the back of his hand. Usually well equipped and highly dangerous. No details available.</text>
+	</string>
+	<string id="sim_stalker_master_chuchelo_bio">
+		<text>Experienced smuggler. For a long time, plied his trade in Africa and South America. The news of the Chernobyl disaster brought him to Ukraine. In a short while, he managed to smuggle hundreds of stuffed mutants out of the restricted area and earned the nickname "Taxidermist". When not "working" in the Zone, he is a successful trader. Loves fancy suits and posh ties, but prefers Soviet guns.</text>
+	</string>
+	<string id="sim_stalker_master_chuchelo_name">
+		<text>Scarecrow</text>
+	</string>
+	<string id="sim_stalker_master_diador_bio">
+		<text>Took part in the war in Afghanistan. Formerly an atheist, but after surviving a Mujahideen ambush, he emerged a religious man. After the war in Afghanistan, he emigrated to Poland where he enrolled into a theological seminary. Having graduated from the seminary, he preached at the Catholic church in Lvov. After the explosion at the Chernobyl NPP, he volunteered to help the victims. In the last few years has been preaching in the Zone.</text>
+	</string>
+	<string id="sim_stalker_master_diador_name">
+		<text>Father Diodor</text>
+	</string>
+	<string id="sim_stalker_master_master_bio">
+		<text>Formerly a mechanic at the "KholodMach" plant. After his wife left him, he decided to take his own life. However, being deeply religious, he chose the Zone as an unconventional suicide method. Contrary to his expectations, he survived. He has gained invaluable experience and has won the respect of other stalkers thanks to his professional skills. Master is probably the most qualified mechanic in the Zone, and repairs equipment and vehicles. Installing security systems in gang bunkers is what he does best. He is welcome everywhere he goes. A simple, stern man, a bit rough at times.</text>
+	</string>
+	<string id="sim_stalker_master_master_name">
+		<text>Master</text>
+	</string>
+	<string id="sim_stalker_master_polkan_bio">
+		<text>Former military stalker, lieutenant colonel in the Ministry of Interior troops. The only soldier to return from a disastrous operation deep in the Zone, later discovered that the mission was pointless and suicidal to begin with. That's when he decided not to come back, staged his own death and joined the stalkers. Quiet, cynical, firm of purpose.</text>
+	</string>
+	<string id="sim_stalker_master_polkan_name">
+		<text>Polkan</text>
+	</string>
+	<string id="sim_stalker_novice_bio">
+		<text>Rookie. New to the Zone. No details available.</text>
+	</string>
+	<string id="sim_stalker_novice_neumeha_bio">
+		<text>Klutz is 20 years old. He lost everything and everyone in the Big Land before deciding to come here. He barely makes a living in the Zone, but he simply has no other place to go to. Owes money to many stalkers. Frequents the Zone, but never goes there alone. Always trying to hang on to a group of experienced stalkers. Not a popular companion, as more often than not, he's plain useless. Hardly makes any money. Lives on doles from other stalkers and is deep in debt.</text>
+	</string>
+	<string id="sim_stalker_novice_neumeha_name">
+		<text>Clumsy</text>
+	</string>
+	<string id="sim_stalker_sniper_bio">
+		<text>Veteran stalker. Possibly well equipped. No details available.</text>
+	</string>
+	<string id="sim_stalker_veteran_bio">
+		<text>Veteran stalker. Possibly well equipped. No details available.</text>
+	</string>
+	<string id="sim_stalker_veteran_gusarov_bio">
+		<text>Oleg "the Fiend" Gusarov. A former "Black Beret", served in the Belotserkovskaya Spetsnaz brigade. Served multiple tours, became a master sergeant. A sniper and a bomb technician. A loner at heart, never ventures into the Zone in a group, preferring to act alone. He was offered to join the clans numerous times, but always refused.</text>
+	</string>
+	<string id="sim_stalker_veteran_gusarov_name">
+		<text>Oleg "Fiend" Gusarov</text>
+	</string>
+	<string id="sim_stalker_veteran_umnik_bio">
+		<text>A student from the Department of Physics who dropped out his senior year. He left for the Zone in search of easy money. Likes to show off his "scientific" knowledge and discourse on abstract philosophical issues. It's reason enough for other stalkers not to like him. Overall, a pretty decent fellow. A kind of idealist.</text>
+	</string>
+	<string id="sim_stalker_veteran_umnik_name">
+		<text>Smartass</text>
+	</string>
+	<string id="sim_stalker_veteran_vorobey_bio">
+		<text>Sparrow is 27 years old, cunning, and farseeing, but also capable of the worst blunders. Can be mean. A rather dubious persona. A scrawny and pallid type. Came to the Zone out of curiosity, promising himself he would return home after two months. He never did. On his very first sally into the Zone, Sparrow managed to cross a field strewn with anomalies barehanded and clueless to how dangerous that was. As soon as he found out what he had done, he passed out. Since then, celebrates that date (October 9) as his second birthday.</text>
+	</string>
+	<string id="sim_stalker_veteran_vorobey_name">
+		<text>Sparrow</text>
+	</string>
+	<string id="sim_Svoboda_master_bio">
+		<text>Master of the Freedom faction. No details available.</text>
+	</string>
+	<string id="sim_Svoboda_regular_bio">
+		<text>Stalker from the Freedom faction. No details available.</text>
+	</string>
+	<string id="sim_Svoboda_sniper_bio">
+		<text>Stalker from the Freedom faction. No details available.</text>
+	</string>
+	<string id="sim_Svoboda_specnaz_bio">
+		<text>Militant from the Freedom faction. Usually well equipped. No details available.</text>
+	</string>
+	<string id="sim_Svoboda_specnaz_leshii_bio">
+		<text>Leshiy, as his brother calls him, came to the Zone a young idealist. However, a few years of living a hairs breadth away from death, he turned him into a cynical realist. Considers the Zone his home, and thinks those who failed are unworthy to walk the face of the Earth.</text>
+	</string>
+	<string id="sim_Svoboda_specnaz_leshii_name">
+		<text>Leshiy</text>
+	</string>
+	<string id="sim_svoboda_specnaz_prut_bio">
+		<text>Writes sketches and stories about the Zone under the name of Arkady. Former journalist. Meticulous and harsh, but fair. Widely respected by the stalkers.</text>
+	</string>
+	<string id="sim_svoboda_specnaz_prut_name">
+		<text>Twig</text>
+	</string>
+	<string id="sim_zombied_master_bio">
+		<text>One of the stalkers who ran out of luck.</text>
+	</string>
+	<string id="sim_zombied_novice_bio">
+		<text>One of the stalkers who ran out of luck.</text>
+	</string>
+	<string id="sim_zombied_veteran_bio">
+		<text>One of the stalkers who ran out of luck.</text>
+	</string>
+	<string id="stable_actor_bio">
+		<text>A mysterious Stalker. He was found alive in the wreckage of a Death Truck, and as proof, he has a tattoo on his arm. Nobody knows where he came from, nor where he's going to. The only sure thing one can say about his is that he's suffering from amnesia, and that he wants to find his true self in the Zone.</text>
+	</string>
+	<string id="swa_bandit_novice_bio">
+		<text>Unknown stalker. Unsavory reputation. No details available.</text>
+	</string>
+	<string id="swa_stalker_novice_bio">
+		<text>Rookie. New to the Zone. No details available.</text>
+	</string>
+	<string id="unknown_name">
+		<text>Unknown</text>
+	</string>
+	<string id="unknown_bio">
+		<text>No info available.</text>
+	</string>
+	<string id="val_bandit_bodyguard_bio">
+		<text>Bandit guard. Unsavory reputation. No details available.</text>
+	</string>
+	<string id="val_bandit_general_bio">
+		<text>Regular bandit. Unsavory reputation. No details available.</text>
+	</string>
+	<string id="val_bandit_novice_bio">
+		<text>Rookie bandit. Unsavory reputation. No details available.</text>
+	</string>
+	<string id="val_bandit_veteran_bio">
+		<text>Experienced bandit. Unsavory reputation. No details available.</text>
+	</string>
+	<string id="val_borov_bio">
+		<text>Bandit leader. Surprisingly, well educated and also known to have a degree.</text>
+	</string>
+	<string id="val_borov_name">
+		<text>Borov</text>
+	</string>
+	<string id="val_dolg_common_bio">
+		<text>Stalker from the Duty faction. No details available.</text>
+	</string>
+	<string id="val_monolith_common_bio">
+		<text>Stalker from the Monolith grouping. No details available.</text>
+	</string>
+	<string id="val_prisoner_bio">
+		<text>Stalker from the Duty faction. No details available.</text>
+	</string>
+	<string id="val_prisoner_name">
+		<text>Shaggy Sergei</text>
+	</string>
+	<string id="val_pulia_bio">
+		<text>Stalker from the Duty faction. No details available.</text>
+	</string>
+	<string id="val_pulia_name">
+		<text>Bullet</text>
+	</string>
+	<string id="val_soldier_regular_bio">
+		<text>Regular soldier. No details available.</text>
+	</string>
+	<string id="val_soldier_specnaz_bio">
+		<text>Spetsnaz. Well equipped. No details available.</text>
+	</string>
+	<string id="val_stalker_general_bio">
+		<text>Experienced stalker. No details available.</text>
+	</string>
+	<string id="val_stalker_novice_bio">
+		<text>Rookie. New to the Zone. No details available.</text>
+	</string>
+	<string id="war_stalker_explorer_ik_name">
+		<text>Jack</text>
+	</string>
+	<string id="x16_employee_bio">
+		<text>Worker of X-16. No details available.</text>
+	</string>
+	<string id="x7_matrix_name">
+		<text>Matrix</text>
+	</string>
+	<string id="yan_bandit_novice_bio">
+		<text>Unknown bandit. Unsavory reputation. No details available.</text>
+	</string>
+	<string id="yan_bunker_guide_name">
+		<text>Alex Bachanov</text>
+	</string>
+	<string id="yan_greben_name">
+		<text>Greben</text>
+	</string>
+	<string id="yan_kalmyk_bio">
+		<text>Veteran stalker. Usually helps to set up expeditions for Yantar scientific laboratory.</text>
+	</string>
+	<string id="yan_kuleshov_bio">
+		<text>Employee of the Yantar scientific laboratory.</text>
+	</string>
+	<string id="yan_pirozh_bio">
+		<text>Employee of the Scientific laboratory on the lake Yantar.</text>
+	</string>
+	<string id="yan_rifle_dude_name">
+		<text>Oleg Rugov</text>
+	</string>
+	<string id="yan_saharov_bio">
+		<text>Veteran researcher of the Zone. Participated in the first expeditions in 2007.</text>
+	</string>
+	<string id="yan_saharov_name">
+		<text>Professor Sakharov</text>
+	</string>
+	<string id="yan_semenov_bio">
+		<text>Research assistant at the mobile lab. No details available.</text>
+	</string>
+	<string id="yan_semenov_name">
+		<text>Assistant Semenov</text>
+	</string>
+	<string id="yan_soldier_regular_bio">
+		<text>Unknown military personnel. Unofficially transports and guards scientific equipment.</text>
+	</string>
+	<string id="yan_stalker_novice_bio">
+		<text>Stalker trying to make his living.</text>
+	</string>
+	<string id="yan_vasilyev_name">
+		<text>Vasiliev</text>
+	</string>
+	<string id="yantar_kalmyk_name">
+		<text>Kalmyk</text>
+	</string>
+	<string id="yantar_kuleshov_name">
+		<text>Professor Kuleshov</text>
+	</string>
+	<string id="yantar_pirozhenko_name">
+		<text>Professor Pirozhenko</text>
+	</string>
+	<string id="pri_trader_name">
+		<text>Uvalen</text>
+	</string>
+	<string id="bar_messer_name">
+		<text>Messer</text>
+	</string>
+	<string id="bar_azot_name">
+		<text>Azot</text>
+	</string>
+	<string id="out_beard_name">
+		<text>Beard</text>
+	</string>
+	<string id="zombie_name">
+		<text>Zombified</text>
+	</string>
+	
+	<string id="credit_name_rimantas">
+		<text>Rimantas Janulevicius</text>
+	</string>
+	<string id="credit_name_raven">
+		<text>Raven</text>
+	</string>
+	<string id="credit_bio_raven">
+		<text>Raven likes traveling to beautiful places in the zone, which are not constantly occupied by other Stalkers. He likes to look at the wildlife of the Zone from a safe distance.</text>
+	</string>
+	<string id="credit_name_chezz">
+		<text>Chezz the Obsessed</text>
+	</string>
+	<string id="credit_bio_chezz">
+		<text>Chezz is a veteran stalker who has spent years in the Zone. His time there has somewhat affected his social behavior, appearing quite strange to most others he meets. A major oddity of Chezz is how obsessed he is with the one and only weapon he carries named 'The Big Boy'.\n\nRumor has it, the very first day Chezz arrived to the zone a Whirligig Anomaly randomly blasted and suddenly the 'Big Boy' fell from the sky straight in-front of him. Ever since, Chezz claims this weapon to be a direct gift from the zone and believes he is alive to serve a great purpose. Furthermore, he believes his weapon to be an Artifact. Could this be true or just another crazy idea of his?</text>
+	</string>
+	<string id="credit_name_alek">
+		<text>Alek Bassel</text>
+	</string>
+	<string id="credit_bio_alek">
+		<text>Alek was only a child when the partial core meltdown of the NPP happened at 3 mile island, in Pennsylvania on March 28th, 1979. His parents decided not to evacuate, even though they lived within close proximity to the NPP.Alek's father was a renowned scientist and he wanted to study the noble gases released into the atmosphere and the effects it may have on the surrounding vegetation and wild life. Once the Chernobyl incident happened in 1986, the US government sent Alek's family to the Ukraine so his father could assist in studying the effects of the noble gases there.\n\n Alek grew up in harsh environments and the zone was a natural place for him to continue his father's work. Alek spends his days gathering data from local vegetation and wild life, he stays clear of most people and confers with scientists when he comes across interesting data. Alek has also been known to horde rare artifacts, especially ones that negate the effect of radiation poising. Alek wants to travel into the deepest areas of the zone where the radiation poisoning is highest, so he can get pure readings and he needs the rarest artifacts to get the job done.</text>
+	</string>
+	<string id="credit_name_boris">
+		<text>Boris the Shashlik King</text>
+	</string>
+	<string id="credit_bio_boris">
+		<text>Boris the Shashlik King is on his eternal quest to deliver slav culture to the uneducated masses. Although coming into the Zone, where gopniks run around with submachine guns and everyone already squats and drinks vodka might seem as bringing wood to the forest...</text>
+	</string>
+	<string id="credit_name_daniel">
+		<text>Daniel "CzechDeath" Tejnicky</text>
+	</string>
+	<string id="credit_bio_daniel">
+		<text>Escaped to the Zone, sick and tired of everyday life in monetary slavery. Realizing zone's unique time bending properties, he decided to wait in the zone for the world outside to become a better place.</text>
+	</string>	
+	<string id="credit_name_angel">
+		<text>Killer Angel</text>
+	</string>
+	<string id="credit_bio_hash">
+		<text>Cartographer by trade.</text>
+	</string>
+	<string id="credit_name_hash">
+		<text>Hash</text>
+	</string>
+	<string id="credit_name_luke">
+		<text>Luke Cantrell</text>
+	</string>
+	<string id="credit_name_willis">
+		<text>John Willis</text>
+	</string>
+	<string id="credit_name_salmon">
+		<text>Michael Salmon</text>
+	</string>
+	<string id="credit_name_joseph">
+		<text>Joseph James</text>
+	</string>
+	<string id="credit_bio_joseph">
+		<text>Leader of the Bar loner group.</text>
+	</string>
+	<string id="credit_name_musa">
+		<text>Musa</text>
+	</string>
+	<string id="credit_bio_musa">
+		<text>A well-read stalker of swarthy complexion who apparently worked in Black Ops prior to entering the Zone. Sees himself as a gentleman. He gets on well with those sharing his ideological commitments but disdains regular stalkers. Claims he once worked with Ghost to take out the leader of Final Day.</text>
+	</string>
+	<string id="credit_name_thomas">
+		<text>Thomas Ulharik</text>
+	</string>
+	<string id="credit_name_lucian">
+		<text>Lucian Mangu</text>
+	</string>
+	<string id="credit_name_saccone">
+		<text>Johannes Saccone</text>
+	</string>
+	<string id="credit_name_pablo">
+		<text>Pablo Dallas</text>
+	</string>
+	<string id="credit_name_eduard">
+		<text>Eduard Mkrtchyan</text>
+	</string>
+	<string id="credit_name_ingram">
+		<text>Joseph Ingram</text>
+	</string>
+	<string id="credit_name_nataniel">
+		<text>Nathaniel Laney</text>
+	</string>
+	<string id="credit_name_dietmar">
+		<text>Dietmar Stockenreitner</text>
+	</string>
+	<string id="credit_name_simm">
+		<text>Nick Simm</text>
+	</string>
+	<string id="credit_name_steiner">
+		<text>Steinar Mikkelsen</text>
+	</string>
+	<string id="credit_name_vilmantas">
+		<text>Vilmantas Pocius</text>
+	</string>
+	<string id="credit_name_popov">
+		<text>Nikolay Popov</text>
+	</string>
+	<string id="credit_name_caplin">
+		<text>David Caplin</text>
+	</string>
+	<string id="credit_name_mainer">
+		<text>Roman Mainer</text>
+	</string>
+	<string id="credit_name_nysted">
+		<text>Paul-Erik Nysted</text>
+	</string>
+	<string id="credit_name_viktorio">
+		<text>Viktorio Drilon</text>
+	</string>
+	<string id="credit_name_petr">
+		<text>Petr Kobrle</text>
+	</string>
+	<string id="credit_name_semak">
+		<text>Mark Semak</text>
+	</string>
+	<string id="credit_name_raphael">
+		<text>Raphael Dordeins</text>
+	</string>
+	<string id="credit_name_alexander">
+		<text>Alexander Balan</text>
+	</string>
+	<string id="credit_name_rohit">
+		<text>Rohit Sawant</text>
+	</string>
+	<string id="credit_name_grazyna">
+		<text>Grazyna Struginska</text>
+	</string>
+	<string id="credit_name_kazakhd">
+		<text>Aleksei Kazakov</text>
+	</string>
+	<string id="credit_name_medvedev">
+		<text>Kirill Medvedev</text>
+	</string>
+	<string id="credit_name_michal">
+		<text>Michal Schongut</text>
+	</string>
+	<string id="credit_name_kennedy">
+		<text>Johnathan Kennedy</text>
+	</string>
+	<string id="credit_name_vladimir">
+		<text>Vladimir Lozovskiy</text>
+	</string>
+	<string id="credit_name_bobilev">
+		<text>Dmitry Bobilev</text>
+	</string>
+	<string id="credit_name_geoff">
+		<text>Geoff Henderson</text>
+	</string>
+	<string id="credit_name_nowicki">
+		<text>Andrzej Nowicki</text>
+	</string>
+	<string id="credit_name_hajek">
+		<text>Martin Hajek</text>
+	</string>
+	<string id="credit_name_alois">
+		<text>Alois Smolik</text>
+	</string>
+	<string id="credit_name_ivancov">
+		<text>Anton Ivanov</text>
+	</string>
+	<string id="credit_name_esbjornson">
+		<text>Andre Esbjornson</text>
+	</string>
+	<string id="credit_name_swift">
+		<text>Kenny Swift</text>
+	</string>
+	<string id="credit_name_dave">
+		<text>Dave Edwards</text>
+	</string>
+	<string id="credit_name_chris">
+		<text>Chris Nightingale</text>
+	</string>
+	<string id="credit_name_naylor">
+		<text>Antony Naylor</text>
+	</string>

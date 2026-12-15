@@ -1,0 +1,51 @@
+	<string id="forg_dolg_mutants_task_title">
+		<text>Help the rest of the Duty group</text>
+	</string>
+	<string id="forg_dolg_mutants_task_1">
+		<text>Help the separated Duty members</text>
+	</string>
+	<string id="forg_dolg_mutants_task_2">
+		<text>Talk to group leader</text>
+	</string>
+	<string id="forg_dolg_mutants_task_3">
+		<text>Report to Voronin</text>
+	</string>
+	<string id="forg_tools_task_title">
+		<text>Help the Construction Site trader</text>
+	</string>
+	<string id="forg_tools_task_1">
+		<text>Find nuts and transistors</text>
+	</string>
+	<string id="forg_tools_task_2">
+		<text>Return the materials to Alex</text>
+	</string>	
+	<string id="forg_fuel_task_title">
+		<text>Help destroy the fuel cache</text>
+	</string>
+	<string id="forg_fuel_task_1">
+		<text>Find the RPG on the Merc base's roof</text>
+	</string>
+	<string id="forg_fuel_task_2">
+		<text>Destroy the fuel barrels</text>
+	</string>
+	<string id="forg_fuel_task_3">
+		<text>Talk to Alex</text>
+	</string>
+	<string id="forg_mill_gauss_title"> 
+		<text>Find the Gauss rifle</text> 
+	</string>
+	<string id="forg_mill_gauss_1"> 
+		<text>Find the gun</text> 
+	</string>
+	<string id="forg_mill_gauss_2"> 
+		<text>Bring the rifle to Spider</text> 
+	</string>
+	<string id="forg_mill_gauss_box_title"> 
+		<text>Find the Gauss box</text> 
+	</string>
+	<string id="forg_mill_gauss_box_1"> 
+		<text>Find the box</text> 
+	</string>
+	<string id="forg_mill_gauss_box_2"> 
+		<text>Bring the box to Spider</text> 
+	</string>

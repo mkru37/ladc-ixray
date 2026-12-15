@@ -1,0 +1,225 @@
+<!--Kill Strelok-->
+	<string id="storyline_escape_eliminate_gunslinger">
+		<text>Kill Strelok</text>
+	</string>
+	<string id="storyline_escape_find_gunslinger">
+		<text>Find Strelok</text>
+	</string>
+<!--Tutorial-->
+	<string id="esc_meet_sid">
+		<text>Find out about yourself</text>
+	</string>
+	
+	<string id="tutorial_get_equipment_0">
+		<text>Take your equipment</text>
+	</string>
+	<string id="tutorial_get_equipment_1">
+		<text>Take your equipment from the dresser</text>
+	</string>
+	<string id="tutorial_get_equipment_2">
+		<text>Return to Sidorovich</text>
+	</string>
+	
+	<string id="tutorial_find_artefact">
+		<text>Find the artifact</text>
+	</string>
+	<string id="tutorial_find_artefact_0">
+		<text>Find your first artifact</text>
+	</string>
+	<string id="tutorial_find_artefact_1">
+		<text>Find the artifact</text>
+	</string>
+	<string id="tutorial_find_artefact_2">
+		<text>Bring the artifact to Sidorovich</text>
+	</string>
+<!--Proverb tasks-->
+	<string id="task_proverb_first_task">
+		<text>Cleaning out the place</text>
+	</string>
+	<string id="task_proverb_first_task_p1">
+        <text>Follow Proverb</text>
+	</string>
+	<string id="task_proverb_first_task_p2">
+        <text>Kill the first mutants accumulation</text>
+	</string>
+	<string id="task_proverb_first_task_p3">
+        <text>Talk to Proverb</text>
+	</string>
+	<string id="task_proverb_first_task_p5">
+        <text>Kill the second mutants accumulation</text>
+	</string>
+<!--First contact-->
+	<string id="esc_rescue_novice_from_heli_title">
+		<text>Help the novice and get his flash drive</text>
+	</string>
+	<string id="esc_rescue_novice_from_heli_0">
+		<text>Retrieve the flash drive</text>
+	</string>
+	<string id="esc_rescue_novice_from_heli_1">
+		<text>Locate the contact</text>
+	</string>
+	<string id="esc_rescue_novice_from_heli_2">
+		<text>Bring the drive to Sidorovich</text>
+	</string>
+	<string id="esc_rescue_novice_from_heli_3">
+		<text>Get the flash drive</text>
+	</string>
+<!--Second contact at the factory-->
+	<string id="esc_assault_bandit_factory_title">
+		<text>Find the second contact</text>
+	</string>
+	<string id="esc_assault_bandit_factory_0">
+		<text>Retrieve the contact's belongings</text>
+	</string>
+	<string id="esc_assault_bandit_factory_1">
+		<text>Talk to Wolf</text>
+	</string>
+	<string id="esc_assault_bandit_factory_2">
+		<text>Join the assault group</text>
+	</string>
+	<string id="esc_assault_bandit_factory_3">
+		<text>Assault the bandits and find the contact</text>
+	</string>
+	<string id="esc_assault_bandit_factory_4">
+		<text>Return to Sidorovich</text>
+	</string>
+	<string id="esc_assault_bandit_factory_5">
+		<text>Return and talk to Wolf</text>
+	</string>
+<!--Third contact, Fox-->	
+	<string id="esc_rescue_fox_title">
+		<text>Save Fox</text>
+	</string>
+	<string id="esc_rescue_fox_0">
+		<text>Rescue Fox</text>
+	</string>
+	<string id="esc_rescue_fox_1">
+		<text>Try to release Fox without fighting</text>
+	</string>
+	<string id="esc_rescue_fox_2">
+		<text>Talk to Fox and return to Sidorovich</text>
+	</string>
+	
+	<string id="esc_info_for_sins">
+		<text>Exchange</text>
+	</string>
+	<string id="esc_info_for_sins_0">
+		<text>Deal with the Sin members</text>
+	</string>
+	<string id="esc_info_for_sins_1">
+		<text>Get the important info from Sidorovich</text>
+	</string>
+	<string id="esc_info_for_sins_2">
+		<text>Bring the info to the Sin members</text>
+	</string>
+<!--Wolf's key-->
+	<string id="esc_wagon_key_task_title">
+		<text>Find the missing wagon key</text>
+	</string>
+	<string id="esc_wagon_key_task_name">
+		<text>Find the key and return it to Wolf</text>
+	</string>
+	<string id="esc_wagon_key_text">
+		<text>Find the key</text>
+	</string>
+	<string id="esc_wagon_key_wolf_text">
+		<text>Return the key to Wolf</text>
+	</string>
+<!--Some Garbage task; probably unused-->
+	<string id="esc_garbage_story_0">
+		<text>Get the information</text>
+	</string>
+	<string id="esc_garbage_story_1">
+		<text>Get to Garbage</text>
+	</string>
+	<string id="esc_garbage_story_2">
+		<text>Talk with Seriy</text>
+	</string>
+<!--Steal the case-->
+	<string id="esc_blockpost_case_to_trader">
+		<text>Steal the box from the army outpost</text>
+	</string>
+	<string id="esc_blockpost_case_night">
+		<text>Wait until night</text>
+	</string>
+	<string id="esc_blockpost_case_trader">
+		<text>Steal the box from the outpost</text>
+	</string>
+	<string id="esc_blockpost_case_to_trader_0">
+		<text>Steal the box with important docs from the outpost</text>
+	</string>
+	<string id="esc_blockpost_case_to_trader_1">
+		<text>Steal the box from the army outpost</text>
+	</string>
+	<string id="esc_blockpost_case_to_trader_2">
+		<text>Take the box to Sidorovich</text>
+	</string>	
+<!--Work for Sidorovich-->
+	<string id="esc_trader_job">
+		<text>Work for the trader</text>
+	</string>	
+	<string id="esc_trader_job_text">
+		<text>Get a special task from Sidorovich</text>
+	</string>
+<!--Fourth contact, Nimble-->
+	<string id="esc_shustriy_task_title">
+		<text>Find the missing contact</text>
+	</string>
+	<string id="esc_shustriy_task_1">
+        <text>Find Nimble</text>
+	</string>
+	<string id="esc_shustriy_task_2">
+        <text>Rescue Nimble</text>
+	</string>
+	<string id="esc_shustriy_task_3">
+        <text>Report to the trader</text>
+	</string>
+<!--Nimble tasks-->
+	
+	<string id="nimble_work_task_tit">
+		<text>Special order</text>
+	</string>
+	<string id="nimble_item_1d">
+		<text>Find the Groza</text>
+	</string>
+	<string id="nimble_item_2d">
+		<text>Find the Colt</text>
+	</string>
+	<string id="nimble_item_3t">
+		<text>Talk to Sakharov</text>
+	</string>
+	<string id="nimble_item_3d">
+		<text>Find the experimental scientific suit</text>
+	</string>
+	<string id="nimble_bring_item">
+		<text>Bring the ordered thing to Nimble</text>
+	</string>
+<!--Artifacts for Sidorovich-->
+	<string id="esc_sid_task_arty_1">
+		<text>Find the artifacts</text>
+	</string>
+	<string id="esc_sid_task_arty_2">
+		<text>Bring the artifacts</text>
+	</string>
+	<string id="esc_sid_task_arty_tit">
+		<text>Trader's request</text>
+	</string>
+<!--Freeplay riddle-->
+	<string id="esc_bs_task_title">
+		<text>Find the three numbers to the safe code</text>
+	</string>
+	<string id="esc_bs_clue1_text">
+		<text>Near a locker where all stalkers go to trade</text>
+	</string>
+	<string id="esc_bs_clue2_text">
+		<text>Place where they once caught a fox</text>
+	</string>
+	<string id="esc_bs_clue3_text">
+		<text>Wolves make their dens in this area</text>
+	</string>
+	<string id="esc_safe_task_title">
+		<text>Find the safe</text>
+	</string>
+	<string id="esc_safe_task_text">
+		<text>The safe's located where a real soldier marches to the border</text>
+	</string>

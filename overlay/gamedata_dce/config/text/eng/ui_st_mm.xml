@@ -1,0 +1,616 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<!--Game version-->
+	<string id="ui_mm_version">
+		<text>LADC Extended v%s (Build #%d)</text>
+	</string>
+	<!--Headers-->
+	<string id="ui_mm_options_header">
+		<text>OPTIONS</text>
+	</string>
+	<string id="ui_mm_load_header">
+		<text>LOAD GAME</text>
+	</string>
+	<string id="ui_mm_save_header">
+		<text>SAVE GAME</text>
+	</string>
+	<!--Options-->
+	<string id="ui_mm_video">
+		<text>Video</text>
+	</string>
+	<string id="ui_mm_sound">
+		<text>Sound</text>
+	</string>
+	<string id="ui_mm_gameplay">
+		<text>Game</text>
+	</string>
+	<string id="ui_mm_controls">
+		<text>Controls</text>
+	</string>
+	<!--Basic graphic settings-->
+	<string id="ui_mm_renderer">
+		<text>Render</text>
+	</string>
+	<string id="renderer_r1">
+		<text>Static lighting</text>
+	</string>
+	<string id="renderer_r2a">
+		<text>Objects dynamic lighting</text>
+	</string>
+	<string id="renderer_r2">
+		<text>Full dynamic lighting (DX 9)</text>
+	</string>
+	<string id="renderer_r3">
+		<text>Full dynamic lighting (DX 10)</text>
+	</string>
+	<string id="renderer_r4">
+		<text>Full dynamic lighting (DX 11)</text>
+	</string>
+
+	<string id="ui_mm_quality_presets">
+		<text>Quality settings</text>
+	</string>
+	<string id="Minimum">
+		<text>Minimum</text>
+	</string>
+	<string id="Low">
+		<text>Low</text>
+	</string>
+	<string id="Default">
+		<text>Medium</text>
+	</string>
+	<string id="High">
+		<text>High</text>
+	</string>
+	<string id="Extreme">
+		<text>Maximum</text>
+	</string>
+
+	<string id="ui_mm_resolution">
+		<text>Resolution</text>
+	</string>
+
+	<string id="ui_mm_gamma">
+		<text>Gamma</text>
+	</string>
+	<string id="ui_mm_contrast">
+		<text>Contrast</text>
+	</string>
+	<string id="ui_mm_brightness">
+		<text>Brightness</text>
+	</string>
+
+	<string id="ui_mm_fullscreen">
+		<text>Full screen</text>
+	</string>
+	<string id="ui_mm_fps_counter">
+		<text>FPS counter</text>
+	</string>
+	<string id="ui_mm_keep_textures">
+		<text>Keep textures in RAM</text>
+	</string>
+	<!--Advanced graphic settings-->
+	<string id="ui_mm_video_quality">
+		<text>Image quality settings</text>
+	</string>
+
+	<string id="ui_mm_vis_distance">
+		<text>Vision distance</text>
+	</string>
+	<string id="ui_mm_texture_quality">
+		<text>Textures detail</text>
+	</string>
+	<string id="ui_mm_anisotropic">
+		<text>Anisotropic filtering</text>
+	</string>
+	<string id="ui_mm_geom_quality_dist_f">
+		<text>Detailed geometry radius</text>
+	</string>
+	<string id="ui_mm_geom_discard_dist_f">
+		<text>Geometry discard radius</text>
+	</string>
+	<string id="ui_mm_detail_density">
+		<text>Grass density</text>
+	</string>
+	<string id="ui_mm_grass_distance">
+		<text>Grass distance</text>
+	</string>
+	
+	<string id="ui_mm_smap_size">
+		<text>Shadow map size</text>
+	</string>
+	<string id="SMap_Low">
+		<text>Low (1.5K)</text>
+	</string>
+	<string id="SMap_Default">
+		<text>Default (2K)</text>
+	</string>
+	<string id="SMap_High">
+		<text>High (2.5K)</text>
+	</string>
+	<string id="SMap_Extreme">
+		<text>Extreme (3K)</text>
+	</string>
+	<string id="SMap_Maximum">
+		<text>Maximum (4K)</text>
+	</string>
+	
+	<string id="ui_mm_light_distance">
+		<text>Lighting distance</text>
+	</string>
+	<string id="ui_mm_particles_distance">
+		<text>Particles distance</text>
+	</string>
+	<string id="ui_mm_r2_sun">
+		<text>Sun shadows</text>
+	</string>
+	<string id="ui_mm_sun_shafts">
+		<text>Sun rays</text>
+	</string>
+	<string id="ui_mm_r2_sun_quality">
+		<text>Sun light quality</text>
+	</string>
+	<string id="ui_mm_r2_sun_flares">
+		<text>Sun flares</text>
+	</string>
+	<string id="ui_mm_dof">
+		<text>Depth of field</text>
+	</string>
+	<string id="ui_mm_w_dof">
+		<text>Environmental DOF</text>
+	</string>
+	<string id="ui_mm_r2_steep_parallax">
+		<text>Steep parallax</text>
+	</string>
+	<string id="ui_mm_r2_detail_bump">
+		<text>Detailed surfaces</text>
+	</string>
+	<string id="ui_mm_dtexture_dist_f">
+		<text>Detailed surfaces radius</text>
+	</string>
+	<string id="ui_mm_r4_tessellation">
+		<text>Tessellation</text>
+	</string>
+
+	<string id="ui_mm_tess_quality">
+		<text>Tessellation quality</text>
+	</string>
+	<string id="st_tess_low">
+		<text>Low</text>
+	</string>
+	<string id="st_tess_med">
+		<text>Medium</text>
+	</string>
+	<string id="st_tess_optimum">
+		<text>Optimal</text>
+	</string>
+	<string id="st_tess_overneeded">
+		<text>Excessive</text>
+	</string>
+
+	<string id="ui_mm_soft_particles">
+		<text>Soft particles</text>
+	</string>
+	<string id="ui_mm_soft_water">
+		<text>Soft water</text>
+	</string>
+
+	<string id="ui_mm_water_obj_refl">
+		<text>Water reflections</text>
+	</string>
+
+	<string id="ui_mm_ssao_text">
+		<text>Ambient occlusion</text>
+	</string>
+	<string id="ui_mm_ssao">
+		<text>SSAO</text>
+	</string>
+	<string id="ui_mm_hdao">
+		<text>HDAO</text>
+	</string>
+	<string id="ui_mm_hbao">
+		<text>HBAO</text>
+	</string>
+
+	<string id="ui_mm_ssao_quality">
+		<text>AO quality</text>
+	</string>
+	<string id="ui_mm_r3_dynamic_wet_surfaces">
+		<text>Dynamic wet surfaces</text>
+	</string>
+	<string id="ui_mm_supersample">
+		<text>Antialiasing</text>
+	</string>
+	<string id="ui_mm_fxaa">
+		<text>FXAA</text>
+	</string>
+	<string id="ui_mm_msaa">
+		<text>MSAA</text>
+	</string>
+
+	<string id="ui_mm_msaa_alphatest">
+		<text>MSAA for A-test objects</text>
+	</string>
+	<string id="st_opt_atest_msaa_dx10_0">
+		<text>On DX 10</text>
+	</string>
+	<string id="st_opt_atest_msaa_dx10_1">
+		<text>On DX 10.1</text>
+	</string>
+
+	<string id="ui_mm_video_preferences">
+		<text>Preferences</text>
+	</string>
+
+	<string id="ui_mm_r3_use_dx10_1">
+		<text>DX 10.1 instead of DX 10</text>
+	</string>
+	<string id="ui_mm_vsync">
+		<text>Vertical sync</text>
+	</string>
+	<string id="ui_mm_60_hz">
+		<text>Frequency 60Hz</text>
+	</string>
+		<string id="ui_mm_mt_texture_load">
+		<text>Multithread texture loading</text>
+	</string>
+	<string id="ui_mm_mblur">
+		<text>Motion blur</text>
+	</string>
+	<string id="ui_mm_mblur_level">
+		<text>Motion blur level</text>
+	</string>
+	<string id="ui_mm_npc_torch">
+		<text>Stalkers' flashlights</text>
+	</string>
+	<string id="ui_mm_inverse_kinematics">
+		<text>Inverse kinematics</text>
+	</string>
+	<string id="ui_mm_backbuffers">
+		<text>Backbuffers level</text>
+	</string>
+	<string id="ui_mm_build_2218_gloss">
+		<text>Build-style gloss</text>
+	</string>
+
+	<string id="st_opt_off">
+		<text>Off</text>
+	</string>
+	<string id="st_opt_low">
+		<text>Low</text>
+	</string>
+	<string id="st_opt_medium">
+		<text>Medium</text>
+	</string>
+	<string id="st_opt_high">
+		<text>High</text>
+	</string>
+	<string id="st_opt_ultra">
+		<text>Ultra</text>
+	</string>
+	<string id="st_opt_extreme">
+		<text>Maximum</text>
+	</string>
+
+	<string id="ui_mm_advanced">
+		<text>Advanced</text>
+	</string>
+	<string id="ui_mm_simply">
+		<text>Basic</text>
+	</string>
+	<!--Sound settings-->
+	<string id="ui_mm_master_volume">
+		<text>SFX Volume</text>
+	</string>
+	<string id="ui_mm_music_volume">
+		<text>Music volume</text>
+	</string>
+	<string id="ui_mm_snd_device">
+		<text>Sound device</text>
+	</string>
+	<string id="ui_mm_snd_accel">
+		<text>Sound hardware acceleration</text>
+	</string>
+	<string id="ui_mm_eax">
+		<text>EAX</text>
+	</string>
+	<!--Gameplay settings-->
+	<string id="ui_mm_difficulty">
+		<text>Difficulty</text>
+	</string>
+	<string id="gd_novice">
+		<text>Novice</text>
+	</string>
+	<string id="gd_stalker">
+		<text>Stalker</text>
+	</string>
+	<string id="gd_veteran">
+		<text>Veteran</text>
+	</string>
+	<string id="gd_master">
+		<text>Master</text>
+	</string>
+
+	<string id="ui_mm_language">
+		<text>Language</text>
+	</string>
+	<string id="eng">
+		<text>English</text>
+	</string>
+	<string id="ger">
+		<text>Deutsch</text>
+	</string>
+	<string id="fra">
+		<text>Francais</text>
+	</string>
+	<string id="rus">
+		<text>Русский</text>
+	</string>
+	<string id="ita">
+		<text>Italiano</text>
+	</string>
+	<string id="ukr">
+		<text>Українська</text>
+	</string>
+
+	<string id="ui_mm_hud_type">
+		<text>Interface type</text>
+	</string>
+	<string id="hud_1">
+		<text>Old build style</text>
+	</string>
+	<string id="hud_2">
+		<text>Moderately informative</text>
+	</string>
+	<string id="hud_3">
+		<text>Extremely minimalistic</text>
+	</string>
+
+	<string id="ui_mm_crosshair_type">
+		<text>Crosshair type</text>
+	</string>
+	<string id="st_opt_cross_0">
+		<text>Circle</text>
+	</string>
+	<string id="st_opt_cross_1">
+		<text>Dot</text>
+	</string>
+	<string id="st_opt_cross_2">
+		<text>Dynamic #1</text>
+	</string>
+	<string id="st_opt_cross_3">
+		<text>Dynamic #2</text>
+	</string>
+	<string id="st_opt_cross_4">
+		<text>Dynamic #3</text>
+	</string>
+
+	<string id="ui_mm_show_crosshair">
+		<text>Show crosshair</text>
+	</string>
+	<string id="ui_mm_show_weapon">
+		<text>Show weapon</text>
+	</string>
+	<string id="ui_mm_crosshair_distance">
+		<text>Crosshair target distance</text>
+	</string>
+	<string id="ui_mm_prefetch">
+		<text>Preload objects</text>
+	</string>
+	<string id="ui_mm_prefetch_ui_textures">
+		<text>Interface preload</text>
+	</string>
+	<string id="ui_mm_head_bobbing">
+		<text>Head bobbing</text>
+	</string>
+	<string id="ui_mm_show_clock">
+		<text>Show clock</text>
+	</string>
+	<string id="ui_mm_show_hud">
+		<text>Show interface</text>
+	</string>
+	<string id="ui_mm_tips">
+		<text>Stalkers identification</text>
+	</string>
+	<string id="ui_mm_intro">
+		<text>Intro</text>
+	</string>
+	<string id="ui_mm_show_actor_body">
+		<text>First person legs</text>
+	</string>
+
+	<string id="ui_mm_fov">
+		<text>Camera FOV</text>
+	</string>
+	<string id="ui_mm_hud_fov">
+		<text>Distance of the hands from the camera</text>
+	</string>
+	<!--Controls settings-->
+	<string id="ui_mm_mouse_sense">
+		<text>Mouse sensitivity</text>
+	</string>
+	<string id="ui_mm_invert_mouse">
+		<text>Invert mouse</text>
+	</string>
+	<string id="ui_mm_hold_zoom">
+		<text>Hold button to aim</text>
+	</string>
+
+	<string id="ui_mm_keyboard_setup">
+		<text>Keyboard setup</text>
+	</string>
+
+	<string id="ui_mm_default">
+		<text>Default</text>
+	</string>
+	<!--Unused Controls settings labels-->
+	<string id="ui_mm_key">
+		<text>Button</text>
+	</string>
+	<string id="ui_mm_action">
+		<text>Action</text>
+	</string>
+	<string id="ui_mm_alternative">
+		<text>Alternative</text>
+	</string>
+	<!--Buttons-->
+	<string id="ui_mm_apply">
+		<text>Apply</text>
+	</string>
+	<string id="ui_mm_back">
+		<text>Back</text>
+	</string>
+	<string id="ui_mm_cancel">
+		<text>Cancel</text>
+	</string>
+
+	<string id="ui_mm_load">
+		<text>Load</text>
+	</string>
+	<string id="ui_mm_save">
+		<text>Save</text>
+	</string>
+	<string id="ui_mm_delete">
+		<text>Delete</text>
+	</string>
+	<!--Popup windows-->
+	<string id="level_changer_invitation">
+		<text>Move to another territory?</text>
+	</string>
+	<string id="ui_mm_adv_options_disclaimer">
+		<text>The options in this section are only recommended to be changed by advanced users, as overtweaking or abusing some parameters will inevitably lead to a performance drop or errors due to system specifications inconsistencies / the game engine's inability to work in a selected mode. The developers do not provide support to those players who thoughtlessly make changes in the Advanced section. If you don't know what you're doing, use the presets from the Basic section.</text>
+	</string>
+	<string id="ui_mm_delete_existing_file_q">
+		<text>Are you sure you'd really want to delete this saved game?</text>
+	</string>
+	<string id="ui_mm_level_restart">
+		<text>You'll need to reload the saved game to apply the changes.</text>
+	</string>
+	<string id="ui_mm_need_restart">
+		<text>Changes will only take effect upon game restart.</text>
+	</string>
+	<string id="ui_st_cant_run_r2">
+		<text>You can't run Render 2 on your PC.</text>
+	</string>
+	<string id="ui_st_load_game_confirm">
+		<text>Loading a saved game will cause losing non-saved data. Are you sure you'd like to proceed?</text>
+	</string>
+	<string id="ui_st_invalid_saved_game">
+		<text>Saved game version mismatch, or the saved game is corrupted.</text>
+	</string>
+	<string id="ui_st_want_to_leave_game_q">
+		<text>Are you sure you'd like to leave the game?</text>
+	</string>
+	<!--Main menu STARTUP sections-->
+	<string id="ui_mm_load_game">
+		<text>Load Game</text>
+	</string>
+	<string id="ui_mm_last_save">
+		<text>Last Save</text>
+	</string>
+
+	<string id="ui_mm_newgame">
+		<text>New Game</text>
+	</string>
+	<string id="ui_mm_novice">
+		<text>Novice</text>
+	</string>
+	<string id="ui_mm_stalker">
+		<text>Stalker</text>
+	</string>
+	<string id="ui_mm_veteran">
+		<text>Veteran</text>
+	</string>
+	<string id="ui_mm_master">
+		<text>Master</text>
+	</string>
+
+	<string id="ui_mm_options">
+		<text>Options</text>
+	</string>
+	<string id="ui_mm_credits">
+		<text>Credits</text>
+	</string>
+
+	<string id="ui_mm_quit2windows">
+		<text>Exit to Windows</text>
+	</string>
+	<string id="ui_mm_quit_windows_message">
+		<text>Are you sure you'd like to exit to Windows?</text>
+	</string>
+	<!--Main menu GAME LOADED sections-->
+	<string id="ui_mm_return_game">
+		<text>Return to Game</text>
+	</string>
+	<string id="ui_mm_save_game">
+		<text>Save Game</text>
+	</string>
+
+	<string id="ui_mm_quit_game">
+		<text>Quit Game</text>
+	</string>
+	<string id="ui_mm_quit_game_message">
+		<text>Are you sure you'd like to quit the game?</text>
+	</string>
+	<!--Unused graphics settings-->
+	<string id="ui_mm_blood">
+		<text>Blood</text>
+	</string>
+	<string id="ui_mm_dyn_crosshair">
+		<text>Dynamic crosshair</text>
+	</string>
+	<string id="ui_mm_show_actor_body_off">
+		<text>Show actor's legs</text>
+	</string>
+	<string id="ui_mm_sound_quality">
+		<text>Sound quality</text>
+	</string>
+	<string id="ui_mm_switch_torch">
+		<text>Stalkers use flashlights</text>
+	</string>
+	<string id="mip_bias_r1">
+		<text>Static mipmaps</text>
+	</string>
+	<string id="mip_bias_r2">
+		<text>Dynamic mipmaps</text>
+	</string>
+	<string id="ui_mm_sun_coef">
+		<text>Sun luminance</text>
+	</string>
+	<string id="ui_mm_HDR_coef">
+		<text>HDR coefficient</text>
+	</string>
+	<string id="ui_mm_r2_aa">
+		<text>FXAA</text>
+	</string>
+	<string id="ui_mm_r2_gloss_factor">
+		<text>Surfaces gloss factor</text>
+	</string>
+	<string id="ui_mm_r2_sun_details">
+		<text>Grass shadows</text>
+	</string>
+	<string id="ui_mm_r2_tonemap_middlegray">
+	    <text>HDR intensity</text>
+    </string>
+    <string id="ui_mm_r2_sun_lumscale">
+	    <text>Sunlight brightness</text>
+    </string>
+    <string id="ui_mm_r2_sun_lumscale_amb">
+	    <text>Background illumination</text>
+    </string>
+	<string id="ui_mm_render_2">
+		<text>Render 2</text>
+	</string>
+	<string id="ui_mm_bloom_type">
+		<text>Bloom Style</text>
+	</string>
+	<string id="st_opt_default">
+		<text>Default</text>
+	</string>
+	<string id="st_opt_2218">
+		<text>Build 2218</text>
+	</string>
+	<string id="st_opt_csky">
+		<text>"Clear Sky" Addon</text>
+	</string>
+</string_table>

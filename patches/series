@@ -27,3 +27,5 @@
 07-single-item-pickup.patch
 07-visual-zone-anim-fallback.patch
 07-weapon-upgrade-addon-fallback.patch
+07-cxx-exception-lua-trace.patch
+07-upgrade-wnd-icons.patch

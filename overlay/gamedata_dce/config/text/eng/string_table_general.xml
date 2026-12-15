@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+<!--NPC profile-->
+
+	<string id="ui_st_community">
+		<text>group</text>
+	</string>
+	<string id="ui_st_rank">
+		<text>rank</text>
+	</string>
+	<string id="ui_st_relation">
+		<text>attitude</text>
+	</string>
+	<string id="ui_st_reputation">
+		<text>reputation</text>
+	</string>
+	<string id="ui_st_name">
+		<text>name</text>
+	</string>
+	
+	<string id="actor">
+		<text>Stalker</text>
+	</string>
+	<string id="actor_dolg">
+		<text>Duty</text>
+	</string>
+	<string id="actor_freedom">
+		<text>Freedom</text>
+	</string>
+	<string id="stranger">
+		<text>Stranger</text>
+	</string>
+	<string id="dark_stalker">
+		<text>Sin</text>
+	</string>
+	<string id="arena_enemy">
+		<text>Merc</text>
+	</string>
+	<string id="bandit">
+		<text>Bandit</text>
+	</string>
+	<string id="actor_bandit">
+		<text>Bandit</text>
+	</string>
+	<string id="actor_mono">
+		<text>Bandit</text>
+	</string>
+	<string id="dolg">
+		<text>Duty</text>
+	</string>
+	<string id="ecolog">
+		<text>Scientist</text>
+	</string>
+	<string id="freedom">
+		<text>Freedom</text>
+	</string>
+	<string id="killer">
+		<text>Mercenaries</text>
+	</string>
+	<string id="military">
+		<text>Military</text>
+	</string>
+	<string id="monolith">
+		<text>Monolith</text>
+	</string>
+	<string id="stalker">
+		<text>Stalker</text>
+	</string>
+	<string id="trader">
+		<text>Trader</text>
+	</string>
+	<string id="zombied">
+		<text>Zombified</text>
+	</string>
+	<string id="clear_sky">
+		<text>Clear Sky</text>
+	</string>
+	<string id="milstalker">
+		<text>Military Stalkers</text>
+	</string>
+
+	<string id="novice">
+		<text>Rookie</text>
+	</string>
+	<string id="normal">
+		<text>Experienced</text>
+	</string>
+	<string id="experienced">
+		<text>Experienced</text>
+	</string>
+	<string id="veteran">
+		<text>Veteran</text>
+	</string>
+	<string id="master">
+		<text>Master</text>
+	</string>	
+	
+	<string id="terrible">
+		<text>terrible</text>
+	</string>	
+	<string id="very_bad">
+		<text>very bad</text>
+	</string>
+	<string id="bad">
+		<text>bad</text>
+	</string>
+	<string id="neutral">
+		<text>neutral</text>
+	</string>
+	<string id="good">
+		<text>good</text>
+	</string>
+	<string id="very_good">
+		<text>very good</text>
+	</string>
+	<string id="excellent">
+		<text>excellent</text>
+	</string>
+	
+	<string id="friendly">
+		<text>friend</text>
+	</string>
+	<string id="indifferent">
+		<text>neutral</text>
+	</string>
+	<string id="enemy">
+		<text>enemy</text>
+	</string>
+	
+<!--Zone map-->
+
+	<string id="global_map">
+		<text>Map of the Zone</text>
+	</string>
+	<string id="la01_escape">
+		<text>Cordon</text>
+	</string>
+	<string id="la02_garbage">
+		<text>Garbage</text>
+	</string>
+	<string id="la03_agroprom">
+		<text>Agroprom Research Ins.</text>
+	</string>
+	<string id="la04_darkdolina">
+		<text>Dark Valley</text>
+	</string>
+	<string id="la04u_darklab">
+		<text>Lab X-18</text>
+	</string>
+	<string id="la05_bar_rostok">
+		<text>Rostok Factory</text>
+	</string>
+	<string id="la06_yantar">
+		<text>Lake Yantar</text>
+	</string>
+	<string id="la07_military">
+		<text>Army Warehouses</text>
+	</string>
+	<string id="la08_deadcity">
+		<text>Dead City</text>
+	</string>
+	<string id="la09_swamp">
+		<text>Great Swamps</text>
+	</string>
+	<string id="la10_radar">
+		<text>Radar</text>
+	</string>
+	<string id="la10u_bunker">
+		<text>Lab X-10</text>
+	</string>
+	<string id="la11_pripyat">
+		<text>Pripyat City</text>
+	</string>
+	<string id="la12_stancia">
+		<text>V.I. Lenin ChNPP</text>
+	</string>
+	<string id="la12u_sarcofag">
+		<text>NPP Sarcophagus</text>
+	</string>
+	<string id="la13_generators">
+		<text>Generators</text>
+	</string>
+	<string id="la13u_oso">
+		<text>O-Consciousness Bunker</text>
+	</string>
+	<string id="la13u_warlab">
+		<text>Lab X-2</text>
+	</string>
+	<string id="la14_rostok_factory">
+		<text>Metallurgical plant</text>
+	</string>
+	<string id="la14u_secret_lab">
+		<text>Lab X-14</text>
+	</string>
+	<string id="la15_darkscape">
+		<text>Darkscape</text>
+	</string>
+	<string id="la16_lost_factory">
+		<text>Concrete Factory</text>
+	</string>
+	<string id="la16u_labx16">
+		<text>Lab X-16</text>
+	</string>
+	<string id="la17_outskirts">
+		<text>Pripyat Outskirts</text>
+	</string>
+	<string id="la17u_labx7">
+		<text>Lab X-7</text>
+	</string>
+	<string id="la18_damned">
+		<text>Pripyat Undergrounds</text>
+	</string>
+	<string id="la19_country">
+		<text>North Hills</text>
+	</string>
+	<string id="la20_forgotten">
+		<text>Construction Site</text>
+	</string>
+	<string id="la21_generators_2">
+		<text>Unknown Area</text>
+	</string>
+	<string id="la22_forest">
+		<text>Forest</text>
+	</string>
+	<string id="la23_oldroad">
+		<text>Old Road</text>
+	</string>
+	
+<!--Level changer tips-->
+
+	<string id="to_la01_escape">
+		<text>To Cordon</text>
+	</string>
+	<string id="to_la02_garbage">
+		<text>To Garbage</text>
+	</string>
+	<string id="to_la03_agroprom">
+		<text>To Agroprom Research Ins.</text>
+	</string>
+	<string id="to_la04_darkdolina">
+		<text>To Dark Valley</text>
+	</string>
+	<string id="to_la04u_darklab">
+		<text>To Lab X-18</text>
+	</string>
+	<string id="to_la05_bar_rostok">
+		<text>To Rostok factory.</text>
+	</string>
+	<string id="to_la06_yantar">
+		<text>To Yantar</text>
+	</string>
+	<string id="to_la07_military">
+		<text>To Army Warehouses</text>
+	</string>
+	<string id="to_la08_deadcity">
+		<text>To Dead City</text>
+	</string>
+	<string id="to_la09_swamp">
+		<text>To Swamps</text>
+	</string>
+	<string id="to_la10_radar">
+		<text>To Radar</text>
+	</string>
+	<string id="to_la10u_bunker">
+		<text>To Lab X-10</text>
+	</string>
+	<string id="to_la11_pripyat">
+		<text>To Pripyat City</text>
+	</string>
+	<string id="to_la12_stancia">
+		<text>To V.I. Lenin ChNPP</text>
+	</string>
+	<string id="to_la12u_sarcofag">
+		<text>To NPP Sarcophagus</text>
+	</string>
+	<string id="to_la13_generators">
+		<text>To Generators</text>
+	</string>
+	<string id="to_la13u_warlab">
+		<text>To Lab X-2</text>
+	</string>
+	<string id="to_la14_rostok_factory">
+		<text>To Metallurgical Plant</text>
+	</string>
+	<string id="to_la14u_secret_lab">
+		<text>To Lab X-14</text>
+	</string>
+	<string id="to_la15_darkscape">
+		<text>To Darkscape</text>
+	</string>
+	<string id="to_la16_lost_factory">
+		<text>To Concrete Factory</text>
+	</string>
+	<string id="to_la16u_labx16">
+		<text>To Lab X-16</text>
+	</string>
+	<string id="to_la17_outskirts">
+		<text>To Pripyat Outskirts</text>
+	</string>
+	<string id="to_la17u_labx7">
+		<text>To Lab X-7</text>
+	</string>
+	<string id="to_la18_damned">
+		<text>To Pripyat Undergrounds</text>
+	</string>
+	<string id="to_la19_country">
+		<text>To North Hills</text>
+	</string>
+	<string id="to_la20_forgotten">
+		<text>To Construction Site</text>
+	</string>
+	<string id="to_la22_forest">
+		<text>To Forest</text>
+	</string>
+	<string id="to_la23_oldroad">
+		<text>To Old Road</text>
+	</string>
+	
+<!--Buttons-->
+	
+	<string id="Btn_Cancel">
+		<text>Cancel</text>
+	</string>
+	<string id="Btn_No">
+		<text>No</text>
+	</string>
+	<string id="Btn_OK">
+		<text>OK</text>
+	</string>
+	<string id="Btn_Yes">
+		<text>Yes</text>
+	</string>
+	
+<!--Trading-->
+	
+	<string id="ui_st_price">
+		<text>Price</text>
+	</string>
+	<string id="ui_st_opponent_items">
+		<text>Items to sell</text>
+	</string>
+	<string id="ui_st_buy_items">
+		<text>Items to buy</text>
+	</string>
+
+	<string id="ui_st_currency">
+		<text>Ru</text>
+	</string>
+</string_table>

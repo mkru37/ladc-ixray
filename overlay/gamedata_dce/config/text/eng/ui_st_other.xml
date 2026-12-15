@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+
+	<string id="anom_zone_spot_text">
+		<text>Anomalous zone</text>
+	</string>
+	<string id="anom_zone_spot_tip">
+		<text>Anomalous zone marked on the map.</text>
+	</string>
+	<string id="ui_st_btn_cancel">
+		<text>Cancel</text>
+	</string>
+	<string id="ui_st_btn_no">
+		<text>No</text>
+	</string>
+	<string id="ui_st_btn_ok">
+		<text>OK</text>
+	</string>
+	<string id="ui_st_btn_yes">
+		<text>Yes</text>
+	</string>
+	
+	<string id="ui_st_secs">
+		<text>sec.</text>
+	</string>
+	<string id="ui_st_mins">
+		<text>mins</text>
+	</string>
+	<string id="ui_st_hours">
+		<text>hr.</text>
+	</string>
+	<string id="ui_st_days">
+		<text>days</text>
+	</string>
+	<string id="ui_st_months">
+		<text>months</text>
+	</string>
+	
+	<string id="ui_st_error">
+		<text>Error</text>
+	</string>
+	<string id="ui_st_file_exist_owerwrite_q">
+		<text>A file with this name already exists. Would you like to overwrite it?</text>
+	</string>
+	<string id="ui_st_file_name_is_empty">
+		<text>The file name is empty.</text>
+	</string>
+	
+	<string id="st_items">
+		<text>Items</text>
+	</string>
+	<string id="ui_st_trade">
+		<text>Trade</text>
+	</string>
+	<string id="ui_st_leave">
+		<text>Leave</text>
+	</string>	
+	<string id="ui_st_params">
+		<text>Parameters</text>
+	</string>
+	<string id="ui_st_repair_new">
+        <text>Repair</text>
+    </string>
+	<string id="ui_st_take_all">
+		<text>Take All</text>
+	</string>	
+	<string id="ui_take_all_hint">
+		<text>Press (Shift) to take all</text>
+	</string>
+	<string id="ui_st_time_remains">
+		<text>Remaining</text>
+	</string>
+	
+	<string id="ui_st_your_items">
+		<text>Your items</text>
+	</string>
+<!--Load Game screen-->
+	<string id="st_level">
+		<text>Level</text>
+	</string>
+	<string id="st_time">
+		<text>Time</text>
+	</string>
+	<string id="st_health">
+		<text>Health</text>
+	</string>
+<!--Loading screen-->
+	<string id="st_opening_stream">
+		<text>Opening stream</text>
+	</string>
+	<string id="st_loading_cform">
+		<text>Loading CFORM</text>
+	</string>
+	<string id="st_loading_hud">
+		<text>Loading UI</text>
+	</string>
+	<string id="st_prefetching_objects">
+		<text>Prefetching objects</text>
+	</string>
+	<string id="st_creating_new_game">
+		<text>Creating new game</text>
+	</string>
+	<string id="st_loading_alife_simulator">
+		<text>Loading A-Life simulator</text>
+	</string>
+	<string id="st_server_connecting">
+		<text>Connecting</text>
+	</string>
+	<string id="st_loading_saved_game">
+		<text>Loading saved game</text>
+	</string>
+	<string id="st_loading_ai_objects">
+		<text>Loading AI objects</text>
+	</string>
+	<string id="st_client_connecting_to">
+		<text>CLIENT: Connecting to</text>
+	</string>
+	<string id="st_client_spawning">
+		<text>Spawning objects</text>
+	</string>
+	<string id="st_loading_textures">
+		<text>Loading textures</text>
+	</string>
+	<string id="st_client_synchronising">
+		<text>Synchronizing game resources</text>
+	</string>
+	<string id="st_loading_data">
+		<text>Restarting A-Life simulator</text>
+	</string>
+	<string id="st_server_starting">
+		<text>Starting</text>
+	</string>
+	<string id="st_loading_shaders">
+		<text>Loading shaders</text>
+	</string>
+	<string id="st_loading_geometry">
+		<text>Loading geometry</text>
+	</string>
+	<string id="st_loading_spatial_db">
+		<text>Loading spatial-DB</text>
+	</string>
+	<string id="st_loading_details">
+		<text>Loading details</text>
+	</string>
+	<string id="st_loading_sectors_portals">
+		<text>Loading sectors & portals</text>
+	</string>
+	<string id="st_tx_loading_sync">
+		<text>Thread synchronization</text>
+	</string>
+
+	<string id="st_press_any_key">
+		<text>Press any key</text>
+	</string>
+<!--No idea; perhaps MP settings-->
+	<string id="st_video">
+		<text>Video</text>
+	</string>
+	<string id="st_audio">
+		<text>Sound</text>
+	</string>
+	<string id="st_game">
+		<text>Game</text>
+	</string>
+	<string id="st_controll">
+		<text>Controls</text>
+	</string>
+	<!-- #+# LA -->
+	<string id="warn_code_attention">
+		<text>Attention: an error has been registered in assembly codes. It is recommended to save the game and send the file along with the log file to Lost Alpha DC developers.</text>
+	</string>
+	<string id="warn_cheat_attention">
+		<text>Attention: a codes violation has been registered. It is recommended to reinstall the game.</text>
+	</string>
+	<string id="warn_ver_attention">
+		<text>Attention: incorrect game installation registered. We recommend to validate the installation or reinstall the game.</text>
+	</string>
+	<string id="warn_set_attention">
+		<text>Attention: the game setup error has been registered. It is necessary to reinstall game.</text>
+	</string>
+	<string id="info_dll_attention">
+		<text>Attention: a weapon requires a modified xrGame library to have a controllable zoom.</text>
+	</string>
+	<!--  -->
+	<string id="warn_load_attention">
+		<text>Attention: the data from the saved game is damaged. It is recommended to interrupt the game process and continue from the last correct save.</text>
+	</string>
+	<string id="sav_warn_note">
+		<text>Attention: the number of saved data can exceed the expected limit. Delete unneeded saved games and try again.</text>
+	</string>
+	<string id="sav_warn_attention_0">
+		<text>Attention: buffer overflow! Deal with the current tasks and don't take any new ones!</text>
+	</string>
+	<string id="sav_warn_attention">
+		<text>Attention: buffer overflow! Deal with the current tasks and don't take any new ones; sell unneeded equipment and attempt to save again.</text>
+	</string>
+	<string id="sav_warn_critical">
+		<text>Attention: buffer overflow! It is recommended to load a previous save.</text>
+	</string>
+	<!--Something-->
+	<string id="switch_off">
+	    <text>Switch off</text>
+    </string>
+    <string id="switch_on">
+	    <text>Switch on</text>
+	</string>
+    <string id="tip_box_unknown">
+	    <text>Combination unknown.</text>
+    </string>
+
+	<!--Ammo-->
+	<string id="st_stat_box_size">
+		<text>Box size</text>
+	</string>
+	<string id="st_stat_buck_shot">
+		<text>Buck shots</text>
+	</string>
+	<string id="st_stat_k_air_resistance">
+		<text>Air resistance</text>
+	</string>
+	<string id="st_stat_k_disp">
+		<text>Dispersion</text>
+	</string>
+	<string id="st_stat_k_dist">
+		<text>Distance</text>
+	</string>
+	<string id="st_stat_k_speed">
+		<text>Bullet speed</text>
+	</string>
+	<string id="st_stat_k_impulse">
+		<text>Impulse</text>
+	</string>
+	<string id="st_stat_k_hit">
+		<text>Damage</text>
+	</string>
+	
+	<string id="st_blowout_timer_header">
+		<text>Blowout</text>
+	</string>
+	<string id="st_psistorm_timer_header">
+		<text>Psi-storm</text>
+	</string>
+
+	<!--Outfits-->
+	<string id="st_power_loss">
+		<text>Stamina drain</text>
+	</string>
+	<string id="st_power_loss_null">
+		<text>null</text>
+	</string>
+	<string id="st_power_loss_min">
+		<text>minimal</text>
+	</string>
+	<string id="st_power_loss_low">
+		<text>low</text>
+	</string>
+	<string id="st_power_loss_med">
+		<text>medium</text>
+	</string>
+	<string id="st_power_loss_high">
+		<text>high</text>
+	</string>
+	<string id="st_power_loss_max">
+		<text>maximal</text>
+	</string>
+	<string id="st_run_coef">
+		<text>Movement speed</text>
+	</string>
+	<string id="st_run_coef_min">
+		<text>extremely low</text>
+	</string>
+	<string id="st_run_coef_vlow">
+		<text>very low</text>
+	</string>
+	<string id="st_run_coef_low">
+		<text>low</text>
+	</string>
+	<string id="st_run_coef_med">
+		<text>medium</text>
+	</string>
+	<string id="st_run_coef_high">
+		<text>high</text>
+	</string>
+	<string id="st_run_coef_up">
+		<text>increased</text>
+	</string>
+	<string id="st_jump_coef_low">
+		<text>Reduced jump height</text>
+	</string>
+	<string id="st_jump_coef_high">
+		<text>Increased jump height</text>
+	</string>
+	<string id="st_jump_coef_max">
+		<text>Significantly increased jump height</text>
+	</string>
+	<string id="st_det_is_upgradeble_true">
+		<text>Device can be upgraded</text>
+	</string>
+	<string id="st_det_is_upgradeble_false">
+		<text>Device can not be upgraded</text>
+	</string>
+
+</string_table>

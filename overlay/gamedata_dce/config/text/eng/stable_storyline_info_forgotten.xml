@@ -1,0 +1,15 @@
+	<string id="dolg_mutants_task_text">
+		<text>Some soldiers got separated from the Duty squad sent to the Construction Site, and I need to find them. Let's just hope the guys are still breathing...</text>
+	</string>
+	<string id="forg_tools_task_text">
+		<text>The trader Alex from the Construction Site will share the password needed to get to the local Merc base if I bring him some stuff so he can repair his radio: a box of transistors, and a pack of nuts. I think I should look for these things in the vicinities.</text>
+	</string>
+	<string id="fuel_task_text">
+		<text>The Construction Site trader wants a fuel stash to be destroyed so that it doesn't get into the wrong hands. I have a feeling it has more to do with supply and demand prices than anything else...</text>
+	</string>
+	<string id="mill_gauss_text"> 
+		<text>Spider, a mercenary merchant from the Construction Site, wants me to steal a secret weapon called the M1 Gauss Cannon from a barge in the Dark Hollow. He obviously can afford such a thing - and even an extra penny would not hurt me...</text>
+	</string>
+	<string id="mill_gauss_box_text"> 
+		<text>The next task from the Spider: you need to find some kind of “Gauss box”, which is located at one of the Monolith bases. Apparently, we are talking about the one on the Radar, next to the antennas, so it’s worth a visit there and pick up the little thing that our dealer needs.</text>
+	</string>

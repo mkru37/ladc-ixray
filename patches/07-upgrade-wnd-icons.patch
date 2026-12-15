@@ -1,0 +1,109 @@
+diff --git a/src/xrGame/ui/UIInventoryUpgradeWnd.cpp b/src/xrGame/ui/UIInventoryUpgradeWnd.cpp
+index 797c5f5a84..93ee38bd32 100644
+--- a/src/xrGame/ui/UIInventoryUpgradeWnd.cpp
++++ b/src/xrGame/ui/UIInventoryUpgradeWnd.cpp
+@@ -32,6 +32,7 @@
+ #include "../../xrUI/UIHelper.h"
+ #include "../../xrUI/ui_defs.h"
+ #include "../../xrUI/UICursor.h"
++#include "../../xrUI/UITextureMaster.h"
+ #include "../Weapon.h"
+ #include "../WeaponRPG7.h"
+ #include "../CustomOutfit.h"
+@@ -149,19 +150,48 @@ void CUIInventoryUpgradeWnd::InitInventory(CUICellItem* cellItem, bool can_upgra
+ 	if (m_item != nullptr && m_inv_item != nullptr)
+ 	{
+ 		bool is_shader = false;
++		bool use_master_texture = false;
++		const char* fallback_master_tex = nullptr;
++		bool use_equipment_fallback = false;
++
++		auto try_upgrade_fallback = [&](const char* dds_path)
++		{
++			string_path tmp;
++			if (upgrIconsTexture != nullptr || FS.exist(tmp, _game_textures_, dds_path))
++				return false;
++
++			const char* upgrIcon = READ_IF_EXISTS(pSettings, r_string, m_inv_item->m_section_id, "upgr_icon", nullptr);
++			if (upgrIcon && CUITextureMaster::ItemExist(upgrIcon))
++			{
++				use_master_texture = true;
++				fallback_master_tex = upgrIcon;
++				return true;
++			}
++
++			m_item->SetShader(GetEquipmentIconsShader(m_inv_item->IconsTexture.c_str()));
++			use_equipment_fallback = true;
++			return true;
++		};
++
+ 		if (m_inv_item->cast_weapon())
+ 		{
+ 			is_shader = true;
+-			m_item->SetShader(GetWeaponUpgradeIconsShader(upgrIconsTexture));
+ 			if (m_inv_item->cast_weapon_rpg7())
+ 			{
+-				m_item->SetShader(GetOutfitUpgradeIconsShader(upgrIconsTexture));
++				if (!try_upgrade_fallback("ui\\ui_actor_armor.dds"))
++					m_item->SetShader(GetOutfitUpgradeIconsShader(upgrIconsTexture));
++			}
++			else
++			{
++				if (!try_upgrade_fallback("ui\\ui_actor_weapons.dds"))
++					m_item->SetShader(GetWeaponUpgradeIconsShader(upgrIconsTexture));
+ 			}
+ 		}
+ 		else if (m_inv_item->cast_outfit() || m_inv_item->cast_helmet())
+ 		{
+ 			is_shader = true;
+-			m_item->SetShader(GetOutfitUpgradeIconsShader(upgrIconsTexture));
++			if (!try_upgrade_fallback("ui\\ui_actor_armor.dds"))
++				m_item->SetShader(GetOutfitUpgradeIconsShader(upgrIconsTexture));
+ 		}
+ 
+ 		InventoryIconParams icons_struct = GetInventoryIconParams(m_inv_item->m_section_id.c_str());
+@@ -183,15 +213,37 @@ void CUIInventoryUpgradeWnd::InitInventory(CUICellItem* cellItem, bool can_upgra
+ 
+ 		if (is_shader)
+ 		{
+-			Irect item_upgrade_grid_rect = m_inv_item->GetUpgrIconRect();
+-			Frect texture_rect;
+-			texture_rect.lt.set(item_upgrade_grid_rect.x1, item_upgrade_grid_rect.y1);
+-			texture_rect.rb.set(item_upgrade_grid_rect.x2, item_upgrade_grid_rect.y2);
+-			texture_rect.rb.add(texture_rect.lt);
+-			m_item->GetUIStaticItem().SetTextureRect(texture_rect);
++			Fvector2 v_r;
++			if (use_master_texture)
++			{
++				m_item->InitTexture(fallback_master_tex);
++				v_r.set(
++					CUITextureMaster::GetTextureWidth(fallback_master_tex),
++					CUITextureMaster::GetTextureHeight(fallback_master_tex));
++			}
++			else if (use_equipment_fallback)
++			{
++				Irect inv_grid = m_inv_item->GetInvGridRect();
++				const float scale = m_inv_item->ScaleIcon;
++				Frect texture_rect;
++				texture_rect.lt.set(inv_grid.x1 * INV_GRID_WIDTH(scale), inv_grid.y1 * INV_GRID_HEIGHT(scale));
++				texture_rect.rb.set(inv_grid.x2 * INV_GRID_WIDTH(scale), inv_grid.y2 * INV_GRID_HEIGHT(scale));
++				v_r.set(texture_rect.x2, texture_rect.y2);
++				texture_rect.rb.add(texture_rect.lt);
++				m_item->GetUIStaticItem().SetTextureRect(texture_rect);
++			}
++			else
++			{
++				Irect item_upgrade_grid_rect = m_inv_item->GetUpgrIconRect();
++				Frect texture_rect;
++				texture_rect.lt.set(item_upgrade_grid_rect.x1, item_upgrade_grid_rect.y1);
++				texture_rect.rb.set(item_upgrade_grid_rect.x2, item_upgrade_grid_rect.y2);
++				texture_rect.rb.add(texture_rect.lt);
++				m_item->GetUIStaticItem().SetTextureRect(texture_rect);
++				v_r.set(float(item_upgrade_grid_rect.x2), float(item_upgrade_grid_rect.y2));
++			}
+ 			m_item->TextureOn();
+ 			m_item->SetStretchTexture(true);
+-			Fvector2 v_r = Fvector2().set(item_upgrade_grid_rect.x2, item_upgrade_grid_rect.y2);
+ 			if (UI().is_widescreen())
+ 				v_r.x *= 0.8f;
+ 

@@ -1,0 +1,19 @@
+	<string id="meet_duty_text">
+		<text>I got to the metallurgical plant; Now I need to meet the leader of the Debt group and offer my help to the guys.</text>
+	</string>	
+	<string id="duty_bloodsucker_task_text">
+		<text>There are casualties among Dima's guys: a few soldiers sent to the factory turf haven't returned since. I need to find their PDAs and kill whatever threat there is. I should also inspect their HQ while wearing a gas mask: the local scientists gassed it to help poison the occupants; they can also provide me a spare gas mask.</text>
+	</string>	
+	<string id="petrenko_get_key_text">
+		<text>Dima agreed to grant me Lab X-14 key provided that I'll eliminate the mutants nest located there. I can't say the beasts outside were hard to deal with, but who the hell knows what's going on underground...</text>
+	</string>
+	<string id="duty_kill_suckers_text">
+		<text>I must get rid of the Lab X-14 mutants nest to meet Dima's expectations, he gave me the key because of which.</text>
+	</string>
+	
+	<string id="rosf_safe_combination">
+		<text>Safe at the metallurgical plant</text>
+	</string>
+	<string id="rosf_safe_combination_text">
+		<text>Combination for safe at a metallurgical plant: 4-3-7.</text>
+	</string>

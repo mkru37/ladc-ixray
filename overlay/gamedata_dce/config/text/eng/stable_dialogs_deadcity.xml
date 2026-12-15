@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+
+<!-- meet with merc guard -->
+    
+    <string id="cit_entrance_guard_0">
+        <text>Halt, stalker! What's your business here?</text>
+    </string>
+    <string id="cit_entrance_guard_1">
+        <text>Sakharov sent me. Here's the pass he gave me.</text>
+    </string>
+    <string id="cit_entrance_guard_2">
+        <text>Hm, gimme that... Yeah, checks out. Move along.</text>
+    </string>
+    <string id="cit_entrance_guard_3">
+        <text>Good day then.</text>
+    </string>
+    <string id="cit_entrance_guard_4">
+        <text>Hey, wait a sec. C'mere for a moment. Haven't I heard your voice before? Do I know you?</text>
+    </string>
+    <string id="cit_entrance_guard_5">
+        <text>I... I certainly don't remember. Probably dejа vu on your part.</text>
+    </string>
+    <string id="cit_entrance_guard_6">
+        <text>Right. Whatever, move along, move along... The Captain has the package, go see him.</text>
+    </string>
+    <string id="cit_entrance_guard_7">
+        <text>OK, sure.</text>
+    </string>
+    
+<!-- meet with merc guard without yantar task -->
+    
+    <string id="cit_mercs_harsh_0">
+        <text>What the hell are you snooping around for? Buzz off, idiot!</text>
+    </string>
+    <string id="cit_mercs_harsh_1">
+        <text>I'll be going now.</text>
+    </string>
+    <string id="cit_stairs_guard_dialog_0">
+        <text>What do you want?</text>
+    </string>
+    <string id="cit_stairs_guard_dialog_1">
+        <text>Can I go through?</text>
+    </string>
+    <string id="cit_stairs_guard_dialog_2">
+        <text>This area is off-limits unless you've got business there. Be lucky you're still standing there in one piece, stalker.</text>
+    </string>
+    <string id="cit_stairs_guard_dialog_3">
+        <text>I'll keep in mind.</text>
+    </string>
+    
+<!-- meet sakharov informer -->
+    
+    <string id="cit_informer_dialog_0">
+        <text>So you're the scientists' erand boy, huh?</text>
+    </string>
+    <string id="cit_informer_dialog_1">
+        <text>That's right. I don't fancy it, but I've got my reasons. Now, let's get down to business.</text>
+    </string>
+    <string id="cit_informer_dialog_2">
+        <text>Hold on... Wait, you're - oh god, you're...! But you were gone for months!? Even that damn Doctor thought you were dead!</text>
+    </string>
+    <string id="cit_informer_dialog_3">
+        <text>What - what are you saying?</text>
+    </string>
+    
+<!-- meet doc in prison -->
+	<string id="cit_doctor_wait_1a">
+		<text>To open the door you need a key card. She's with the local mercenary leader.</text>
+	</string>
+	<string id="cit_doctor_wait_2a">
+		<text>Got it, I instantly.</text>
+	</string>
+    <string id="cit_doctor_wait_0">
+		<text>Strelok! I still can’t believe my eyes. How did you end up here? Thank you so much for saving me.</text>
+    </string>
+    <string id="cit_doctor_wait_1">
+		<text>Stop what? Which Strelok? My nickname is Marked One.</text>
+    </string>
+    <string id="cit_doctor_wait_2">
+		<text>Man, you ... you don’t remember anything? Do not remember me? Ghost, Fang?</text>
+    </string>
+    <string id="cit_doctor_wait_3">
+		<text>Oh, something all mixed up in my head ... How so? I’m looking for Strelok for a long time throughout the Zone.</text>
+    </string>
+    <string id="cit_doctor_wait_4">
+		<text>Friend. You are the Strelok (the shooter). And you and I are old friends. I hope the memory comes back to you. Or we will become friends again. You can go, I’ll figure it out myself. Thanks again for saving me. And be sure to come to me, I live in the northeast of the Great Swamps.</text>
+    </string>
+    <string id="cit_doctor_wait_5">
+		<text>It seems to me now I'm starting to remember something. Well, I really hope to regain my memory. And I’ll definitely come to you. I went.</text>
+	</string>
+	<string id="cit_doctor_wait_1c">
+		<text>You can go about your business, but I can handle it myself, don’t worry about me.</text>
+    </string>
+    
+<!-- meet army soldier after military raid -->
+
+    <string id="cit_army_harsh_0">
+        <text>Don't think we're doing this because we want to stalker! Get out before we bury you along with the mercs!</text>
+    </string>
+    <string id="cit_army_harsh_1">
+        <text>Thanks for the advice.</text>
+    </string>
+    
+<!-- meet colonel -->
+
+    <string id="cit_colonel_help_0">
+        <text>Strelok, things are a mess, but listen to me: the eggheads at Yantar were wondering what happened to you, but no worries, I'll send them a message to tell them everything is dandy. Do what you must, be careful out there and go back to them when you're done.</text>
+    </string>
+    <string id="cit_colonel_help_1">
+        <text>Yeah, I'll get to that.</text>
+    </string>
+    
+<!-- freedom -->
+
+	<string id="cit_freedom_dlg_0">
+		<text>Zdarova, stalker! Come in, have a seat</text>
+    </string>
+    <string id="cit_freedom_dlg_1">
+		<text>Thanks for the invitation.</text>
+    </string>
+	
+</string_table>

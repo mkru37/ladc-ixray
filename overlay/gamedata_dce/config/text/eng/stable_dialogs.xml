@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="actor_break_dialog_0">
+		<text>See you!</text>
+	</string>
+	<string id="actor_help_wounded_0">
+		<text>Are you alright?</text>
+	</string>
+	<string id="actor_help_wounded_1">
+		<text>I'm hurt damn it, don't you see that? I need a medkit or at least a bandage.</text>
+	</string>
+	<string id="actor_help_wounded_11">
+		<text>Here, take this medkit.</text>
+	</string>
+	<string id="actor_help_wounded_111">
+		<text>Thanks bro, I won't forget it.</text>
+	</string>
+	<string id="actor_help_wounded_12">
+		<text>Here, take this bandage.</text>
+	</string>
+	<string id="actor_help_wounded_13">
+		<text>Sorry, I don't have any.</text>
+	</string>
+	<string id="actor_help_wounded_131">
+		<text>So how do you go around the Zone then? What if you're infected or something? You won't even be able to heal yourself!</text>
+	</string>
+	<string id="actor_help_wounded_14">
+		<text>Sorry man. But if I give you mine I won't have any left for myself.</text>
+	</string>
+	<string id="actor_help_wounded_141">
+		<text>It's your business, but it doesn't do you any good.</text>
+	</string>
+	<string id="hello_dialog_wounded_friend">
+		<text>Please give me a medkit, friend!</text>
+	</string>
+	<string id="hello_dialog_friend">
+		<text>Hey friend!</text>
+	</string>
+	<string id="hello_dialog_wounded_neutral">
+		<text>Help me out, would you?</text>
+	</string>
+	<string id="hello_dialog_neutral">
+		<text>Hey.</text>
+	</string>
+	<string id="hello_dialog_wounded_enemy">
+		<text>Ahh, help! Please, man...</text>
+	</string>
+	<string id="hello_dialog_enemy">
+		<text>What do you want?</text>
+	</string>
+	
+<!-- trans-arts mutation -->
+
+	<string id="dm_mutation_tutorial_01">
+		<text>I heard something about artefact experiments here...</text>
+	</string>
+	<string id="dm_mutation_tutorial_02">
+		<text>Yeah, I am working on a process called "transmutation." To merge artefacts you need a specific hand-held scanner, free of any radiation. The scanner will allow you to merge artifacts... or "Artifact Merging." Basically, this device will mix the components you put into it and produce a new chemical compound. That chemical compound will then be exposed to sonic sound on specific frequencies. Finally, ultraviolet rays will cover the substance's surface... oh, what am I talking about? All will be fine friend... do you want to buy some recipes for merging?</text>
+	</string>
+	<string id="dm_mutation_tutorial_03">
+		<text>I will be happy if it doesn't blow up in my hands.</text>
+	</string>
+	<string id="dm_mutation_tutorial_04">
+		<text>I took all possible precautions. Just don't try to mix this stuff yourself without my data and you will be fine.</text>
+	</string>
+
+	<string id="dm_mutation_recipes_0">
+		<text>Do you have any recipes for artefact merging?</text>
+	</string>
+	<string id="dm_mutation_recipes_1">
+		<text>Yeah, many of them. Of course, use them at your own risk because they are not certified.</text>
+	</string>
+	<string id="dm_mutation_recipes_no">
+		<text>Nothing for now, maybe will be later.</text>
+	</string>
+	<string id="dm_mutation_recipes_no2">
+		<text>Too expensive for me, maybe next time.</text>
+	</string>
+	
+	<string id="dm_mutation_recipes_done">
+		<text>Ok, great choice! But remember, the chance of success is very low! Approximately 3 to 2.</text>
+	</string>
+	<string id="dm_mutation_compass_recipe">
+		<text>"Compass": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_ice_recipe">
+		<text>"Snowflake": 4000 rubles.</text>
+	</string>
+	<string id="dm_mutation_baloon_recipe">
+		<text>"Bubble": 5000 rubles.</text>
+	</string>
+	<string id="dm_mutation_bouquet_recipe">
+		<text>"Bouquet": 3500 rubles.</text>
+	</string>
+	<string id="dm_mutation_glass_recipe">
+		<text>"Glass": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_rock_recipe">
+		<text>"Rock": 4000 rubles.</text>
+	</string>
+	<string id="dm_mutation_liver_recipe">
+		<text>"Liver": 4000 rubles.</text>
+	</string>
+	<string id="dm_mutation_cuttlefish_recipe">
+		<text>"Cuttlefish": 5000 rubles.</text>
+	</string>
+	<string id="dm_mutation_mercury_ball_recipe">
+		<text>"Mercuryball": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_discharge_recipe">
+		<text>"Discharge": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_gold_beads_recipe">
+		<text>"Gold Beads": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_crystal_recipe">
+		<text>"Crystal": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_brown_beads_recipe">
+		<text>"Brown Beads": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_pupil_recipe">
+		<text>"Pupil": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_dummy_recipe">
+		<text>"Shell": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_pelicle_recipe">
+		<text>"Pellicle": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_spring_recipe">
+		<text>"Spring": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_lightning_recipe">
+		<text>"Lightning": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_fungus_recipe">
+		<text>"Toadstool": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_gold_fish_recipe">
+		<text>"Goldfish": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_green_beads_recipe">
+		<text>"Green Beads": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_blue_beads_recipe">
+		<text>"Blue Beads": 6000 rubles.</text>
+	</string>
+	<string id="dm_mutation_chestnut_recipe">
+		<text>"Chestnut": 6000 rubles.</text>
+	</string>
+	
+<!--Repair things-->
+
+	<string id="dm_perform_fix_0">
+		<text>I heard you're able to repair things...</text>
+	</string>
+	<string id="dm_perform_fix_1">
+		<text>Right! Do you need some things to be repaired?</text>
+	</string>
+	<string id="dm_perform_fix_2">
+		<text>Yeah, I do have a few things which need tweaking.</text>
+	</string>
+	<string id="dm_perform_fix_3">
+		<text>No, everything is fine.</text>
+	</string>
+	<string id="dm_perform_fix_ivancov_0">
+		<text>Can you tweak something for me?</text>
+	</string>
+	<string id="dm_perform_fix_ivancov_1">
+		<text>Yes! I've waited so long just to hear you say that.</text>
+	</string>
+	<string id="dm_perform_fix_ivancov_2">
+		<text>A couple of things needs tweaking...</text>
+	</string>
+	
+<!--Buy vehicle-->
+
+	<string id="dm_vehicle_purchase_0">
+		<text>I'm looking for a vehicle to buy. Do you sell them?</text>
+	</string>
+	<string id="dm_vehicle_purchase_1">
+		<text>Sure! What vehicle do you want?</text>
+	</string>
+	<string id="dm_vehicle_purchase_11">
+		<text>You already own a vehicle, don't be greedy!</text>
+	</string>
+	<string id="dm_vehicle_purchase_111">
+		<text>Alright, I'll be back later.</text>
+	</string>
+	<string id="dm_vehicle_purchase_2">
+		<text>Lada - 35 000 rubles.</text>
+	</string>
+	<string id="dm_vehicle_purchase_21">
+		<text>Here are its stats:</text>
+	</string>
+	<string id="dm_vehicle_purchase_17">
+		<text>Sorry... but you don't have enough money.</text>
+	</string>
+	<string id="dm_vehicle_purchase_16">
+		<text>Nothing, I'm good for now...</text>
+	</string>
+	<string id="dm_vehicle_purchase_3">
+		<text>Green Niva - 75 000 rubles.</text>
+	</string>
+	<string id="dm_vehicle_purchase_4">
+		<text>White Niva - 75 000 rubles.</text>
+	</string>
+	<string id="dm_vehicle_purchase_5">
+		<text>UAZ - 75 000 rubles.</text>
+	</string>
+	<string id="dm_vehicle_purchase_6">
+		<text>Tractor - 18 000 rubles.</text>
+	</string>
+	<string id="dm_vehicle_purchase_7">
+		<text>ZAZ - 18 000 rubles.</text>
+	</string>
+	<string id="dm_vehicle_purchase_8">
+		<text>Moskvich Cabriolet - 35 000 rubles.</text>
+	</string>
+	<string id="dm_vehicle_purchase_9">
+		<text>Moskvich - 35 000 rubles.</text>
+	</string>
+	<string id="dm_vehicle_purchase_12">
+		<text>Lada Cabriolet - 35 000 rubles.</text>
+	</string>
+	<string id="dm_vehicle_purchase_13">
+		<text>RAF truck - 120 000 rubles.</text>
+	</string>
+	<string id="dm_vehicle_purchase_14">
+		<text>Kamaz truck - 250 000 rubles.</text>
+	</string>
+	<string id="dm_vehicle_purchase_15">
+		<text>BTR-70 - 500 000 rubles.</text>
+	</string>
+
+<!-- Ask random stalkers about Garik -->
+
+	<string id="general_about_garik_0">
+		<text>Hey, have you seen Garik?</text>
+	</string>
+	<string id="general_about_garik_1">
+		<text>Who? Um... no, I haven't.</text>
+	</string>
+	<string id="general_about_garik_2">
+		<text>I see, thanks.</text>
+	</string>
+	
+<!-- Guides -->
+
+	<string id="guider_dialog_0">
+	    <text>I need to go somewhere, and you seem experienced and well-armed enough. So is there any chance you'd like to join me?</text>
+	</string>
+	<string id="guider_dialog_1">
+	    <text>It depends on the destination.</text>
+	</string>
+	<string id="guider_dialog_zone_south">
+	    <text>To the south of the Zone.</text>
+	</string>
+	<string id="guider_dialog_zone_mid">
+	    <text>To the center of the Zone.</text>
+	</string>
+	<string id="guider_dialog_zone_north">
+	    <text>To the north of the Zone.</text>
+	</string>
+	<string id="guider_dialog_ask_level">
+	    <text>Where exactly?</text>
+	</string>
+
+	<string id="guider_dialog_esc">
+	    <text>To the Cordon.</text>
+	</string>
+	<string id="guider_dialog_gar">
+	    <text>To Garbage.</text>
+	</string>
+	<string id="guider_dialog_agro">
+	    <text>To the Agroprom Institute.</text>
+	</string>
+	<string id="guider_dialog_rosf">
+	    <text>To the Great Metal Factory.</text>
+	</string>
+	<string id="guider_dialog_darkval">
+	    <text>To the Dark Valley.</text>
+	</string>
+	    <string id="guider_dialog_darkhol">
+	    <text>To the Dark Hollow.</text>
+	</string>
+
+	<string id="guider_dialog_bar">
+	    <text>To the Bar.</text>
+	</string>
+	<string id="guider_dialog_yan">
+	    <text>To Yantar.</text>
+	</string>
+	<string id="guider_dialog_mil">
+	    <text>To the Army Warehouses.</text>
+	</string>
+	<string id="guider_dialog_city">
+	    <text>To Dead City.</text>
+	</string>
+	<string id="guider_dialog_forg">
+	    <text>To the construction site.</text>
+	</string>
+	<string id="guider_dialog_forest">
+	    <text>To The Forest.</text>
+	</string>
+
+	<string id="guider_dialog_swamp">
+	    <text>To The Swamps.</text>
+	</string>
+	<string id="guider_dialog_out">
+	    <text>To Dark Scape.</text>
+	</string>
+	<string id="guider_dialog_lost">
+	    <text>To the Lost Factory.</text>
+	</string>
+	<string id="guider_dialog_old">
+	    <text>To the Old Road</text>
+	</string>
+	<string id="guider_dialog_rad">
+	    <text>To "Radar".</text>
+	</string>
+	<string id="guider_dialog_hills">
+	    <text>To North Hills.</text>
+	</string>
+
+	<string id="guider_dialog_yes">
+	    <text>Well, it's a deal then, but I need:</text>
+	</string>	
+	<string id="guider_dialog_no">
+	    <text>No, I don't wanna go there. You see, they say it's dangerous there now, so take my advice and don't go in that direction either.</text>
+	</string>
+	<string id="guider_dialog_ok">
+	    <text>Okay, take your money. Check your gear and let's go.</text>
+	</string>
+	<string id="guider_dialog_at">
+	    <text>You know, I changed my mind. Maybe another time.</text>
+	</string>
+	<string id="guider_dialog_asyouwish">
+	    <text>Well, as you wish. Just means I have to tramp alone.</text>
+	</string>
+	<string id="guider_dialog_no_pre">
+	    <text>There's a blowout coming, so I won't go anywhere now.</text>
+	</string>	
+	<string id="guider_dialog_no_blow">
+	    <text>Are you crazy?! Blowout is striking. Don't even think about leaving the hiding place.</text>
+	</string>
+	<string id="guider_dialog_no_after">
+	    <text>I wouldn't just go after the blowout. Let's wait a bit?</text>
+	</string>
+	<string id="guider_dialog_no_else">
+	    <text>I have a bad feeling we shouldn't go out now. Do you understand me?</text>
+	</string>
+	<string id="guider_dialog_youreright">
+	    <text>Yeah, you right, now is not the time.</text>
+	</string>
+</string_table>

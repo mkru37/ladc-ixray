@@ -1,0 +1,54 @@
+	<string id="esc_blockpost_leader">
+		<text>Outpost Commander</text>
+	</string>
+	<string id="esc_case">
+		<text>Case with Documents</text>
+	</string>
+	<string id="esc_contact_location">
+		<text>Contact's Location</text>
+	</string>
+	<string id="esc_factory">
+		<text>Old Factory</text>
+	</string>
+	<string id="esc_factory_bandits">
+		<text>Bandits at the Factory</text>
+	</string>
+	<string id="esc_factory_maddog">
+		<text>Fallen Comrade</text>
+	</string>
+	<string id="esc_fox">
+		<text>Fox</text>
+	</string>
+	<string id="esc_nimble">
+		<text>Nimble</text>
+	</string>
+	<string id="esc_nimble_item_1">
+		<text>Groza for Nimble</text>
+	</string>
+	<string id="esc_nimble_item_2">
+		<text>Colt for Nimble</text>
+	</string>
+	<string id="esc_nimble_item_3">
+		<text>Scientific Suit for Nimble</text>
+	</string>
+	<string id="esc_petruha">
+		<text>Petruha</text>
+	</string>
+	<string id="esc_proverb">
+		<text>Proverb</text>
+	</string>
+	<string id="esc_sin_house">
+		<text>Sin House</text>
+	</string>
+	<string id="esc_trader">
+		<text>Trader</text>
+	</string>
+	<string id="esc_tutorial_artefact">
+		<text>Artifact</text>
+	</string>
+	<string id="esc_tutorial_box">
+		<text>Equipment Box</text>
+	</string>
+	<string id="esc_wolf">
+		<text>Wolf</text>
+	</string>

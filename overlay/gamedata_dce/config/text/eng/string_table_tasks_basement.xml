@@ -1,0 +1,12 @@
+	<string id="bas_disable_device_title">
+		<text>Disable the facility</text>
+	</string>
+	<string id="bas_disable_device_1">
+		<text>Get through the security system</text>
+	</string>
+	<string id="bas_disable_device_2"> <!-- bas_disable_eathquake_generator_title -->
+		<text>Disable the installation device</text>
+	</string>
+	<string id="bas_disable_device_3"> <!-- bas_speak_to_veronin -->
+		<text>Speak to Lukash</text>
+	</string>

@@ -1,0 +1,49 @@
+	<string id="sakharov_talk_text">
+		<text>Sidorovich sent me to Yantar: he said that local scientists can help me fix my PDA, which should help me find Strelok faster.... I don’t really understand what benefit he has from this, so I’m pretty sure: all this is for laughs, and the fat bastard is sitting in his doghouse and laughing at me ... On the other hand, there’s someone who will help me get to the North, these are scientists.</text>
+	</string>
+	<string id="sakharov_after_duty_talk_text">
+		<text>Comrade General sent me to Yantar saying the local scientists could use some help. Since us, Duty, want to destroy the Zone and so do them - I surely will help.</text>
+	</string>
+	<string id="scientist_package_text">
+		<text>The head of the Yantar scientific laboratory, Professor Sakharov, offered me a job: I need to go to a nearby town, find the missing stalker alive or dead, and pick up a parcel with some samples from him. Why - I don’t know, but I have some bad feeling about it ... however, I don’t get used to it. In return, Sakharov will fix my PDA and help build a device to break through the Radar.</text>
+	</string>
+	<string id="scientist_parts_text">
+		<text>Sakharov said that he did not have enough components for a psi helmet, but you can try to assemble it from the henchmen. Some parts still need to search. He sent me into the dungeons to find a coil of copper wire; what, interestingly, will happen next?</text>
+	</string>
+	<string id="meet_doc_text">
+		<text>Well, there’s no need to look for a Strelka anymore - but somehow I need to break through to the North, I feel it. I need to meet the Doctor in the Great Marshes, talk and at the same time ask him for a textolite.</text>
+	</string>
+	<string id="scientist_kruglov_meet_text">
+		<text>So, while the professor is collecting the helmet, you need to take a walk, or rather, talk to a local scientist named Kruglov.</text>
+	</string>
+	<string id="bar_help_duty_text">
+		<text>Petrenko sent a message: urgently needed to meet in General Voronin. I wonder if this has anything to do with the helmet I just got?</text>
+	</string>
+	<string id="meet_scientist_text">
+		<text>Professor Sakharov, when he gave me the psi helmet, said that this version is unstable and will not work for long, besides, the settings are incorrect. But he mentioned the stable, tuned version, which is now in a scientific bunker at some cement plant there. Well, there’s nothing to do: if I want to get to the North, then first I have to go to those lands.</text>
+	</string>
+	<string id="sakharov_artefact_bring_text">
+		<text>To complete the assembly of the helmet, you need to bring a special version of the Crystal artifact to Sakharov.</text>
+	</string>
+	<string id="bloodsucker_den_text">
+		<text>A guy by the name of Oleg Rugov had run into some bloodsuckers at the Yantar underground and lost his rifle. I feel sorry for him, therefore I'll need to get down there and find the shooter.</text>
+	</string>
+	<string id="bandits_territory_task_text">
+		<text>The crest guys have problems: local criminals vkry insolently and raided the Debt camp. All who were not injured have already gone to clean up the bandit. Yes, and I need to go through the territory of Amber and play on a shooting range with live targets.</text>
+	</string>
+	<string id="bandits_stolen_text">
+		<text>Bandits stole a few Greben's things: a guitar and some case. I've agreed to retrieve the possessions to the possessor - not a stingy one I hope...</text>
+	</string>	
+	<string id="music_task_text">
+		<text>Professor Kruglov asked me to find a composer's house at the Forest and bring some memorable thing - like a music sheet - from there. I'm note sure why'd he need it... but he pays.</text>
+	</string>
+	
+	<string id="pribor_task_text">
+		<text>In exchange for papers, Sakharov offered me to join an expedition: we'll need to perform some measurements and gather any electronics from the Yantar territory. It'll be a team of multiple people, hence I'm hoping I won't have to measure...</text>
+	</string>	
+	<string id="nimble_task_brain_text">
+		<text>The brain's psi-rays block the way, but if I perform some measurements and configure the helm I'll be protected from the emission, able to get through, and finally obtain the outfit. According to Sakharov, I'll have to take the device in my hand to measure.</text>
+	</string>	
+	<string id="docs_task_sid_text">
+		<text>Petrenko sent me to get some docs at Yantar: like, "The eggheads are always looking for people to clear out the local hangars and basements". I need to talk to Sakharov, to start with.</text>
+	</string>

@@ -1,0 +1,63 @@
+	<string id="dol_free_prisoner_title">
+		<text>Free the Duty member</text>
+	</string>
+	<string id="dol_free_prisoner_1">
+		<text>Free the Duty member from the bandit prison</text>
+	</string>
+	<string id="dol_mil_find_bandit_title">
+		<text>Kill and identify the bandit target</text>
+	</string>
+	<string id="dol_mil_find_bandit_1">
+		<text>Find and kill the target; retrieve his PDA</text>
+	</string>
+	<string id="dol_mil_find_bandit_2">
+		<text>Return the PDA to the military leader</text>
+	</string>
+	<string id="dol_meet_gusarov_title">
+		<text>Meet Petrenko's contact</text>
+	</string>
+	<string id="dol_meet_gusarov_1">
+		<text>Meet Oleg Gusarov</text>
+	</string>
+	<string id="dol_get_bandit_suit_title">
+		<text>Pretend to be a bandit</text>
+	</string>
+	<string id="dol_get_bandit_suit_1">
+		<text>Find and wear a bandit suit</text>
+	</string>
+	<string id="dol_get_password_title">
+		<text>Get bandits' password</text>
+	</string>
+	<string id="dol_get_password_1">
+		<text>Find a gullible bandit</text>
+	</string>
+	<string id="dol_get_password_2">
+		<text>Get the password</text>
+	</string>
+	<string id="dol_meet_mono_informer_title">
+		<text>Meet the informer</text>
+	</string>
+	<string id="dol_meet_mono_informer_1">
+		<text>Meet the Monolith informer</text>
+	</string>
+	<string id="dol_get_x18_docs_title">
+		<text>Retrieve information about Lab X-18</text>
+	</string>
+	<string id="dol_get_x18_docs_1">
+		<text>Find the encrypted journal</text>
+	</string>
+	<string id="dol_reach_dscape_title">
+		<text>Meet with a representative</text>
+	</string>
+	<string id="dol_reach_dscape_1">
+		<text>Find a vehicle nearby</text>
+	</string>
+	<string id="dol_reach_dscape_2">
+		<text>Avoid chopper attacks</text>
+	</string>
+	<string id="dol_reach_dscape_3"> <!-- dol_reach_dscape_text3 -->
+		<text>Reach to Dark Valley</text>
+	</string>
+	<string id="dol_reach_x18_1">
+		<text>Hide from the military in the X-18 lab</text>
+	</string>

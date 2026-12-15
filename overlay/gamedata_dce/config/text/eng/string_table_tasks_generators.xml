@@ -1,0 +1,30 @@
+	<string id="gen_ghost_walkthrough_title">
+		<text>Reach the laboratory</text>
+	</string>
+	<string id="gen_ghost_walkthrough_1">
+		<text>Follow Ghost and get to Lab X-2</text>
+	</string>
+	<string id="gen_bunker_distraction_title">
+		<text>Distraction tactics</text>
+	</string>
+	<string id="gen_bunker_distraction_1">
+		<text>Find and cross the secret tunnel</text>
+	</string>
+	<string id="gen_bunker_distraction_2">
+		<text>Eliminate the Monolithians</text>
+	</string>
+	<string id="gen_bunker_distraction_3">
+		<text>Get to Lab X-2</text>
+	</string>
+	<string id="gen_meet_ghost_after_title">
+		<text>Meet Ghost</text>
+	</string>
+	<string id="gen_meet_ghost_after_1"> <!-- gen_meet_ghost_at_the_cemetery -->
+		<text>Talk to Ghost.</text>
+	</string>
+	<string id="gen_meet_oversight_title">
+		<text>Follow the signal</text>
+	</string>
+	<string id="gen_meet_oversight_1">
+		<text>Reach the signal</text>
+	</string>

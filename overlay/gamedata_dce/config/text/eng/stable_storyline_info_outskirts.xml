@@ -1,0 +1,24 @@
+	<string id="barman_meet_text">
+		<text>Due to the Merc attack, Barkeep and the other big bosses had moved to Pripyat Outskirts and equipped a new bar. Petrenko told me they need help, so I should meet Barkeep there.</text>
+	</string>	
+	<string id="ivancov_meet_text">
+		<text>Voronin said that it was decided to turn off the Brainburner and I am the most suitable candidate for the role of a "switch". You need to visit Ivantsov and talk with him: he will tell you more about everything.</text>
+	</string>
+	<string id="get_psy_bad_task_text">
+		<text>Ivantsov clarified the situation: before you turn off the Burnout, you need to cut down the spare emitter located in the X-16 laboratory, but to get there I need a reliable, tuned psi helmet. I have to go to the Cement Plant and borrow one from Professor D. D.</text>
+	</string>
+	<string id="veronoin_after_radar_text">
+		<text>After disconnecting the Burner, Voronin contacted me: the message was delivered with an error, but I think he just wanted to meet and talk. What this time?</text>
+	</string>
+	<string id="get_to_lab_text">
+		<text>So, again you need to go down to the laboratory: the vicinity of Pripyat is constantly covered by psi waves caused by the installation located in the local underground complex. You have to get to the X-7, climb inside and find a way to chop off the damn car.</text>
+	</string>
+	<string id="meet_guide_text">
+		<text>General Voronin handed me a note in which someone invites me to an old church located in the center of Pripyat Neighborhoods. The handwriting of this “someone” is familiar to me, and I am absolutely sure: this is Explorer. You need to see your old friend as soon as possible.</text>
+	</string>
+	<string id="keep_flash_text">
+		<text>Comrade General wants me to sneak into the Freedom bar and get any intelligence info. I'm pretty sure that some flash drive or a CD will contain it.</text>
+	</string>	
+	<string id="lukash_task_text">
+		<text>The Freedom leader, Lukash, offered me a paid job: I need to find some machine for him. First off, I need to steal the key that opens the door, which the machine is locked behind; that key is held by the Construction Site Merc barman, but to freely walk into their base I'll have to get a password from the local kindly habitants. After all the preparation, I'll need to pinch the key at night, take it to the Radar, find the door it opens, grab the machine and finally bring it to Lukash.</text>
+	</string>

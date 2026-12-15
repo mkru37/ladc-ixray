@@ -107,7 +107,7 @@ index 44a039abbe..fb1ef315c6 100644
  	}
  
 diff --git a/src/xrGame/ui/UIActorMenuBase.cpp b/src/xrGame/ui/UIActorMenuBase.cpp
-index 512718b9de..62837c68bb 100644
+index 512718b9de..b5d7ad83dd 100644
 --- a/src/xrGame/ui/UIActorMenuBase.cpp
 +++ b/src/xrGame/ui/UIActorMenuBase.cpp
 @@ -137,6 +137,62 @@ void CUIActorMenuBase::InitSlots(CUIXml& uiXml)
@@ -208,9 +208,6 @@ index 512718b9de..62837c68bb 100644
 -		if (snd_unload && snd_unload[0])
 -		{
 -			::Sound->create(sounds[eUnloadMagazine], snd_unload, st_Effect, sg_SourceType);
--		}
--	}
--	uiXml.SetLocalRoot					(stored_root);
 +	XML_NODE* sounds_root							= uiXml.NavigateToNode	("action_sounds",0);
 +	if (sounds_root)
 +	{
@@ -232,7 +229,7 @@ index 512718b9de..62837c68bb 100644
 +			{
 +				::Sound->create(sounds[eUnloadMagazine], snd_unload, st_Effect, sg_SourceType);
 +			}
-+		}
+ 		}
 +		uiXml.SetLocalRoot				(stored_root);
 +	}
 +	else
@@ -247,10 +244,63 @@ index 512718b9de..62837c68bb 100644
 +		::Sound->create					(sounds[eAttachAddon],	"interface\\inv_attach_addon", st_Effect, sg_SourceType);
 +		::Sound->create					(sounds[eDetachAddon],	"interface\\inv_detach_addon", st_Effect, sg_SourceType);
 +		::Sound->create					(sounds[eItemUse],		"interface\\inv_slot", st_Effect, sg_SourceType);
-+	}
+ 	}
+-	uiXml.SetLocalRoot					(stored_root);
  }
  
  CUICellItem* CUIActorMenuBase::CurrentItem()
+@@ -379,15 +458,27 @@ bool CUIActorMenuBase::CanUpgradeItem( PIItem item )
+ 
+ 	const char* item_name = item->m_section_id.c_str();
+ 	const char* partner = GetPartner() ? GetPartner()->CharacterInfo().Profile().c_str() : Actor()->CharacterInfo().Profile().c_str();
+-	const char* section = GetPartner() ? GetPartner()->cast_game_object()->cNameSect_str() : Actor()->cast_game_object()->cNameSect_str();
+-		
+-	luabind::functor<bool> funct; 
+-	R_ASSERT2(
+-		ai().script_engine().functor( "inventory_upgrades.can_upgrade_item", funct ),
+-		make_string<const char*>( "Failed to get functor <inventory_upgrades.can_upgrade_item>, item = %s, mechanic = %s", item_name, partner )
++	if (EngineExternal().LostAlphaMode())
++	{
++		luabind::functor<bool> funct;
++		R_ASSERT2(
++			ai().script_engine().functor("inventory_upgrades.can_upgrade_item", funct),
++			make_string<const char*>("Failed to get functor <inventory_upgrades.can_upgrade_item>, item = %s, mechanic = %s", item_name, partner)
++		);
++		return funct(item_name, partner, item->object().lua_game_object());
++	}
++	else
++	{
++		const char* section = GetPartner() ? GetPartner()->cast_game_object()->cNameSect_str() : Actor()->cast_game_object()->cNameSect_str();
++
++		luabind::functor<bool> funct;
++		R_ASSERT2(
++			ai().script_engine().functor("inventory_upgrades.can_upgrade_item", funct),
++			make_string<const char*>("Failed to get functor <inventory_upgrades.can_upgrade_item>, item = %s, mechanic = %s", item_name, partner)
+ 		);
+ 
+-	return funct( item_name, partner, section);
++		return funct(item_name, partner, section);
++	}
+ }
+ 
+ void CUIActorMenuBase::PlaySnd(eActorMenuSndAction a)
+@@ -2597,7 +2688,15 @@ void CUIActorMenuBase::RepairEffect_CurItem()
+ 	{
+ 		luabind::functor<void> funct;
+ 		R_ASSERT(ai().script_engine().functor("inventory_upgrades.effect_repair_item", funct));
+-		funct(item_name, item->GetCondition());
++		if (EngineExternal().LostAlphaMode())
++		{
++			const char* partner = GetPartner() ? GetPartner()->CharacterInfo().Profile().c_str() : Actor()->CharacterInfo().Profile().c_str();
++			funct(item_name, item->GetCondition(), partner, item->object_id());
++		}
++		else
++		{
++			funct(item_name, item->GetCondition());
++		}
+ 	}
+ 
+ 	item->SetCondition(1.0f);
 diff --git a/src/xrGame/ui/UICarPanel.cpp b/src/xrGame/ui/UICarPanel.cpp
 index dce6680587..e14a78c822 100644
 --- a/src/xrGame/ui/UICarPanel.cpp

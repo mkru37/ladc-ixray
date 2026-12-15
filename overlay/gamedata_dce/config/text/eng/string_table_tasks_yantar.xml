@@ -1,0 +1,192 @@
+	<string id="yan_sakharov_talk_title">
+		<text>Meet the scientists</text>
+	</string>
+	<string id="yan_sakharov_talk_1">
+		<text>Talk to Professor Sakharov</text>
+	</string>
+	<string id="yan_scientist_package_title">
+		<text>Bring the scientists' package</text>
+	</string>
+	<string id="yan_scientist_package_1">
+		<text>Head to Dead City</text>
+	</string>
+	<string id="yan_scientist_package_2">
+		<text>Find the package</text>
+	</string>
+	<string id="yan_scientist_package_3">
+		<text>Return the package to Sakharov</text>
+	</string>
+	<string id="yan_scientist_parts_title"> <!-- yan_scientist_parts -->
+		<text>Find a wire</text>
+	</string>
+	<string id="yan_scientist_parts_1">
+		<text>Get a wire for the scientists</text>
+	</string>
+	<string id="yan_scientist_parts_2"> <!-- yan_scientist_parts_return -->
+		<text>Take the wire to Sakharov</text>
+	</string>
+	<string id="yan_meet_doc_title"> <!-- yan_meet_doc -->
+		<text>Meet Doc</text>
+	</string>
+	<string id="yan_meet_doc_1">
+		<text>Talk to Doc at the Great Swamps</text>
+	</string>
+	<string id="yan_scientist_kruglov_meet_title">
+		<text>Meet Kruglov</text>
+	</string>
+	<string id="yan_scientist_kruglov_meet_1">
+		<text>Talk to Professor Kruglov</text>
+	</string>
+	<string id="yan_bar_help_duty_title">
+		<text>Help Duty in Rostok.</text>
+	</string>
+	<string id="yan_bar_help_duty_1">
+		<text>Meet Voronin and talk to him</text>
+	</string>
+	<string id="yan_meet_lost_scientist_title">
+		<text>Meet the scientists</text>
+	</string>
+	<string id="yan_meet_lost_scientist_1">
+		<text>Talk to the scientists at the Concrete Factory</text>
+	</string>
+	<string id="yan_sakharov_artefact_bring_title">
+		<text>Bring the artifact to Sakharov</text>
+	</string>
+	<string id="yan_sakharov_artefact_bring_1">
+		<text>Hand Sakharov the "Crystal"</text>
+	</string>
+	<string id="yan_bloodsucker_den_title">
+		<text>Help the unlucky stalker</text>
+	</string>
+	<string id="yan_bloodsucker_den_1">
+		<text>Offer help to the stalker</text>
+	</string>
+	<string id="yan_bloodsucker_den_2">
+		<text>Find the lost rifle</text>
+	</string>
+	<string id="yan_bloodsucker_den_3">
+		<text>Return the rifle to Oleg</text>
+	</string>
+	<string id="yan_bandits_territory_task_title">
+		<text>Eliminate the bandit camps</text>
+	</string>
+	<string id="yan_bandits_territory_task_1">
+		<text>Eliminate the bandits near the village</text>
+	</string>
+	<string id="yan_bandits_territory_task_2">
+		<text>Eliminate the bandits near the gas station</text>
+	</string>
+	<string id="yan_bandits_territory_task_3">
+		<text>Talk to Greben</text>
+	</string>
+	<string id="yan_bandits_territory_task_4">
+		<text>Report to Voronin</text>
+	</string>
+	<string id="yan_bandits_stolen_task_title">
+		<text>Find Greben's stolen stuff</text>
+	</string>
+	<string id="yan_bandits_stolen_task_1">
+		<text>Find the guitar and the case</text>
+	</string>
+	<string id="yan_bandits_stolen_task_2">
+		<text>Return the stuff to Greben</text>
+	</string>
+	<string id="yan_docs_task_sid_title">
+		<text>Find the documents</text>
+	</string>
+	<string id="yan_docs_task_sid_1">
+		<text>Find the documents at Yantar</text>
+	</string>
+	<string id="yan_docs_task_sid_2">
+		<text>Talk to Sakharov</text>
+	</string>
+	<string id="yan_docs_task_sid_3">
+		<text>Find any documents</text>
+	</string>
+	<string id="yan_docs_task_sid_4">
+		<text>Return to Petrenko or continue the search</text>
+	</string>
+	<string id="yan_docs_task_sid_5">
+		<text>Bring the documents</text>
+	</string>
+	<string id="yan_pribor_task_title">
+		<text>Expedition</text>
+	</string>
+	<string id="yan_pribor_task_gen_1">
+		<text>Finish the expedition</text>
+	</string>
+	<string id="yan_pribor_task_gen_2">
+		<text>Report on the results to Sakharov</text>
+	</string>
+	<string id="yan_pribor_task_start_1">
+		<text>Talk to Pirozhenko</text>
+	</string>
+	<string id="yan_pribor_task_start_2">
+		<text>Talk to Kuleshov</text>
+	</string>
+	<string id="yan_pribor_task_start_3">
+		<text>Talk to the assistant</text>
+	</string>
+	<string id="yan_pribor_task_start_4">
+		<text>Head to the first checkpoint</text>
+	</string>
+	<string id="yan_pribor_task_tochka1_1">
+		<text>Get to the first checkpoint</text>
+	</string>
+	<string id="yan_pribor_task_tochka1_2">
+		<text>Examine the first checkpoint</text>
+	</string>
+	<string id="yan_pribor_task_tochka1_3">
+		<text>Talk to the professor</text>
+	</string>
+	<string id="yan_pribor_task_tochka2_1">
+		<text>Get to the second checkpoint</text>
+	</string>
+	<string id="yan_pribor_task_tochka2_2">
+		<text>Investigate the situation</text>
+	</string>
+	<string id="yan_pribor_task_tochka2_3">
+		<text>Examine the second checkpoint</text>
+	</string>
+	<string id="yan_pribor_task_tochka2_4">
+		<text>Report to the professor</text>
+	</string>
+	<string id="yan_pribor_task_tochka3_0">
+		<text>Get to the third checkpoint</text>
+	</string>
+	<string id="yan_pribor_task_tochka3_1">
+		<text>Examine the old warehouse</text>
+	</string>
+	<string id="yan_pribor_task_tochka3_2">
+		<text>Get to the big hall</text>
+	</string>
+	<string id="yan_pribor_task_tochka3_3">
+		<text>Examine the hall</text>
+	</string>
+	<string id="yan_pribor_task_tochka3_4">
+		<text>Return to the base</text>
+	</string>
+	<string id="yan_pribor_task_tochka3_5">
+		<text>Examine the third checkpoint</text>
+	</string>
+	<string id="nimble_work_brain_title">
+		<text>Brain vat</text>
+	</string>
+	<string id="nimble_work_brain_1">
+		<text>Get to the vat</text>
+	</string>
+	<string id="nimble_work_brain_2">
+		<text>Perform the complete measurements</text>
+	</string>
+	<string id="nimble_work_brain_3">
+		<text>Bring the results</text>
+	</string>
+	<string id="yan_music_task_title">
+		<text>Find the dead composer's belongings</text>
+	</string>
+	<string id="yan_music_task_1">
+		<text>Find something for Kruglov</text>
+	</string>
+	<string id="yan_music_task_2">
+		<text>Return the found thing to Kruglov</text>
+	</string>

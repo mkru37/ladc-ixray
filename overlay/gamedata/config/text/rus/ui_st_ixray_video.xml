@@ -206,4 +206,15 @@
 	<string id="kb_car_transmission_down">
 		<text>Понизить передачу</text>
 	</string>
+
+	<!-- Upgrade & Repair UI -->
+	<string id="ui_st_inv_repair">
+		<text>Ремонт</text>
+	</string>
+	<string id="ui_repair_button_hint">
+		<text>Починить выбранный предмет</text>
+	</string>
+	<string id="ui_st_description">
+		<text>Описание</text>
+	</string>
 </string_table>

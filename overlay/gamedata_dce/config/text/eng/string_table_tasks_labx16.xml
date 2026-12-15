@@ -1,0 +1,21 @@
+	<string id="x16_disable_emitter_title">
+		<text>Disable the Psi-Brain power supply</text>
+	</string>
+	<string id="x16_disable_emitter_1">
+		<text>Turn off the primary power station</text>
+	</string>
+	<string id="x16_disable_emitter_2">
+		<text>Turn off the 1st backup generator</text>
+	</string>
+	<string id="x16_disable_emitter_3">
+		<text>Turn off the 2nd backup generator</text>
+	</string>
+	<string id="x16_disable_emitter_4">
+		<text>Turn off the 3rd backup generator</text>
+	</string>
+	<string id="x16_find_secret_tunnel_title">
+		<text>Find the secret lab exit</text>
+	</string>
+	<string id="x16_find_secret_tunnel_1">
+		<text>Find the secret tunnel</text>
+	</string>

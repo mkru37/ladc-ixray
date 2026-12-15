@@ -20,9 +20,20 @@ index 2b345fe30b..6f5efd5785 100644
  	void					GetVelocity					(Fvector& vel)	{m_pPhysicsShell->get_LinearVel(vel);}
  	void					cam_Update					(float dt, float fov);
 diff --git a/src/xrGame/script_game_object.h b/src/xrGame/script_game_object.h
-index 7a2f2643e6..9c5c7aad2c 100644
+index 7a2f2643e6..4ff1c58bef 100644
 --- a/src/xrGame/script_game_object.h
 +++ b/src/xrGame/script_game_object.h
+@@ -322,8 +322,8 @@ public:
+ 			bool				DontHasInfo			(const char* info_id);
+ 			xrTime				GetInfoTime			(const char* info_id);
+ 			//работа с заданиями
+-			ETaskState			GetGameTaskState	(const char* task_id, u16 objective_id);
+-			void				SetGameTaskState	(ETaskState state, const char* task_id, u16 objective_id);
++			int					GetGameTaskState	(const char* task_id, u16 objective_id);
++			void				SetGameTaskState	(int state, const char* task_id, u16 objective_id);
+ 			void				GiveTaskToActor		(CGameTask* t, u32 dt, bool bCheckExisting, u32 t_timer);
+ 			void				SetActiveTask		(CGameTask* t);
+ 			bool				IsActiveTask		(CGameTask* t);
 @@ -981,8 +981,11 @@ public:
  			bool				WeaponInGrenadeMode();
  			//Car
@@ -84,9 +95,18 @@ index 9f1fa17a2f..823cabf8da 100644
  {
  	CActor* actor = object().cast_actor();
 diff --git a/src/xrGame/script_game_object_script3.cpp b/src/xrGame/script_game_object_script3.cpp
-index 52d6e1dcf4..7c919c3b37 100644
+index 52d6e1dcf4..cc80766417 100644
 --- a/src/xrGame/script_game_object_script3.cpp
 +++ b/src/xrGame/script_game_object_script3.cpp
+@@ -165,7 +165,7 @@ class_<CScriptGameObject> script_register_game_object2(class_<CScriptGameObject>
+             return self->GetGameTaskState(task_id, ROOT_TASK_OBJECTIVE);
+         })
+ 		.def("set_task_state",				&CScriptGameObject::SetGameTaskState)
+-        .def("set_task_state", +[](CScriptGameObject* self, ETaskState state, const char* task_id)
++        .def("set_task_state", +[](CScriptGameObject* self, int state, const char* task_id)
+         {
+             self->SetGameTaskState(state, task_id, ROOT_TASK_OBJECTIVE);
+         })
 @@ -426,8 +426,11 @@ class_<CScriptGameObject> script_register_game_object2(class_<CScriptGameObject>
  		.def("start_particles",				&CScriptGameObject::start_particles)
  		.def("stop_particles",				&CScriptGameObject::stop_particles)

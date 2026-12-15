@@ -75,10 +75,10 @@ index 251dae63a5..c160031558 100644
  		#ifdef DEBUG
 diff --git a/src/xrGame/ScriptsSubsystems/Compability/LostAlphaLuaLayer.cpp b/src/xrGame/ScriptsSubsystems/Compability/LostAlphaLuaLayer.cpp
 new file mode 100644
-index 0000000000..8cc8792913
+index 0000000000..cccb2ba2c3
 --- /dev/null
 +++ b/src/xrGame/ScriptsSubsystems/Compability/LostAlphaLuaLayer.cpp
-@@ -0,0 +1,1231 @@
+@@ -0,0 +1,1281 @@
 +// Lost Alpha DC 1.4007 -> IX-Ray C++ <-> Lua Compatibility Layer
 +// Keeps IX-Ray vanilla SoC/CS/CoP behavior 100% intact while exposing LA DC APIs.
 +
@@ -123,6 +123,9 @@ index 0000000000..8cc8792913
 +#include "xrServer_Objects_ALife_Items.h"
 +#include "UIGameSP.h"
 +#include "HUDManager.h"
++#include "ui/UITalkWnd.h"
++#include "ui/UITalkDialogWnd.h"
++#include "ui/UIActorMenuBase.h"
 +#include "../xrEngine/CameraBase.h"
 +#include "../xrEngine/IGame_Persistent.h"
 +#include "../xrEngine/Environment.h"
@@ -317,6 +320,52 @@ index 0000000000..8cc8792913
 +	static void AnimationHolster()
 +	{
 +		if (CActor* actor = Actor()) actor->SetWeaponHideState(INV_STATE_BLOCK_ALL, true);
++	}
++
++	static void LevelSwitchToUpgrade()
++	{
++		if (!g_pGameLevel)
++			return;
++
++		CUIGameCustom* ui = CurrentGameUI();
++		if (!ui || (!ui->ActorMenu() && !ui->GetInventoryMenu()))
++			return;
++
++		CActor* actor = Actor();
++		CInventoryOwner* actor_owner = actor ? actor->cast_inventory_owner() : nullptr;
++		if (!actor_owner)
++			return;
++
++		if (CUIActorMenuBase* active_inv = ui->GetActiveInventoryWindow())
++		{
++			if (active_inv->GetMenuMode() == mmUpgrade)
++				return;
++
++			active_inv->HideDialog();
++		}
++
++		if (ui->PdaMenu())
++		{
++			ui->HidePdaMenu();
++		}
++
++		CInventoryOwner* mech_owner = nullptr;
++		if (ui->TalkMenu && ui->TalkMenu->IsShown())
++		{
++			mech_owner = ui->TalkMenu->OthersInvOwner();
++			if (!mech_owner)
++				mech_owner = actor_owner->GetTalkPartner();
++
++			if (ui->TalkMenu->UITalkDialogWnd && ui->TalkMenu->UITalkDialogWnd->IsShown())
++				ui->TalkMenu->UITalkDialogWnd->Hide();
++		}
++		else if (actor_owner->IsTalking())
++		{
++			mech_owner = actor_owner->GetTalkPartner();
++		}
++
++		const bool self_mechanic = (mech_owner == nullptr);
++		ui->StartUpgrade(actor_owner, mech_owner, self_mechanic);
 +	}
 +
 +	static bool IsMixedMode()
@@ -1156,7 +1205,8 @@ index 0000000000..8cc8792913
 +		def("map_add_position_spot_ser", &MapAddPositionSpotSer),
 +		def("animation_draw", &AnimationDraw),
 +		def("animation_holster", &AnimationHolster),
-+		def("add_patrol", &LevelAddPatrol)
++		def("add_patrol", &LevelAddPatrol),
++		def("switch_to_upgrade", &LevelSwitchToUpgrade)
 +	];
 +
 +	module(L, "game")

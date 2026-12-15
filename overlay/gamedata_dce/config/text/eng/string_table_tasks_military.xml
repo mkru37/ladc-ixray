@@ -1,0 +1,54 @@
+	<string id="mil_meet_ghost_title">
+		<text>Meet Ghost</text>
+	</string>
+	<string id="mil_meet_ghost_1">
+		<text>Find Ghost and talk to him</text>
+	</string>
+	<string id="mil_wipe_mercs_title">
+		<text>Deal with the Mercenaries</text>
+	</string>
+	<string id="mil_wipe_mercs_1">
+		<text>Find and eliminate the Mercs at the village</text>
+	</string>
+	<string id="mil_meet_contact_title">
+		<text>Meet the contact</text>
+	</string>
+	<string id="mil_meet_contact_1">
+		<text>Talk to the contact</text>
+	</string>
+	<string id="mil_artifact_quest_title">
+		<text>Attack the base and find the artifact</text>
+	</string>
+	<string id="mil_artifact_quest_1"> <!-- mil_blowout_title -->
+		<text>Get to the base</text>
+	</string>
+	<string id="mil_artifact_quest_2">
+		<text>Kill MadDog and retrieve the artifact</text>
+	</string>
+	<string id="mil_artifact_quest_3"> <!-- mil_bring_artifact_back_title -->
+		<text>Get back to Ghost with the artifact.</text>
+	</string>
+	<string id="mil_meet_fang_title">
+		<text>Meet Fang</text>
+	</string>
+	<string id="mil_meet_fang_1">
+		<text>Talk to Fang</text>
+	</string>
+	<string id="mil_meet_ghost_pripyat_title">
+		<text>Meet Ghost at Pripyat</text>
+	</string>
+	<string id="mil_meet_ghost_pripyat_1">
+		<text>Travel to Pripyat through Radar</text>
+	</string>
+	<string id="mil_meet_ghost_pripyat_2">
+		<text>Meet Ghost</text>
+	</string>
+	<string id="mil_crazy_task_title">
+		<text>Return the lost weapon</text>
+	</string>
+	<string id="mil_crazy_task_1">
+		<text>Find the lost rifle</text>
+	</string>
+	<string id="mil_crazy_task_2"> <!-- mil_crazy_return_lr -->
+		<text>Return the rifle to the owner.</text>
+	</string>

@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+
+     <!--Bes sniper quest-->
+	 
+	 <string id="gar_bes_sniper_0">
+        <text>I got your message. What's the problem?</text>
+    </string>
+    <string id="gar_bes_sniper_1">
+        <text>There's this sniper positioned on the bridge up ahead and he keeps shooting down anyone that passes by. Bastard's good too - he doesn't miss.</text>
+    </string>
+    <string id="gar_bes_sniper_2">
+        <text>How can we get rid of the sniper?</text>
+    </string>
+    <string id="gar_bes_sniper_3">
+        <text>Shoot him, of course! Problem is getting in a good position and having the proper weapon. There is a AK in the green house, in the village up ahead. If you sneak by using junk as cover, you might be able to get a clean shot and down the bastard.</text>
+    </string>
+    <string id="gar_bes_sniper_4">
+        <text>I'll take care of it.</text>
+    </string>
+	<string id="gar_bes_sniper_5">
+        <text>Hey stalker, well its all much better since someone killed that damn sniper on the bridge.</text>
+    </string>
+	<string id="gar_bes_sniper_51">
+        <text>Yeah, it wasn't that hard, he never even saw me coming.</text>
+    </string>
+	<string id="gar_bes_sniper_511">
+        <text>So, it was you! Thank you, stalker, we are indebted to you, please accept this token of our appreciation and consider me a friend.</text>
+    </string>
+	<string id="gar_bes_sniper_5111">
+        <text>Thank you, that's very kind. See you around, friend.</text>
+    </string>
+	
+	<!-- bes reward -->
+	
+    <string id="gar_bes_reward_0">
+        <text>You said you have a reward for me?</text>
+    </string>
+    <string id="gar_bes_reward_1">
+        <text>Yep, here, all yours for a job well done.</text>
+    </string>
+	<string id="gar_bes_reward_2">
+        <text>Thank you, much appreciated. See you around.</text>
+    </string>
+	
+	<!--Bes no help-->
+	<string id="gar_after_sniper_0">
+		<text>Hey, how's it going?</text>
+	</string>
+	<string id="gar_after_sniper_1">
+		<text>What the hell happened?! I thought you were going to take care of it?</text>
+	</string>
+	<string id="gar_after_sniper_11">
+		<text>Sorry, I got side-tracked and never managed to get that sniper.</text>
+	</string>
+	<string id="gar_after_sniper_111">
+		<text>Well, thanks to you the bandits have taken over our old camp and are threatening to occupy the whole area!</text>
+	</string>
+	<string id="gar_after_sniper_1111">
+		<text>Like I said, I`m sorry. Good to see you guys are ok and the sniper seems to have left. Catch you later.</text>
+	</string>
+	<string id="gar_after_sniper_2">
+		<text>Damn, where were you when we needed some help?</text>
+	</string>
+	<string id="gar_after_sniper_21">
+		<text>I`ve been around, how goes things?</text>
+	</string>
+	<string id="gar_after_sniper_211">
+		<text>Well, things are not good, we put out a call for help a while back and no one answered and now the bandits are taking over our old camp and are threatening to occupy the whole area!</text>
+	</string>
+	<string id="gar_after_sniper_2111">
+		<text>Sorry to hear. Good to see you guys are ok. Catch you later maybe.</text>
+	</string>
+	
+	
+	<!--Bes chitchat-->
+    
+    <string id="gar_hellcar_start_31113">
+        <text>Tell me about yourself.</text>
+    </string>
+    <string id="gar_hellcar_start_311131">
+        <text>Bes is my name. I came to these parts three years ago. Like many of the guys in the Zone, I ain't got a pretty past - I'm a fugitive, wanted for two murders and GBH. A few years ago a friend of mine got battered pretty bad. They had to literally stitch him back together at the hospital. So I paid the bastards who did it a little "visit". When the coppers showed up, I had to shoot one of them and jump out of a third-floor window. I've been here since. I've done well in this place but the list of my crimes has got a little longer too. I try to fight the lawless just as I did on the outside. I train up rookies and teach them to survive in the Zone.</text>
+    </string>
+    <string id="gar_hellcar_start_3111311">
+        <text>Don't you think you should join a faction if you want to fight crime - Duty or otherwise?</text>
+    </string>
+    <string id="gar_hellcar_start_31113111">
+        <text>Duty fights against the Zone; Freedom for free access to the Zone. They're opposites that create friction and trouble for Loners that set their own morals and don't abide by clan rules. To me, as a stalker, I fight for the people - nothing else. Besides, certain elements of Duty are in cahoots with the government and Army. I don't want to wake up in a cold cell one day.</text>
+    </string>
+    <string id="gar_hellcar_start_311131111">
+        <text>Good luck to you.</text>
+    </string>
+    <string id="gar_hellcar_start_31114">
+        <text>What's this place?</text>
+    </string>
+    <string id="gar_hellcar_start_311141">
+        <text>The Garbage. We are right at home here. You see the heaps of crap? You don't want to go there, trust me. So full of radioactive waste, the Geiger counters go off the scale. This is the only decent way into the Zone and bandits have been increasingly active here lately. They're shit scared of going deeper into the Zone, into Duty territory, like experienced stalkers. But those hyenas just love robbing the rookies here. So, if nobody else cares, we have to stand our ground and fight ourselves.</text>
+    </string>
+    <string id="gar_hellcar_start_3111411">
+        <text>Go on.</text>
+    </string>
+    <string id="gar_hellcar_start_31114111">
+        <text>Everywhere, and especially here, you gotta act like a human being, not like some greed-driven animal. That's my outlook on life.</text>
+    </string>
+    <string id="gar_hellcar_start_311141112">
+        <text>Are there any notable landmarks in the Garbage?</text>
+    </string>
+    <string id="gar_hellcar_start_3111411121">
+        <text>We're at the abandoned cranes, a little further is a ruined building, then past that is where the junk piles start extending throughout the area. The main road should lead you to the hangar and vehicle graveyard, then the Duty checkpoint. Usually it's pretty quiet there since Duty are anti-mutant zealots. If worse comes to worse, you can spend the night in the hangar with Seriy's boys.</text>
+    </string>
+    <string id="gar_hellcar_start_31114111211">
+        <text>Thank you.</text>
+    </string>
+    <string id="gar_hellcar_start_31115">
+        <text>Thanks, I don't need anything from you right now.</text>
+    </string>
+    <string id="gar_hellcar_start_3112">
+        <text>I know quite a lot, I could share some information with you.</text>
+    </string>
+    <string id="gar_hellcar_start_41">
+        <text>The job ain't done. Let's finish it and talk later.</text>
+    </string>
+    <string id="gar_hellcar_start_51">
+        <text>Hey, Marked One.</text>
+    </string>
+		
+	<!--Seriy-->
+	
+    <string id="gar_seriy_about_strelok_0">
+        <text>Thanks to your help, we've got control over the hangar and Garbage again. You've really helped us, Marked One. I hear from Sido that you're looking for info about Strelok. Am I right?</text>
+    </string>
+    <string id="gar_seriy_about_strelok_1">
+        <text>Yes, Sidorovich told me about you, so I came for a chat. Got anything for me?</text>
+    </string>
+    <string id="gar_seriy_about_strelok_2">
+        <text>OK dude, you helped me and my boys out for free, so I'll tell you what I know. One of the guys at the Agroprom - a friend of mine, a "digger" called Mole - is waiting for me. He dug up Strelok's stash and I think he found something. Here are the coordinates of our meeting place. Tell him I sent you since I couldn't be there.</text>
+    </string>
+    <string id="gar_seriy_about_strelok_3">
+        <text>Thanks for the information.</text>
+    </string>
+	
+	<string id="gar_seriy_about_strelok_bad_0">
+        <text>Damn that was close!</text>
+    </string>
+    <string id="gar_seriy_about_strelok_bad_1">
+        <text>What the hell were you thinking?? The instructions were clear, WAIT for my signal!</text>
+    </string>
+    <string id="gar_seriy_about_strelok_bad_2">
+        <text>Look, I`m sorry, I don't know what came over me.</text>
+    </string>
+    <string id="gar_seriy_about_strelok_bad_3">
+        <text>You're a dangerous stalker for sure! I believe you are looking for information about Strelok. One of the guys at the Agroprom - a friend of mine, a "digger" called Mole - is waiting for me. He dug up Strelok's stash and I think he found something. Here are the coordinates of our meeting place. Go now before you get someone killed!</text>
+    </string>
+	<string id="gar_seriy_about_strelok_bad_4">
+        <text>Thanks, I appreciate it and sorry again.</text>
+    </string>
+	
+	<string id="gar_seryi_about_garbage_0">
+        <text>Listen, what's up with this place, the Garbage?</text>
+    </string>
+    <string id="gar_seryi_about_garbage_1">
+        <text>Quick and dirty trouble with a side of heavy rad from the junk hills. Far better for rookies to stay in the Cordon and deal with the grunts, but since you're such an explorer, I'll tell you what I know. East of us is the vehicle scrapyard, with tons of filth and zombies waiting for a sucker to barge in. You probably already know about the Duty checkpoint up North that leads to the 100 Rads Bar. West is Agroprom, and further East past the scrapyard is the Dark Valley - place of death if you ask me. The Monolith and bandits control that area and weird stuff goes on there. That's all I know about these parts.</text>
+    </string>
+    <string id="gar_seryi_about_garbage_11">
+        <text>Thanks for the info. I'll keep it in mind.</text>
+    </string>
+	
+	<!--Seriy/Yurik: find Paul Stew-->
+	
+    <string id="gar_seryi_about_looser_0">
+        <text>I can see you're upset by something. What happened?</text>
+    </string>
+    <string id="gar_seryi_about_looser_1">
+        <text>Yeah, there's one problem... while I fended off the bandits here at the Garbage, my friend got lost. I want to go search for him, but there's almost no info. They say he and some other guy were sent to wipe out the zombies in some village. There is a lot of such villages in the Zone, but - as far as I understand - that village's either at the Warehouses or in the Forest. I'll search for him there. And I wonder if you could help me with that?</text>
+    </string>
+    <string id="gar_seryi_about_looser_2">
+		<text>You want me to help you search? Yeah, I will.</text>
+    </string>
+    <string id="gar_seryi_about_looser_3">
+        <text>Great! Then I'll head to the Warehouses and you go to the Forest. I've sent the village's coordinates to your PDA.</text>
+    </string>
+    <string id="gar_seryi_about_looser_4">
+        <text>Alright. I'll tell you if I find something.</text>
+    </string>
+    <string id="gar_seryi_about_looser_5">
+        <text>Thanks a lot.</text>
+    </string>
+	
+	<!--Seriy/Yurik: Paul Stew saved-->
+	
+    <string id="forest_looser_done_talk_0">
+        <text>I've found your friend - he was in the Forest. Got him out of the zombie village and led to the safe place.</text>
+    </string>
+    <string id="forest_looser_done_talk_1">
+        <text>Great news. You've met up my expectations! I was already planning my trip to the Forest to find him. Where is he now?</text>
+    </string>
+    <string id="forest_looser_done_talk_2">
+        <text>I've led him to the Duty outpost, and he stayed there. He wanted to go to the Bar. Don't know the other details.</text>
+    </string>
+    <string id="forest_looser_done_talk_3">
+        <text>What happened to him, though?</text>
+    </string>
+    <string id="forest_looser_done_talk_4">
+        <text>His partner robbed him and left him with no equipment in the zombie village. There's no info on that guy, not even the name.</text>
+    </string>
+    <string id="forest_looser_done_talk_5">
+        <text>Alright, I won't let the prick go away easy! Thanks a lot, I won't forget what you've done for us. Here, take what I have.</text>
+    </string>
+	
+	<!--Misc-->
+	
+	<string id="gar_stalker_about_level_0">
+        <text>Can you tell me anything about this place?</text>
+    </string>
+    <string id="gar_stalker_about_level_1">
+		<text>You and I are now in a large stinky landfill: after the accident in 1986, radioactive garbage, cranes and broken equipment were brought here. In general, the rubbish was all around, and there were enough anomalies among the debris; artifacts also occur - though not very good. Therefore, here mainly beginners meet - and where there are beginners, there are enough bandits there: it’s better not to linger here. If you go north, you will go to a huge factory called Rostock and the 100 X-ray bar; to the east of here is the Dark Valley - a gloomy place; to the west - the territory of the Research Institute "Agroprom". I’ll mark on your map places where you can safely cross.</text>
+    </string>
+	
+	<!--Hangar sneak attack-->
+	   
+    <string id="gar_yarik_assault_dialogue_0">
+        <text>Good, help at last! Our leader, Seriy, is going to draw the attention of the bandits in the hangar. Meanwhile, we sneak our way around and shoot - take them by surprise y'know. Hopefully they won't see it coming. You game?</text>
+    </string>
+    <string id="gar_yarik_assault_dialogue_1">
+        <text>Sure, I'll follow your lead.</text>
+    </string>
+    <string id="gar_yarik_assault_dialogue_2">
+        <text>Good, we'll sneak up and wait for the signal.</text>
+    </string>
+    <string id="gar_yarik_assault_dialogue_3">
+        <text>Right behind you.</text>
+    </string>
+	
+	<!--Duty outpost-->
+	
+	<string id="gar_dolg_blokpost_11">
+		<text>Thanks for the help stalker, but I'm afraid you can't go any further!</text>
+	</string>
+	<string id="gar_dolg_blokpost_111">
+		<text>Why?</text>
+	</string>
+	<string id="gar_dolg_blokpost_1111">
+		<text>Because beyond that gate is our territory - Duty territory - and we're very picky about who we let through. If you don't have anything important to discuss with our leaders, you ain't getting past here.</text>
+	</string>
+	<string id="gar_dolg_blokpost_11111">
+		<text>I see.</text>
+	</string>
+	<string id="gar_dolg_blokpost_111111">
+		<text>Those are the rules.</text>
+	</string>
+	<string id="gar_dolg_blokpost_1111111">
+		<text>I'll be back!</text>
+	</string>
+	<string id="gar_dolg_blokpost_1111112">
+		<text>But I have to go through!</text>
+	</string>
+	<string id="gar_dolg_blokpost_1111113">
+		<text>Well... you can pay for it, but it's not cheap - 20 grand.</text>
+	</string>
+	<string id="gar_dolg_blokpost_1111114a">
+		<text>That's much, but it's worth it.</text>
+	</string>
+	<string id="gar_dolg_blokpost_1111115a">
+		<text>Pleasure doing business with you! Alright, you can go through now.</text>
+	</string>
+	<string id="gar_dolg_blokpost_1111114b">
+		<text>I don't have such money.</text>
+	</string>
+	<string id="gar_dolg_blokpost_1111115b">
+		<text>Well, there's nothing I can do then. But actually... there's a lot of mutants here - why should we wait until they attack? Go kill some boars and fleshes. We'll talk then.</text>
+	</string>
+	<string id="gar_dolg_blokpost_1111116b">
+		<text>I'll get it done.</text>
+	</string>
+	<string id="gar_dolg_blokpost_11112">
+		<text>But I need to pass. I have some business with the Barkeep. They call me Marked One.</text>
+	</string>
+	<string id="gar_dolg_blokpost_111121">
+		<text>Ah yes, Barkeep told us about you. Ok you can pass.</text>
+	</string>
+	<string id="gar_dolg_blokpost_1111211">
+		<text>Thanks, see you around.</text>
+	</string>
+	<string id="gar_dolg_blokpost_1231">
+		<text>Thanks for helping us fighting off the boars. Take a well deserved reward.</text>
+	</string>
+	<string id="gar_dolg_blokpost_12311">
+		<text>Thanks!</text>
+	</string>
+	<string id="gar_dolg_blokpost_22">
+		<text>You know the rules!</text>
+	</string>
+	<string id="gar_dolg_blokpost_221">
+		<text>Yeah, yeah, I'm leaving!</text>
+	</string>
+	<string id="gar_dolg_blokpost_33">
+		<text>Say hi to the Barkeep from me when you see him. Beware though, mutants will be on the path to the Bar.</text>
+	</string>
+	<string id="gar_dolg_blokpost_331">
+		<text>Sure, OK.</text>
+	</string>
+	<string id="gar_dolg_blokpost_44">
+		<text>Have you killed the boars yet?!</text>
+	</string>
+	<string id="gar_dolg_blokpost_441">
+		<text>No. I'll be back in a minute.</text>
+	</string>
+	<string id="gar_dolg_blokpost_5">
+		<text>Have you killed the mutants?</text>
+	</string>
+	<string id="gar_dolg_blokpost_6a">
+		<text>Not yet, but I'm still working on it.</text>
+	</string>
+	<string id="gar_dolg_blokpost_6b">
+		<text>Yeah, they're dead.</text>
+	</string>
+	<string id="gar_dolg_blokpost_7b">
+		<text>That's better! You can go through now. Say hello to Barkeep!</text>
+	</string>
+	<string id="gar_dolg_blokpost_6c">
+		<text>Not yet, but I have to pass. I have urgent business with Barkeep - name's Marked One.</text>
+	</string>
+	
+	<!--freeplay dialogs-->
+	
+	<!--weird medic-->
+	
+	<string id="gar_weird_medic_dialog_11">
+		<text>Hey, stalker, I have a proposition for you.</text>
+	</string>
+	<string id="gar_weird_medic_dialog_111">
+		<text>Yeah, what is it?</text>
+	</string>
+	<string id="gar_weird_medic_dialog_1111">
+		<text>You a fan of lil' luck games? I have three medkits here: one red, one blue and one yellow. Two of the medkits contain a poison, the other will heal Caesar back to his good ol' self!  If you pick the one that heals him, I will give you 10,000 RU, but if you pick either with the poison... well then you know what happens. Your call.</text>
+	</string>
+	<string id="gar_weird_medic_dialog_11111">
+		<text>This is sick, I'm out of here! I really can't fathom why the hell you are doing this...</text>
+	</string>
+	<string id="gar_weird_medic_dialog_11112">
+		<text>Sure, let's do this...</text>
+	</string>
+	<string id="gar_weird_medic_dialog_111121">
+		<text>OK, so which do you choose: red, blue or yellow? Remember, two of them will kill him; the other will save him.</text>
+	</string>
+	<string id="gar_weird_medic_dialog_1111211">
+		<text>I choose red.</text>
+	</string>
+	<string id="gar_weird_medic_dialog_1111212">
+		<text>I choose blue.</text>
+	</string>
+	<string id="gar_weird_medic_dialog_1111213">
+		<text>I choose yellow.</text>
+	</string>
+	<string id="gar_weird_medic_dialog_1111214">
+		<text>Then go and give it to him and let's see what happens!</text>
+	</string>
+	<string id="gar_weird_medic_dialog_11112141">
+		<text>Alright.</text>
+	</string>
+	<string id="gar_weird_medic_dialog_21">
+		<text>Well, what are you waiting for, go and give it to him!</text>
+	</string>
+	<string id="gar_weird_medic_dialog_211">
+		<text>OK, OK.</text>
+	</string>
+	<string id="gar_weird_medic_dialog_31">
+		<text>Well done, stalker! here is the 10,000 RU I promised. thanks for playing our little game!</text>
+	</string>
+	<string id="gar_weird_medic_dialog_311">
+		<text>Yeah... I hope to never see either of you again. I'm going now...</text>
+	</string>
+	<string id="gar_weird_medic_dialog_41">
+		<text>Ah, good, you're back! So, are we going to do this or what?</text>
+	</string>
+	<string id="gar_weird_medic_dialog_51">
+		<text>Hey stalker, stay safe.</text>
+	</string>
+	<string id="gar_weird_medic_dialog_511">
+		<text>Yeah, thanks.</text>
+	</string>
+		
+	<!--weird wounded-->
+	
+	<string id="gar_weird_wounded_dialog_11">
+		<text>Stalker, please... I need a medkit, hurry...</text>
+	</string>
+	<string id="gar_weird_wounded_dialog_111">
+		<text>Uh, Brutus gave me this. Take it!</text>
+	</string>
+	<string id="gar_weird_wounded_dialog_21">
+		<text>Stalker, please... I need a medkit, hurry...</text>
+	</string>
+	<string id="gar_weird_wounded_dialog_211">
+		<text>Uh, Brutus gave me this. Take it!</text>
+	</string>
+	<string id="gar_weird_wounded_dialog_2111">
+		<text>Wow man, that was intense! You chose the right one. You win! Go see Brutus for your reward.</text>
+	</string>
+	<string id="gar_weird_wounded_dialog_21111">
+		<text>You guys are sick!</text>
+	</string>
+	<string id="gar_weird_wounded_dialog_31">
+		<text>Help... please... I... need... a... medkit...</text>
+	</string>
+	<string id="gar_weird_wounded_dialog_311">
+		<text>Take it easy, let me speak to your friend here and see what's going on.</text>
+	</string>
+	<string id="gar_weird_wounded_dialog_41">
+		<text>Hey, thanks again for the help. You have sick moves bro!</text>
+	</string>
+	<string id="gar_weird_wounded_dialog_411">
+		<text>Sure, it was my, er, pleasure!</text>
+	</string>
+
+<!--dolg side task -->
+	
+	<string id="gar_sin_dialog_0">
+		<text>And here is the debt messenger ... did they send you here for negotiations? Well, then listen here: we need money, 10 thousand - purely for experimentation. If you can bring it, perhaps we will even return what they took.</text>
+	</string>
+	<string id="gar_sin_dialog_11">
+		<text>Return - do not hesitate. There will be money for you.</text>
+	</string>
+	<string id="gar_sin_dialog_111">
+		<text>Hurry up, doggy! I won't wait forever.</text>
+	</string>
+	<string id="gar_sin_dialog_12">
+		<text>I don't have time to deal with this bullshit. Die.</text>
+	</string>
+	<string id="gar_sin_dialog_2">
+		<text>Do you have anything for me?</text>
+	</string>
+	<string id="gar_sin_dialog_21">
+		<text>Not yet. I'm still searching.</text>
+	</string>
+	<string id="gar_sin_dialog_211">
+		<text>Then get down and look! Money is needed here and now! Do not come back without them!</text>
+	</string>
+	<string id="gar_sin_dialog_22">
+		<text>Yes. Here are your grandmothers.</text>
+	</string>
+	<string id="gar_sin_dialog_221">
+		<text>Great - Veles will appreciate. We don’t need your idiotic help anymore - there are too many problems ... but you still won’t understand. Wait ... what the ...?</text>
+	</string>
+	<string id="gar_sin_dialog_2211">
+		<text>What?</text>
+	</string>
+	<string id="gar_dolg_blockpost_attack_0">
+		<text>Voronin sent me to you.</text>
+	</string>
+	<string id="gar_dolg_blockpost_attack_1">
+		<text>Great fighter! We figured out the situation; The location of the Sin base was also confirmed - they hide deep in caves. Our strike group is ready to attack: we will show them that with "Duty" jokes are bad! All right, let's go, there’s no time to think. Good luck, Marked One!</text>
+	</string>
+	<string id="gar_dolg_blockpost_attack_2">
+		<text>Good luck to us.</text>
+	</string>
+	
+<!--Dramatic novice gop-stop-->
+	
+	<string id="gar_dm_novice_1">
+		<text>Thank you mate, I thought I would never leave here alive. Lucky for me you were close.</text>
+	</string>
+	<string id="gar_dm_novice_2">
+		<text>Never good to be wandering alone, I can guide you somewhere if you need?</text>
+	</string>
+	<string id="gar_dm_novice_3">
+		<text>No, don't worry, I can take it from here. I can't thank you enough for saving my life, so please, take this artifact, I hope it will be useful to you!</text>
+	</string>
+	<string id="gar_dm_novice_4">
+		<text>Thanks. Be careful out there! Bye.</text>
+	</string>
+</string_table>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="ui_pda_base_close">
+		<text>Turn off</text>
+	</string>
+	<string id="ui_pda_npc_lost_connection">
+		<text>Connection Lost</text>
+	</string>	
+	<!--Skills section-->	
+	<string id="ui_pda_base_skills_managment">
+		<text>Manage your skill points</text>
+	</string>
+	
+	<string id="ui_pda_base_skills_name">
+		<text>Name</text>
+	</string>
+	<string id="ui_pda_base_skills_rank">
+		<text>Rank</text>
+	</string>
+	<string id="ui_pda_base_skills_community">
+		<text>Community</text>
+	</string>
+	<string id="ui_pda_base_skills_reputation">
+		<text>Reputation</text>
+	</string>	
+	<string id="ui_pda_base_skills_rank_value">
+		<text>Total experience</text>
+	</string>
+	<string id="ui_pda_base_skills_rank_left">
+		<text>Required for next rank</text>
+	</string>
+	
+	<string id="points_amount">
+		<text>Points available</text>
+	</string>
+		
+	<string id="select_skill">
+		<text>Select a skill to view its description.</text>
+	</string>
+	<string id="st_pda_skills_barter">
+		<text>Barter</text>
+	</string>
+	<string id="st_pda_skills_endurance">
+		<text>Endurance</text>
+	</string>
+	<string id="st_pda_skills_sharpshooter">
+		<text>Sharpshooter</text>
+	</string>
+	<string id="st_pda_skills_survivor">
+		<text>Survivor</text>
+	</string>
+	<string id="st_pda_skills_barter_descr">
+		<text>Exchange and trade play an important role in the life of the inhabitants of the Zone. Even in such a damned place, there are enough merchants who sell, buy or exchange various things. Improving the Trade skill will help you get these items at lower prices. Each division increases the price of what you sell by 5% and reduces the prices of merchants by 5%.</text>
+	</string>
+	<string id="st_pda_skills_endurance_descr">
+		<text>When traveling around the Zone, stalkers often find many items that they want to take with them in order to subsequently use them or sell them. As the skill "Stamina" increases, the maximum carry weight increases, and the backpack turns into a real trunk. Each division adds 2.5kg of carried weight and increases the sprint speed by 1.3%.</text>
+	</string>
+	<string id="st_pda_skills_sharpshooter_descr">
+		<text>The zone is a forgotten place, however, there are plenty of well-protected areas that you sometimes want to visit. You need to have a high skill "Accuracy" to eliminate the guards from long distances. The higher the level of this skill, the more motionless the arm will be during aiming, which will allow you to shoot more accurately. Each division increases accuracy by 5.5% and reduces the buildup of weapons by 6.5%.</text>
+	</string>
+	<string id="st_pda_skills_survivor_descr">
+		<text>Do not forget that you are a stalker! The zone is not for children, so you should worry about increasing the skill "Survival" in order to stay alive longer. The more this skill is trained, the more information about caches will come across from dead stalkers who have died in different corners of this terrible place; in addition, you will become less susceptible to damage - it will become much more difficult to die in skirmishes. Each division reduces damage taken by 4% and gives a + 2.5% chance of receiving a cache.</text>
+	</string>
+	
+	<string id="points_amount_descr">
+		<text>Here you can see how many points you've collected so far. The amount of kills, completed tasks, NPC aids and exploration will give you extra points to spend on your skills. Remember to make wise decisions when spending your skill points: you cannot reset them after they are spent.</text>
+	</string>
+	<!--Communication section-->
+	<string id="ui_pda_base_contact_details">
+		<text>Contact details</text>
+	</string>
+	<string id="ui_st_pda_contacts_bio">
+		<text>Biography</text>
+	</string>
+	<string id="ui_pda_base_contact_name">
+		<text>Name</text>
+	</string>
+	<string id="ui_pda_base_contact_group">
+		<text>Group</text>
+	</string>
+	<string id="ui_pda_base_contact_stat">
+		<text>Status message</text>
+	</string>
+	<string id="ui_pda_base_chat_start">
+		<text>Talk</text>
+	</string>
+	<string id="ui_wind_ui_comm_press_nm">
+		<text>Press (T)</text>
+	</string>
+	<string id="ui_pda_talk_chat_end">
+		<text>Stop talking</text>
+	</string>
+</string_table>

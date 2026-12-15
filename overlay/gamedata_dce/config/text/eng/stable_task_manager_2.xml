@@ -1,0 +1,221 @@
+
+
+	<!--dolina side tasks-->
+	<string id="dolina_gusarov_kill_stalker_1">
+		<text>Kill the robber</text>
+	</string>
+	<string id="dolina_gusarov_kill_stalker_1_text">
+		<text>We sat with stalkers around the fire, drank vodka, played the guitar. Well, I fell asleep ... tired after climbing into the hollow. I wake up in the morning - but I don’t have a backpack, they took everything. I don’t ask you back, it’s clear that everything that could be sold has already been sold for a long time, but I can’t leave it like that ... Those stalkers were from Clear Sky, count? It seems they have always been a peaceful group, not some looters. In short, I went on the trail of one of those stalkers. Kill him if you meet him.</text>
+	</string>
+	<string id="dolina_gusarov_kill_stalker_1_descr">
+		<text>Oleg Gusarov asked to remove one nefarious man who stole him his things.</text>
+	</string>
+	<string id="dolina_gusarov_kill_stalker_2">
+		<text>Kill the robber</text>
+	</string>
+	<string id="dolina_gusarov_kill_stalker_2_text">
+		<text>Remember, I was talking about the pureblood men who stole my things? Here I found a tip on the second of their group. Reptiles need to be punished. Help me out and I'll be calm that he will not rob anyone else.</text>
+	</string>
+	<string id="dolina_gusarov_kill_stalker_2_descr">
+		<text>Kill the second stalker who robbed Oleg Gusarov.</text>
+	</string>
+	<string id="dolina_gusarov_kill_stalker_3">
+		<text>Kill a mercenary</text>
+	</string>
+	<string id="dolina_gusarov_kill_stalker_3_text">
+		<text>Somewhere a little less than a year ago, a mercenary was hunting me, though without success. It turned out that Sidorovich promised him a reward for my head. Sidorovich and I have long discussed and settled the problem, but the mercenary is still walking alive and well. You need to find that mercenary and kill him. I can’t accept the fact that he’s still trampling the Zone.</text>
+	</string>
+	<string id="dolina_gusarov_kill_stalker_3_descr">
+		<text>Oleg Gusarov wants to remove the mercenary who wanted to kill him once.</text>
+	</string>
+
+<!--darkscape side tasks-->
+	<string id="dsveles_kill_giant">
+		<text>Kill the pseudo giant</text>
+	</string>
+	<string id="dsveles_kill_giant_text">
+		<text>The last time evil spirits divorced in these parts, greatly interfere with our affairs. Deal with the pseudo-giant, thank you well. No matter how the mine collapsed from his vibrations.</text>
+	</string>
+	<string id="dsveles_kill_giant_descr">
+		<text>Veles asked to kill a pseudo-giant in these parts, you need help. I wonder what kind of business does it bother them if they constantly sit in caves?</text>
+	</string>
+	
+	<!--bar side tasks-->
+		
+	<string id="bar_informer_find_item">
+		<text>Bring ten PDAs</text>
+	</string>
+	<string id="bar_informer_find_item_text">
+		<text>I want to offer you a small deal. You know that my main business is information trading. And where else to get information, if not from the PDA's of stalkers? I buy PDA for 10 pieces, about every two days you can bring. I will pay well!</text>
+	</string>
+	<string id="bar_informer_find_item_descr">
+		<text>The informant offers good money for PDA, which he buys in 10 pieces, about once every two days.</text>
+	</string>
+	
+	
+	<string id="bar_hunter_bring_meat_1">
+		<text>Get five controller parts</text>
+	</string>
+	<string id="bar_hunter_bring_meat_1_text">
+		<text>Marked one, Hello! I need your help. I recently injured my leg in the last raid. I can’t complete the order, I needed to collect the feet of the controllers. If you bring them to me, then I will give 90% of the payment, I will only leave myself a little for mediation. Controllers usually live in deep dungeons and near large clusters of zombies. Help out, but I will not stay in debt.</text>
+	</string>
+	<string id="bar_hunter_bring_meat_1_descr">
+		<text>It is necessary to find five foot controllers for the hunter. They usually live deep in dungeons and near large clusters of zombies. This must be taken into account.</text>
+	</string>
+	<string id="bar_hunter_bring_meat_2">
+		<text>Get ten Chimera Paws</text>
+	</string>
+	<string id="bar_hunter_bring_meat_2_text">
+		<text>Man, help me out! My friend worked for a serious customer and died, but the order remained unfulfilled, and now they demand it from me. But I just can’t go on this task. It is necessary to collect chimeras for the customer's paws, and I want to send the money from the order to the family of my friend. Help, and I'll see what is in my cache, I will give everything that remains.</text>
+	</string>
+	<string id="bar_hunter_bring_meat_2_descr">
+		<text>I will help the hunter fulfill the hunter's order for ten paws of the chimeras so that he receives money for the family of the deceased stalker.</text>
+	</string>
+	<string id="bar_hunter_bring_meat_3">
+		<text>Bring five Pseudo Giant Eyes</text>
+	</string>
+	<string id="bar_hunter_bring_meat_3_text">
+		<text>Marked one! You are on time as always! The friends of those bandits from whom you took my gun came to me. Not directly, of course. In general, threats rained down. I think it’s easy to buy them off. I just have a long-standing order in the eyes of pseudo-giants. The bandits should have enough money. Help out! There is no one to turn to except you</text>
+	</string>
+	<string id="bar_hunter_bring_meat_3_descr">
+		<text>The next task from the Hunter, this time the eyes of a pseudo-giant. Okay, so be it, I will help him settle the problem with the bandits.</text>
+	</string>
+		
+	<!--forgotten side tasks-->	
+	
+	<string id="forg_alex_kill_swampbeast">
+		<text>Kill the swamp beasts</text>
+	</string>
+	<string id="forg_alex_kill_swampbeast_text">
+		<text>Marked one, help us with some mutants issues, some of our guys heard some creepy noises there across the road in front of our camp. A fellow was able to identify the mutants specie . Well Stalkers call them swamp beasts. I already asked some loners to take care of them. But .. they all refused saying that they prefer to stay away from these mutants. Honestly I wouldn't accept myself ! These mutants are a piece of cake seperated but a pack of them !! No way .. so are you up for it ?</text>
+	</string>
+	<string id="forg_alex_kill_swampbeast_descr">
+		<text>Alex asked to destroy the swamp creatures lair nearby.</text>
+	</string>
+	<string id="forg_alex_kill_bandit">
+		<text>Kill the gopniks</text>
+	</string>
+	<string id="forg_alex_kill_bandit_text">
+		<text>In general, the bandits set up camp north of here. These bastards often rob stalkers, and a month ago they even tried to storm our "fortress". Thank God we fought back. But, I’m afraid that we may not be able to withstand the next attack, so I ask you to help. I know that the work is very dangerous, but I won’t hurt the award either. Well, take it?</text>
+	</string>
+	<string id="forg_alex_kill_bandit_descr">
+		<text>Kill the local bandits</text>
+	</string>
+	
+	<!--yantar side tasks-->
+	
+	<string id="yan_professor_find_item">
+		<text>Find five Homemade Detectors</text>
+	</string>
+	<string id="yan_professor_find_item_text">
+		<text>Marked one, we need you to collect some home-made detectors for us. Kruglov has recently had very little work, and given his interest in local electrical engineering, there will be little activity for him. Get them so that he can delve into them. Take it?</text>
+	</string>
+	<string id="yan_professor_find_item_descr">
+		<text>Find and bring five home-made detectors for Sakharov.</text>
+	</string>
+	
+	
+	
+	<string id="yan_professor_kill_zombie_1">
+		<text>Kill zombies</text>
+	</string>
+	<string id="yan_professor_kill_zombie_1_text">
+		<text>A few days ago a research group will come to us, which will have to take measurements. But we had a problem, the zombies are located next to the place of measurements, you need to understand this problem.</text>
+	</string>
+	<string id="yan_professor_kill_zombie_1_descr">
+		<text>Kill the zombies.</text>
+	</string>
+	<string id="yan_professor_kill_zombie_2">
+		<text>Kill zombies</text>
+	</string>
+	<string id="yan_professor_kill_zombie_2_text">
+		<text>Zombies interfere with our research in the tunnels. Kill them and we will thank you.</text>
+	</string>
+	<string id="yan_professor_kill_zombie_2_descr">
+		<text>Kill the zombies.</text>
+	</string>
+	<string id="yan_professor_kill_zombie_3">
+		<text>Kill zombies</text>
+	</string>
+	<string id="yan_professor_kill_zombie_3_text">
+		<text>Recently, a stalker came to us and told us about the zombies near the village. Fulfill my request, kill them and we will thank you.</text>
+	</string>
+	<string id="yan_professor_kill_zombie_3_descr">
+		<text>Kill the zombies.</text>
+	</string>
+	
+	<!--military side tasks-->
+	
+	<string id="mil_supplier_kill_stalker">
+		<text>Kill the sniper</text>
+	</string>
+	<string id="mil_supplier_kill_stalker_text">
+		<text>Recently my friend was nearly killed by a mercenary. But He was lucky, the mercenary missed, or rather, got, but in the arm. A friend managed to remember what the attacker looked like, judging by the description, this is one of the most dangerous snipers from his group. You need to find this reptile and shoot. I will pay you a good sum.</text>
+	</string>
+	<string id="mil_supplier_kill_stalker_descr">
+		<text>Need to kill a sniper mercenary.</text>
+	</string>
+	
+	<string id="mil_supplier_kill_bloodsucker">
+		<text>Kill bloodsuckers</text>
+	</string>
+	<string id="mil_supplier_kill_bloodsucker_text">
+		<text>It is impossible to sleep at night, the bloodsuckers in the village screech across the road, as if they were being cut there. Go and calm them down, I won’t be deprived of money, a sound sleep is more important. Yes, and located next door to such dangerous creatures.</text>
+	</string>
+	<string id="mil_supplier_kill_bloodsucker_descr">
+		<text>Need to kill the bloodsuckers in the village nearby.</text>
+	</string>
+	
+	
+	<!--outskirts side tasks-->
+	
+	<string id="lukash_kill_poltergeist">
+		<text>Destroy Poltergeists</text>
+	</string>
+	<string id="lukash_kill_poltergeist_text">
+		<text>We need you to help us deal with the poltergeists, they have been hindering us lately. It seems that while they are flying in their lair, they don’t care, and as they started to fly to our base, the problems started right away. Vile creatures!</text>
+	</string>
+	<string id="lukash_kill_poltergeist_descr">
+		<text>Destroy the poltergeists.</text>
+	</string>
+	
+	<!--country side tasks-->
+	
+	<string id="hills_major_eliminate_lager">
+		<text>Stopping Chimeras</text>
+	</string>
+	<string id="hills_major_eliminate_lager_text">
+		<text>At night, chimeras began to appear near the checkpoint, my fighters must not be allowed to die. We must come to their lair and kill everyone. At night, they usually hunt, and during the day they sleep, consider this.</text>
+	</string>
+	<string id="hills_major_eliminate_lager_descr">
+		<text>Griboedov is troubled by chimeras who go near the checkpoint. You need to clean their den for payment.</text>
+	</string>	
+	<string id="hills_major_find_item_1">
+		<text>Bring the stew</text>
+	</string>
+	<string id="hills_major_find_item_1_text">
+		<text>Labeled, we began to run out of food supplies. Only the cheapest stew and bread remained. I can’t see this bread anymore. Can you bring normal, expensive canned food? Ten at least. I’ll pay for them, and we’ll have a good account.</text>
+	</string>
+	<string id="hills_major_find_item_1_descr">
+		<text>Find ten cans of high-quality stew for Griboedov.</text>
+	</string>
+	
+	<string id="hills_major_find_item_2">
+		<text>Bring canned corn.</text>
+	</string>
+	<string id="hills_major_find_item_2_text">
+		<text>Stew went with a bang, but also starts to bother. There is no place to store bread and sausage here, but the soul desires something like that. Can you bring us canned corn? I think just right for us.</text>
+	</string>
+	<string id="hills_major_find_item_2_descr">
+		<text>Bring ten cans of canned corn for Griboedov.</text>
+	</string>
+	
+	<string id="hills_major_find_item_3">
+		<text>Bring a case of vodka.</text>
+	</string>
+	<string id="hills_major_find_item_3_text">
+		<text>Marked one, I need some help! We have a birthday here for summer, we’ll need to at least sit normally, have fun, you understand. Personally, I ask, find a box of vodka, I’m joking at the warehouse, I’ll find something as a reward. Yes, and I have money, you know.</text>
+	</string>
+	<string id="hills_major_find_item_3_descr">
+		<text>Griboedov asks to find a caseof vodka for the birthday of one of the fighters.</text>
+	</string>

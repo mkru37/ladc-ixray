@@ -379,10 +379,18 @@ index 35a8f3ff7d..ae383649be 100644
  };
  
 diff --git a/src/xrGame/GameTask_script.cpp b/src/xrGame/GameTask_script.cpp
-index 24b3910b23..e08ffe14a8 100644
+index 24b3910b23..b00625d444 100644
 --- a/src/xrGame/GameTask_script.cpp
 +++ b/src/xrGame/GameTask_script.cpp
-@@ -21,6 +21,8 @@ void CGameTask::AddObjective_script(SGameTaskObjective* O)
+@@ -4,6 +4,7 @@
+ #include "Level.h"
+ #include "map_manager.h"
+ #include "map_location.h"
++#include "../xrCore/EngineExternal.h"
+ 
+ using namespace luabind;
+ 
+@@ -21,6 +22,8 @@ void CGameTask::AddObjective_script(SGameTaskObjective* O)
  
  SGameTaskObjective* CGameTask::GetObjective_script(u16 objective_id)
  {
@@ -391,15 +399,34 @@ index 24b3910b23..e08ffe14a8 100644
      return &Objective(objective_id);
  }
  
-@@ -35,6 +37,7 @@ void CGameTask::script_register(lua_State *L)
+@@ -35,7 +38,8 @@ void CGameTask::script_register(lua_State *L)
  					value("fail",					int(eTaskStateFail)),
  					value("in_progress",			int(eTaskStateInProgress)),
  					value("completed",				int(eTaskStateCompleted)),
+-					value("task_dummy",				int(eTaskStateDummy))
 +					value("skipped",				int(eTaskStateSkipped)),
- 					value("task_dummy",				int(eTaskStateDummy))
++					value("task_dummy",				EngineExternal().LostAlphaMode() ? -1 : int(eTaskStateDummy))
  				]
  				.enum_("task_type")
-@@ -85,7 +88,14 @@ void CGameTask::script_register(lua_State *L)
+ 				[
+@@ -61,7 +65,15 @@ void CGameTask::script_register(lua_State *L)
+             .def("get_icon_name", &SGameTaskObjective::GetIconName_script)
+             .def("set_icon_name", &SGameTaskObjective::SetIconName_script)
+ 
+-            .def("get_state", &SGameTaskObjective::GetTaskState)
++            .def("get_state", +[](const SGameTaskObjective* self) -> int
++            {
++                if (!self)
++                    return EngineExternal().LostAlphaMode() ? -1 : int(eTaskStateDummy);
++                const ETaskState state = self->GetTaskState();
++                if (state == eTaskStateDummy && EngineExternal().LostAlphaMode())
++                    return -1;
++                return static_cast<int>(state);
++            })
+ 
+             .def("get_type", &SGameTaskObjective::GetType_script)
+             .def("set_type", &SGameTaskObjective::SetType_script)
+@@ -85,7 +97,14 @@ void CGameTask::script_register(lua_State *L)
              .def("add_fail_func", &SGameTaskObjective::AddFailFunc_script)
  
              .def("add_on_fail_info", &SGameTaskObjective::AddOnFailInfo_script)

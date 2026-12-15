@@ -1,0 +1,75 @@
+	<string id="ds_reach_tunnel_title"> <!-- ds_reach_tunnel -->
+		<text>Get to the railway tunnel</text>
+	</string>
+	<string id="ds_reach_tunnel_1">
+		<text>Reach the rail tunnel</text>
+	</string>
+	<string id="ds_reach_mines_title">
+		<text>Go to the mines</text>
+	</string>
+	<string id="ds_reach_mines_1">
+		<text>Find the entrance to the mines</text>
+	</string>
+	<string id="ds_go_deeper_title">
+		<text>Move into the mines</text>
+	</string>
+	<string id="ds_go_deeper_1">
+		<text>Go deeper into the mines</text>
+	</string>
+	<string id="ds_borov_documents_title">
+		<text>Find the bandits' documents</text>
+	</string>
+	<string id="ds_borov_documents_1">
+		<text>Find another way out of the mines</text>
+	</string>
+	<string id="ds_borov_documents_2">
+		<text>Leave the Darkscape</text>
+	</string>
+	<string id="ds_borov_documents_3">
+		<text>Steal Borov's documents</text>
+	</string>
+	<string id="ds_borov_documents_4">
+		<text>Take the documents to the Sin leader</text>
+	</string>
+	<string id="ds_find_sin_documents_title">
+		<text>Find the documents for Sin</text>
+	</string>
+	<string id="ds_find_sin_documents_1"> <!-- ds_reach_rostok -->
+		<text>Go to the Metallurgical Plant</text>
+	</string>
+	<string id="ds_find_sin_documents_2">
+		<text>Find Lab X-14 and retrieve the documents</text>
+	</string>
+	<string id="ds_find_sin_documents_3">
+		<text>Take the documents to Veles</text>
+	</string>
+	<string id="ds_leave_mines_title">
+		<text>Leave the mines</text>
+	</string>
+	<string id="ds_leave_mines_1">
+		<text>Get out of the mines</text>
+	</string>
+	<string id="ds_sins_get_another_art_title">
+		<text>Find the "Moonlight" artefact</text>
+	</string>
+	<string id="ds_get_art_prisoner_text">
+		<text>Find "Moonlight"</text>
+	</string>
+	<string id="ds_get_moonlight_prisoner_text">
+		<text>Find the "Moonlight" artefact</text>
+	</string>
+	<string id="ds_return_to_prisoner_text">
+		<text>Find "Moonlight" and return to Veles</text>
+	</string>
+	<string id="ds_find_disc_title">
+		<text>Find the disc containing the intel</text>
+	</string>
+	<string id="ds_find_disc_1">
+		<text>Find the second Duty disc</text>
+	</string>
+	<string id="ds_return_veronin_title">
+		<text>Report to Voronin</text>
+	</string>
+	<string id="ds_return_veronin_1">
+		<text>Return to Voronin and talk to him</text>
+	</string>

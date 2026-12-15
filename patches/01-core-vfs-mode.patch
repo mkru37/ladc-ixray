@@ -71,10 +71,48 @@ index b5f1ae8091..74b4fcefb5 100644
  				}
  			}
 diff --git a/src/xrCore/LocatorAPI.cpp b/src/xrCore/LocatorAPI.cpp
-index 6c1f0f9ee4..51dc5dff28 100644
+index 6c1f0f9ee4..f6a1fa1911 100644
 --- a/src/xrCore/LocatorAPI.cpp
 +++ b/src/xrCore/LocatorAPI.cpp
-@@ -100,6 +100,10 @@ void CLocatorAPI::Register(const char* name, u32 vfs, u32 crc, u32 ptr, u32 size
+@@ -5,6 +5,7 @@
+ 
+ #include "stdafx.h"
+ #include <fstream>
++#include <filesystem>
+ 
+ 
+ #include "FS_internal.h"
+@@ -17,6 +18,7 @@
+ constexpr u32 BIG_FILE_READER_WINDOW_SIZE = 1024*1024;
+ 
+ CLocatorAPI* xr_FS = nullptr;
++static xr_string s_dceOverlayRoot;
+ 
+ #define FSLTX "fsgame.ltx"
+ 
+@@ -84,6 +86,21 @@ void CLocatorAPI::Register(const char* name, u32 vfs, u32 crc, u32 ptr, u32 size
+ 			return;
+ 		}
+ 	}
++	else if (!s_dceOverlayRoot.empty() && !IsArchivePhase)
++	{
++		if (TempPath.starts_with(s_dceOverlayRoot))
++		{
++			if (size_real == 0)
++			{
++				return;
++			}
++			const char* game_data = get_path("$game_data$")->m_Path;
++			xr_string rel = TempPath.substr(s_dceOverlayRoot.length());
++			desc.wrap = xr_strdup(TempPath.c_str());
++			TempPath = xr_string(game_data) + rel;
++			xr_strlwr(TempPath);
++		}
++	}
+ 
+ 	// Register file
+ 	desc.name			= xr_strdup(TempPath.data());
+@@ -100,6 +117,10 @@ void CLocatorAPI::Register(const char* name, u32 vfs, u32 crc, u32 ptr, u32 size
  
  	if (I != m_files.end()) 
  	{
@@ -85,7 +123,15 @@ index 6c1f0f9ee4..51dc5dff28 100644
  		desc.name		= I->name;
  
  		// sad but true, performance option
-@@ -281,6 +285,23 @@ void CLocatorAPI::LoadArchive(archive& A, const char* entrypoint)
+@@ -131,6 +152,7 @@ void CLocatorAPI::Register(const char* name, u32 vfs, u32 crc, u32 ptr, u32 size
+ 		if (!exist(path))	
+ 		{
+ 			desc.name			= xr_strdup(path);
++			desc.wrap			= nullptr;
+ 			desc.vfs			= 0xffffffff;
+ 			desc.ptr			= 0;
+ 			desc.size_real		= 0;
+@@ -281,6 +303,23 @@ void CLocatorAPI::LoadArchive(archive& A, const char* entrypoint)
  			xr_strcpy(fs_entry_point, sizeof fs_entry_point, root->m_Path);
  		}
  		xr_strcat(fs_entry_point, "gamedata\\");
@@ -109,7 +155,7 @@ index 6c1f0f9ee4..51dc5dff28 100644
  	}
  	if(entrypoint)
  		xr_strcpy				(fs_entry_point, sizeof(fs_entry_point), entrypoint);
-@@ -583,6 +604,14 @@ bool CLocatorAPI::Recurse(const char* path)
+@@ -583,6 +622,14 @@ bool CLocatorAPI::Recurse(const char* path)
  	size_t newSize = GetScanCacheBuffer()->size();
  	if (newSize > oldSize)
  	{
@@ -124,6 +170,45 @@ index 6c1f0f9ee4..51dc5dff28 100644
  		for (size_t i = oldSize; i < newSize; i++)
  		{
  			auto& chache = GetScanCacheBuffer()->at(i);
+@@ -828,6 +875,38 @@ void CLocatorAPI::_initialize(u32 flags, const char* target_folder, const char*
+ 		GAddonsManager->Initialize();
+ 	}
+ 
++	// Conditional overlay for Lost Alpha DC Extended (1.4008):
++	// mount gamedata_dce\ into gamedata\ only when ladc_z_new_extended.xdb* is present
++	{
++		bool bIsDCExtended = false;
++		for (const auto& A : m_archives)
++		{
++			xr_string arch_lwr = A.path.c_str();
++			xr_strlwr(arch_lwr);
++			if (arch_lwr.find("ladc_z_new_extended") != xr_string::npos)
++			{
++				bIsDCExtended = true;
++				break;
++			}
++		}
++
++		if (bIsDCExtended && path_exist("$fs_root$") && path_exist("$game_data$"))
++		{
++			string_path dce_path = {};
++			xr_strconcat(dce_path, get_path("$fs_root$")->m_Path, "gamedata_dce\\");
++			if (std::filesystem::is_directory(dce_path))
++			{
++				Msg("--DC Extended detected: mounting conditional overlay %s", dce_path);
++				s_dceOverlayRoot = dce_path;
++				xr_strlwr(s_dceOverlayRoot);
++				GetScannedDirsBuffer()->clear();
++				bNoRecurse = false;
++				Recurse(dce_path);
++				s_dceOverlayRoot.clear();
++			}
++		}
++	}
++
+ 	// u32	M2 = Memory.mem_usage();
+ 	// Msg("FS: %d files cached %d archives, %dKb memory used.", m_files.size(), m_archives.size(), (M2 - M1) / 1024);
+ 
 diff --git a/src/xrGame/alife_update_manager.cpp b/src/xrGame/alife_update_manager.cpp
 index 4b32a48022..43752bd9e6 100644
 --- a/src/xrGame/alife_update_manager.cpp
@@ -146,10 +231,39 @@ index 4b32a48022..43752bd9e6 100644
  		if (!FS.exist(file_name)) 
  		{
 diff --git a/src/xrGame/console_commands.cpp b/src/xrGame/console_commands.cpp
-index bb9bc7b713..4656125c57 100644
+index bb9bc7b713..3e0e673add 100644
 --- a/src/xrGame/console_commands.cpp
 +++ b/src/xrGame/console_commands.cpp
-@@ -612,7 +612,7 @@ public:
+@@ -83,6 +83,28 @@ extern	bool	g_bShowHitSectors;
+ //extern	bool	g_bDebugDumpPhysicsStep	;
+ extern	ESingleGameDifficulty g_SingleGameDifficulty;
+ extern	UI_API bool	g_show_wnd_rect2;
++extern	UI_API u32	g_la_hud_type;
++bool				g_la_show_clock = true;
++bool				g_la_head_bobbing = true;
++bool				g_la_weapon_hold_zoom = true;
++u32					g_la_crosshair_type = 2;
++
++xr_token la_hud_type_token[] =
++{
++	{ "hud_2", 2 },
++	{ "hud_3", 3 },
++	{ nullptr, 0 }
++};
++
++xr_token la_crosshair_type_token[] =
++{
++	{ "st_opt_cross_0", 0 },
++	{ "st_opt_cross_1", 1 },
++	{ "st_opt_cross_2", 2 },
++	{ "st_opt_cross_3", 3 },
++	{ "st_opt_cross_4", 4 },
++	{ nullptr, 0 }
++};
+ //-----------------------------------------------------------
+ extern	float	g_fTimeFactor;
+ extern	bool	b_toggle_weapon_aim;
+@@ -612,7 +634,7 @@ public:
  
  	virtual void fill_tips(vecTips& tips, u32 mode)
  	{
@@ -158,7 +272,7 @@ index bb9bc7b713..4656125c57 100644
  	}
  
  };//CCC_ALifeSave
-@@ -667,7 +667,7 @@ public:
+@@ -667,7 +689,7 @@ public:
  
  	virtual void fill_tips(vecTips& tips, u32 mode)
  	{
@@ -167,6 +281,64 @@ index bb9bc7b713..4656125c57 100644
  	}
  
  };//CCC_ALifeLoadFrom
+@@ -1304,6 +1326,43 @@ public:
+ 	}
+ };
+ 
++class CCC_LaHudType : public CCC_Token
++{
++public:
++	CCC_LaHudType(const char* N) : CCC_Token(N, &g_la_hud_type, la_hud_type_token) {}
++	virtual void Execute(const char* args) override
++	{
++		const u32 prev = g_la_hud_type;
++		CCC_Token::Execute(args);
++		if (g_la_hud_type != prev)
++		{
++			execute_console_command_deferred(Console, "ui_reload");
++		}
++	}
++};
++
++class CCC_LaWeaponHoldZoom : public CCC_Boolean
++{
++public:
++	CCC_LaWeaponHoldZoom(const char* N) : CCC_Boolean(N, &g_la_weapon_hold_zoom) {}
++	virtual void Execute(const char* args) override
++	{
++		CCC_Boolean::Execute(args);
++		b_toggle_weapon_aim = !g_la_weapon_hold_zoom;
++	}
++};
++
++class CCC_WpnAimToggleSync : public CCC_Boolean
++{
++public:
++	CCC_WpnAimToggleSync(const char* N) : CCC_Boolean(N, &b_toggle_weapon_aim) {}
++	virtual void Execute(const char* args) override
++	{
++		CCC_Boolean::Execute(args);
++		g_la_weapon_hold_zoom = !b_toggle_weapon_aim;
++	}
++};
++
+ #include "GamePersistent.h"
+ 
+ 
+@@ -2907,7 +2966,12 @@ void CCC_RegisterCommands()
+ 	CMD2(CCC_Boolean, "dbg_bones_snd_player", &dbg_moving_bones_snd_player);
+ #endif
+ 	CMD4(CCC_Float, "con_sensitive", &g_console_sensitive, 0.01f, 1.0f);
+-	CMD2(CCC_Boolean, "wpn_aim_toggle", &b_toggle_weapon_aim);
++	CMD1(CCC_WpnAimToggleSync, "wpn_aim_toggle");
++	CMD1(CCC_LaWeaponHoldZoom, "weapon_hold_zoom");
++	CMD1(CCC_LaHudType, "ui_hud_type");
++	CMD3(CCC_Token, "hud_crosshair_type", &g_la_crosshair_type, la_crosshair_type_token);
++	CMD2(CCC_Boolean, "show_clock", &g_la_show_clock);
++	CMD2(CCC_Boolean, "g_head_bobbing", &g_la_head_bobbing);
+ 
+ 	CMD2(CCC_Boolean, "g_fight_fast_respawn", &g_fight_fast_respawn);
+ 
 diff --git a/src/xrGame/saved_game_wrapper.cpp b/src/xrGame/saved_game_wrapper.cpp
 index 85a3441546..8fbc52e04b 100644
 --- a/src/xrGame/saved_game_wrapper.cpp

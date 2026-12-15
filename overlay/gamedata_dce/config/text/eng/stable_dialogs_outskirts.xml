@@ -1,0 +1,726 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+
+<!-- meet doorman -->
+
+	<string id="out_doorman_talk_2">
+		<text>Hey, Stalker, come here.</text>
+	</string>
+	<string id="out_doorman_talk_21">
+		<text>Is something wrong? I just want to go to The Bar.</text>
+	</string>
+	<string id="out_doorman_talk_211">
+		<text>So, it seems like not a zombie, not a monolith, not a brother. Well, then Welcome to the Stalker Bar. A safe haven in these wild lands.</text>
+	</string>
+	<string id="out_doorman_talk_2111">
+		<text>Thanks for letting me go.</text>
+	</string>
+	<string id="out_doorman_talk_22">
+		<text>Any chance of letting me in?</text>
+	</string>
+	<string id="out_doorman_talk_221">
+		<text>Bandits are not allowed here. You have nothing to do here!</text>
+	</string>
+	<string id="out_doorman_talk_2211">
+		<text>I'll be back when I do.</text>
+	</string>
+	<string id="out_doorman_talk_3">
+		<text>It is you again? I told you not to come here.</text>
+	</string>
+	<string id="out_doorman_talk_31">
+		<text>Got it, I'm leaving.</text>
+	</string>
+	<string id="out_doorman_talk_32">
+		<text>Believe it or not, but I have nothing to do with the bandits or the Monolith, and I clearly do not look like zombies, huh?</text>
+	</string>
+	<string id="out_doorman_talk_321">
+		<text>Hmm, are you Marked One? You seem like a normal stalker. Come in, don’t delay.</text>
+	</string>
+	<string id="out_doorman_talk_3211">
+		<text>Passing by.</text>
+	</string>
+	<string id="out_doorman_talk_4">
+		<text>Marked One? Come in, don't hold back.</text>
+	</string>
+	<string id="out_doorman_talk_41">
+		<text>Don't mind if I do.</text>
+	</string>
+
+	<!-- meet barman at outskirts -->
+	
+	<string id="out_barman_talk_0">
+		<text>So, what can you tell me?</text>
+	</string>
+	<string id="out_barman_talk_2">
+		<text>Live stalker in our area! Yes, and in your mind. Always glad to new faces.</text>
+	</string>
+	<string id="out_barman_talk_21">
+		<text>But your guard is clearly not happy with your new faces. It’s uneasy in your area.</text>
+	</string>
+	<string id="out_barman_talk_211">
+		<text>My safety is his job. And as for the "calm", here's what I will say: Pripyat right next to it. What kind of security can we talk about? So also the passage there is tightly closed by a psi emitter, which is also guarded by the Monoliths. How do you like that?</text>
+	</string>
+	<string id="out_barman_talk_2111">
+		<text>Yes, a shitty situation ... And why then are you gathered here?</text>
+	</string>
+	<string id="out_barman_talk_21111">
+		<text>This is one of two strongholds in the area. There is also the Freedom Base a little further north. Well, those who have trouble with them come here. And I sell everything at exorbitant prices, but how else? It is very difficult to deliver supplies here. Well, we hope to correct the situation, the Svobodovs are constantly looking for someone who will turn off this damn installation.</text>
+	</string>
+	<string id="out_barman_talk_211111">
+		<text>Sounds interesting...</text>
+	</string>
+	<string id="out_barman_talk_31">
+		<text>Marked One, good to see. And good luck to you in these parts.</text>
+	</string>
+	<string id="out_barman_talk_311">
+		<text>Thanks. She will come in handy.</text>
+	</string>
+	<string id="out_barman_talk_32">
+		<text>I heard you turned off Brainburner? How is this even possible? Oh, what will begin now. I hope they will drop in more often now. Although, because of this damn installation on the road to Pripyat...</text>
+	</string>
+	<string id="out_barman_talk_321">
+		<text>I hope I can help with this installation.</text>
+	</string>
+	<string id="out_barman_talk_3211">
+		<text>Seriously? Then go to Freedom - they have more information about your subject. I will be very grateful...</text>
+	</string>
+	<string id="out_barman_talk_32111">
+		<text>See you. But it is not exactly.</text>
+	</string>
+	<string id="out_barman_talk_32b">
+		<text>Damn installation. At the very very first time the roof will go. And these zombies are constantly ... Nasty such ... And already carries from them - for 20 meters. A century would not have seen them...</text>
+	</string>
+	<string id="out_barman_talk_33">
+		<text>You still turned off this shit that you had zombified all over our district for all these years. Thank you so much. Now I have a small discount. It will now become easier for me to trade.</text>
+	</string>
+	<string id="out_barman_talk_331">
+		<text>Frankly, this is in my own interests.</text>
+	</string>
+	<string id="out_barman_talk_34">
+		<text>Hey, mate. You just passing through or have anything to talk about?</text>
+	</string>
+	<string id="out_barman_talk_341">
+		<text>Just looking around.</text>
+	</string>
+	
+<!-- meet Voronin -->
+	
+	<string id="out_veronin_talk_2">
+		<text>Marked One, or rather ... Strelok, right? Do not ask, dug up something. I urgently needed to meet with you in person.</text>
+	</string>
+	<string id="out_veronin_talk_21">
+		<text>Is something very urgent? According to the message, it seemed to me that something had happened.</text>
+	</string>
+	<string id="out_veronin_talk_211">
+		<text>Yeah, they attacked us. Mercenaries arrived in a blue helicopter and killed everyone. Hehe. No, nothing happened, I just found out that you and Sakharov did build a helmet that protects against technogenic psi radiation. It's true?</text>
+	</string>
+	<string id="out_veronin_talk_2111">
+		<text>This is only a prototype, and it is of rather poor quality. The professor was no longer able to collect the good.</text>
+	</string>
+	<string id="out_veronin_talk_21111">
+		<text>"Already"? What do you mean?</text>
+	</string>
+	<string id="out_veronin_talk_211111">
+		<text>About a year ago, he assembled the perfect helmet, able to withstand almost any radiation of the Incinerator. And recently, he put together one good helmet for some research team that went to the Cement Plant. They did not return, the helmet stayed with them.</text>
+	</string>
+	<string id="out_veronin_talk_2111111">
+		<text>This changes plans a bit. But only a little. I know that you are interested in disabling Burning Out and freeing the passage to the north of the Zone. We are ready to help you with this. Come to Ivantsov, he will explain the situation to you.</text>
+	</string>
+	<string id="out_veronin_talk_3">
+		<text>Go and see Ivancov, he'll brief you on the situation. He can explain our plan much better than I.</text>
+	</string>
+	<string id="out_veronin_talk_31">
+		<text>OK, I'm on it.</text>
+	</string>
+<!-- lost factory and radar scorcher disabled -->
+<!-- disable earthquake device at basement -->
+
+	<string id="out_veronin_talk_4">
+		<text>Thank you Marked One, Duty owes you.</text>
+	</string>
+	<string id="out_veronin_talk_41">
+		<text>Always happy to help! See you, Comrade General.</text>
+	</string>
+	<string id="out_veronin_talk_411">
+		<text>Take your time: while you were gone, one stalker came to us. I honestly was simply amazed, did not expect him to see. I did not even believe in its existence ... In any case, he left you a note: he wants to see you in the old church in the vicinity of Pripyat - I hope you know the way.</text>
+	</string>
+	<string id="out_veronin_talk_4111">
+		<text>A note? Can you tell me who it was? Although, not so important, thanks. I will check the church.</text>
+	</string>
+
+	<string id="out_veronin_talk_41121">
+		<text>I was glad to help, Comrade General! But these psi waves still remain - how to deal with them?</text>
+	</string>
+	<string id="out_veronin_talk_4211">
+		<text>These psi waves are caused by an old experimental psi installation: it is a prototype of its kind, one of the weakest installations we found in the Zone. Waves used to be rare, but since we are here ... in general, you see it yourself. Freedom is also interested in shutting down the installation, we are in solidarity with them on this issue.</text>
+	</string>
+	<string id="out_veronin_talk_42111">
+		<text>So, you need to neutralize this garbage. Where is she located?</text>
+	</string>
+	<string id="out_veronin_talk_421111">
+		<text>It's in a lab under the old water dam. I've sent others to investigate, but they haven't returned.</text>
+	</string>
+	<string id="out_veronin_talk_411111">
+		<text>I'll take care of that too. They're getting worse, and who knows what a strong one will do to this building.</text>
+	</string>
+	<string id="out_veronin_talk_5">
+		<text>Hurry up, if you can Marked One: psi waves roll more and more.</text>
+	</string>
+	<string id="out_veronin_talk_51">
+		<text>I'll sort it out. You help your men tend to their wounds.</text>
+	</string>
+	
+<!-- earthquake device disabled -->
+<!-- veronin after all finished -->
+
+	<string id="out_veronin_talk_7">
+		<text>You take care out there, Marked One.</text>
+	</string>
+	<string id="out_veronin_talk_71">
+		<text>I will thanks General.</text>
+	</string>
+	
+<!-- meet guide -->
+<!-- chitchat -->
+	
+	<string id="out_guide_talk_2">
+		<text>Strelok, it's nice to see you with such vitality. I believed you had truly passed away, but it seems I was wrong.</text>
+	</string>
+	<string id="out_guide_talk_21">
+		<text>Guide - am I right?</text>
+	</string>
+	<string id="out_guide_talk_211">
+		<text>Yes, I am Guide, the very same from the legends, more or less - the one who led you to the center months ago. Do you remember me?</text>
+	</string>
+	<string id="out_guide_talk_2111">
+		<text>Vaguely. That handwriting was familiar. Have you seen Doc? He wanted to get a hold of you too.</text>
+	</string>
+	<string id="out_guide_talk_21111b">
+		<text>I have to hand it to you. I already heard about your accomplishments. Disabling 2 burners is worthy. Who knows what this can lead to now. But you need to repeat your feat again: while the local installation is raging in the north of the surrounding area, we are ordered to go north. Come to the leader of Freedom, he is here, just north of this church. We will postpone all talk for later. Installation first.</text>
+	</string>
+	<string id="out_guide_talk_211111b">
+		<text>I understand, I hope everything works out. I'll be back soon.</text>
+	</string>
+	<string id="out_guide_talk_21111">
+		<text>I am here to help you get north ... but since there is a free minute, I will try to answer your questions.</text>
+	</string>
+	<string id="out_guide_talk_211111">
+		<text>That's very handy: I have a lot of questions.</text>
+	</string>
+	<string id="out_guide_talk_22">
+		<text>Why did you agree to take me north last time?</text>
+	</string>
+	<string id="out_guide_talk_221">
+		<text>It was a hunch. At first, I didn't know who you people were... but something in my gut told me you were to be trusted. A seemingly normal guy such as yourself among all these warped realities was an attractive prospect, I must admit. The whole thing kind of reminded me of these other two guys I took out once, a professor and a writer. Call it an act of charity, or perhaps I was getting bored that day - you figure it out and choose which suits your ego.</text>
+	</string>
+	<string id="out_guide_talk_2211">
+		<text>I see.</text>
+	</string>
+	<string id="out_guide_talk_23">
+		<text>How did you get us past the Brain Scorcher back then?</text>
+	</string>
+	<string id="out_guide_talk_231">
+		<text>Call it intuition if you must. I'm no man of science or God by any means, but I can read the Zone like an open book. What you might see as boars feasting on a dead stalker, I would see as a clue about the zone around us and an opportunity to learn more. I have a sort of sixth sense that allows me to casually sidestep the inconveniences of the Zone. Knowing how to pass the Scorcher back then was as natural as the act of walking.</text>
+	</string>
+	<string id="out_guide_talk_2311">
+		<text>Right.</text>
+	</string>
+	<string id="out_guide_talk_24">
+		<text>What do you know about the Zone's origins?</text>
+	</string>
+	<string id="out_guide_talk_241">
+		<text>Whatever you've come to suspect is a half-truth. Indeed, the Zone was given life by the mistakes of humanity, but it has grown beyond mere human understanding. It has an unripe sentience to it - the embryo of a new realm not bound by cosmic laws. Even if the Zone's core is to be torn to pieces, it won't make it disappear. At best, it'll only stop the growth. Yet somehow, I doubt it would all end there like a fairytale. This only seems like a prologue to something far more sinister.</text>
+	</string>
+	<string id="out_guide_talk_2411">
+		<text>Interesting theory.</text>
+	</string>
+	<string id="out_guide_talk_3">
+		<text>You can ask.</text>
+	</string>
+	<string id="out_guide_talk_31">
+		<text>Ask freely.</text>
+	</string>
+	<string id="out_guide_talk_32">
+		<text>Any questions left?</text>
+	</string>
+	<string id="out_guide_talk_4">
+		<text>So now you are a bit more up to speed.</text>
+	</string>
+	<string id="out_guide_talk_41">
+		<text>So what will you do? We're planning on going back to the center. Do you want to help or not?</text>
+	</string>
+	<string id="out_guide_talk_411">
+		<text>Yes, I will guide you. On the road from the outskirts of Pripyat, we now have no way to go, we need to go through the dungeons. Come to me when you are ready to go.</text>
+	</string>
+	<string id="out_guide_talk_4111a">
+		<text>I'm ready, set off right now.</text>
+	</string>
+	<string id="out_guide_talk_4111b">
+		<text>Okay, give me a little more time to prepare.</text>
+	</string>
+	<string id="out_guide_talk_4111c">
+		<text>Let me get there alone, meet you there.</text>
+	</string>
+	<string id="out_guide_talk_41111">
+		<text>Best of luck to you. Oh, and I have something for you - a "Compass". It will bring you good luck.</text>
+	</string>
+	<string id="out_guide_talk_411111">
+		<text>Thanks, I'll keep it close.</text>
+	</string>
+	<string id="out_guide_talk_411111b">
+		<text>Come when you're ready.</text>
+	</string>
+	<string id="out_guide_talk_go_0">
+		<text>I think I'm ready.</text>
+	</string>
+	<string id="out_guide_talk_go_1">
+		<text>You sure? We still have some time.</text>
+	</string>
+	
+<!-- after dialog we meet fang at military warehouse -->
+
+	<string id="out_guard_conversation_0">
+		<text>Hey Stalker, this is freedom territory and we are closed at this moment. What is your business here?</text>
+	</string>
+	<string id="out_guard_conversation_1">
+		<text>I have a password.</text>
+	</string>
+	<string id="out_guard_conversation_11">
+		<text>Let me in.</text>
+	</string>
+	<string id="out_guard_conversation_21">
+		<text>You are from... DUTY?! Get the hell out of here!</text>
+	</string>
+	<string id="out_guard_conversation_22">
+		<text>You think I am THAT stupid and forgot your face already?! Get lost, you Duty bastard!</text>
+	</string>
+	<string id="out_guard_conversation_2">
+		<text>Hmm, really? That's interesting, what is it?</text>
+	</string>
+	<string id="out_guard_conversation_3">
+		<text>Torchok.</text>
+	</string>
+	<string id="out_guard_conversation_4">
+		<text>How did you... okay, never mind. I guess you are a friend of ours. You may pass, just don't act like an ass in there and drink moderately!</text>
+	</string>
+	<string id="out_guard_flashcard_1">
+		<text>Hey, you... did you see the flashcard on the barman's table? Empty your pockets!</text>
+	</string>
+	<string id="out_guard_flashcard_11">
+		<text>Get lost!</text>
+	</string>
+	<string id="out_guard_flashcard_12">
+		<text>Alright, relax. Take your thing.</text>
+	</string>
+	<string id="out_guard_flashcard_121">
+		<text>Really? You thought you could get out of here without any trouble and sell it? Idiot, if I see you here ever again you are dead! Understand?!</text>
+	</string>
+	<string id="out_guard_flashcard_1211">
+		<text>Yes, I am going right now.</text>
+	</string>
+	<string id="out_guard_flashcard_13">
+		<text>It was not me, it was...</text>
+	</string>
+	<string id="out_guard_flashcard_131">
+		<text>Who?</text>
+	</string>
+	<string id="out_guard_flashcard_1311">
+		<text>Probably this one! Near the table!</text>
+	</string>
+	<string id="out_merc_robbery_0">
+		<text>We know you got some important info from Freedom. Can you be so kind and give it to us? We can of course put a bullet in your head too if you want...</text>
+	</string>
+	<string id="out_merc_robbery_1">
+		<text>Yeah, sure, I don't want any trouble. Take it.</text>
+	</string>
+	<string id="out_merc_robbery_11">
+		<text>Good decision, now you can walk away from here alive.</text>
+	</string>
+	<string id="out_merc_robbery_2">
+		<text>Get lost, punk!</text>
+	</string>
+    <string id="out_dolg_guide_dialog_0">
+        <text>I will wait for you here while you finish your business there.</text>
+    </string>
+    <string id="out_dolg_guide_dialog_11">
+        <text>All done, let's go.</text>
+    </string>
+    <string id="out_dolg_guide_dialog_12">
+        <text>Ok, I'll be back soon hopefully.</text>
+    </string>
+	
+<!-- misc -->
+
+	<string id="out_veronin_back_text">
+		<text>Sergeant, we detected a group of mercenaries moving towards your position... I guess we were too late. I'll wait for the report.</text>
+	</string>
+	
+<!-- lukash -->
+	
+	<string id="out_lukash_start_0">
+		<text>Hi stalker, what can we do for you?</text>
+	</string>
+	<string id="out_lukash_start_1">
+		<text>I was passing by and thought I would introduce myself</text>
+	</string>
+	<string id="out_lukash_start_11">
+		<text>A wise move. My guys don't like unfamiliar faces walking around here, they get a bit twitchy. So what's your name stalker?</text>
+	</string>
+	<string id="out_lukash_start_111">
+		<text>I am Strelok.</text>
+	</string>
+	<string id="out_lukash_start_1111">
+		<text>Strelok, wow in the flesh. You're a very good person to know, so I hear.</text>
+	</string>
+	<string id="out_lukash_start_11111">
+		<text>Really? Well if you say so...</text>
+	</string>
+	<string id="out_lukash_start_111111">
+		<text>Ah come on, don't be modest man! I heard you're a man who gets the job done. I am Lukash by the way, leader of Freedom in these parts and all other parts he he. Maybe one day you could join us in our quest for freedom.</text>
+	</string>
+	<string id="out_lukash_start_1111111">
+		<text>Maybe, but I have many things to do first.</text>
+	</string>
+	<string id="out_lukash_start_11111111">
+		<text>Ok, well we always need things done around here, so don't be a stranger.</text>
+	</string>
+	<string id="out_lukash_start_111111111">
+		<text>Ok, sure.</text>
+	</string>
+	<string id="out_lukash_start_2">
+		<text>Hello Shooter! I am flattered by your visit.</text>
+	</string>
+	<string id="out_lukash_start_3">
+		<text>I'm surprised you heard about me at all.</text>
+	</string>
+	<string id="out_lukash_start_4">
+		<text>Come on, don’t be shy! I’m Lukash - the leader of Freedom in these parts, and indeed everywhere. Who knows: maybe one day you will become one of us...</text>
+	</string>
+	<string id="out_lukash_start_5">
+		<text>You didn’t invite me for this?</text>
+	</string>
+	<string id="out_lukash_start_6">
+		<text>Right. You probably already managed to notice that the terrain here, to put it mildly, is restless. Permanent psi waves, zombies. So also recently the waves are rolling more and more often. We hold on for now, but only for now...</text>
+	</string>
+	<string id="out_lukash_start_7">
+		<text>In any case, I planned to disable the local installation. Do you have additional information about this?</text>
+	</string>
+	<string id="out_lukash_start_8">
+		<text>Yes. At the approaches to the entrance to the laboratory, the radiation is noticeably stronger, not a single stalker can last 10 seconds without protection. Put on your helmet right away. The entrance to the laboratory guards the whole camp of the Monolith. Oh yes, the most important thing. In the laboratory itself, a controller of unreal power lives. I think he entered into a kind of symbiosis with the installation, it enhances his abilities, and he protects it. Do not try to kill him while the installation is still active.</text>
+	</string>
+	<string id="out_lukash_start_9">
+		<text>Really useful information, thanks.</text>
+	</string>
+	<string id="out_lukash_start_10">
+		<text>If everything goes smoothly, then come to us - in the bar there is always a drink for you, and I will find a couple of tasks. Drinking, of course, is not free.</text>
+	</string>
+
+	<string id="out_lukash_invite_0">
+		<text>Glad you found a free moment to visit.</text>
+	</string>
+	<string id="out_lukash_invite_1">
+		<text>But you didn’t just call to talk?</text>
+	</string>
+	<string id="out_lukash_invite_2">
+		<text>Right. You probably already managed to notice that the terrain here, to put it mildly, is restless. Permanent psi waves, zombies. So also recently the waves are rolling more and more often. We hold on for now, but only for now...</text>
+	</string>
+	<string id="out_lukash_invite_3">
+		<text>In any case, I planned to disable the local installation. Do you have additional information about this?</text>
+	</string>
+	<string id="out_lukash_invite_4">
+		<text>Yes. At the approaches to the entrance to the laboratory, the radiation is noticeably stronger, not a single stalker can last 10 seconds without protection. Put on your helmet right away. The entrance to the laboratory guards the whole camp of the Monolith. Oh yes, the most important thing. In the laboratory itself, a controller of unreal power lives. I think he entered into a kind of symbiosis with the installation, it enhances his abilities, and he protects it. Do not try to kill him while the installation is still active.</text>
+	</string>
+	<string id="out_lukash_invite_5">
+		<text>Really useful information, thanks.</text>
+	</string>
+	<string id="out_lukash_invite_6">
+		<text>Well, come to us, if possible. What tasks to perform or something else.</text>
+	</string>
+
+	<string id="out_lukash_bas_reward_0">
+		<text>The installation is done. Yes, I think you yourself already noticed the lack of radiation.</text>
+	</string>
+	<string id="out_lukash_bas_reward_1">
+		<text>I express gratitude on behalf of the whole group. I felt like you could rely on. Take it as a small reward.</text>
+	</string>
+	<string id="out_lukash_bas_reward_2">
+		<text>Thanks. Now I need to go.</text>
+	</string>
+	<string id="out_lukash_bas_reward_3">
+		<text>Drop in whenever possible.</text>
+	</string>
+	
+	<string id="out_lukash_task_0">
+		<text>So, about that offer.</text>
+	</string>
+	<string id="out_lukash_task_1">
+		<text>You ready for a big task?</text>
+	</string>
+	<string id="out_lukash_task_11">
+		<text>Sure, lay it on me.</text>
+	</string>
+	<string id="out_lukash_task_12">
+		<text>Not yet, give me some time.</text>
+	</string>
+	<string id="out_lukash_task_111">
+		<text>There is a place called the Construction Site, not too far away; I'm sure you're familiar with it. The Merc trader there has a key that he stole from me. It opens a door on Radar where I have an important piece of machinery kept hidden. He knows what I am hiding, but does not know where it is.</text>
+	</string>
+	<string id="out_lukash_task_1111">
+		<text>So I just waltz in there and take it?</text>
+	</string>
+	<string id="out_lukash_task_11111">
+		<text>Haha, funny guy! No, first you will need to get the password to enter the Merc camp. Go see the stalker trader nearby: he knows it and with some persuading may just give it to you.</text>
+	</string>
+	<string id="out_lukash_task_111112">
+		<text>Actually, I have the password already.</text>
+	</string>
+	<string id="out_lukash_task_1111121">
+		<text>Great! You're half way there.</text>
+	</string>
+	<string id="out_lukash_task_11111211">
+		<text>Ok, so I have the password. All I need to do is, get past the guards and then just take the key, right?</text>
+	</string>
+	<string id="out_lukash_task_111111">
+		<text>Ok, so I'll need to get the password, get past the guards and then just take the key, right?</text>
+	</string>
+	<string id="out_lukash_task_1111111">
+		<text>Go at night, they are all drunkards at the bar and sleep very heavily, but be careful. Usually he leaves the key just lying around, bragging to everyone how he holds the key to the future, then gets drunk and leaves it there for the picking. Of course neither I nor my men can get anywhere near there.</text>
+	</string>
+	<string id="out_lukash_task_11111111">
+		<text>Then I take the key to Radar and retrieve your machine?</text>
+	</string>
+	<string id="out_lukash_task_111111111">
+		<text>Exactly, you catch on fast. Do this for us and the guys will look upon you very favorably, and I will give you a little something in appreciation.</text>
+	</string>
+	<string id="out_lukash_task_1111111111">
+		<text>Ok, mark the areas on my PDA and I'll get going.</text>
+	</string>
+	
+	<string id="out_lukash_task_during_0">
+		<text>About the task.</text>
+	</string>
+	<string id="out_lukash_task_during_1">
+		<text>You found out the password yet?</text>
+	</string>
+	<string id="out_lukash_task_during_11">
+		<text>Yes, got it.</text>
+	</string>
+	<string id="out_lukash_task_during_12">
+		<text>Not yet, still need to get it.</text>
+	</string>
+	<string id="out_lukash_task_during_111">
+		<text>Ok now go get that key.</text>
+	</string>
+	<string id="out_lukash_task_during_1111">
+		<text>Ok, I'm on it.</text>
+	</string>
+	<string id="out_lukash_task_during_2">
+		<text>You found the key yet?</text>
+	</string>
+	<string id="out_lukash_task_during_21">
+		<text>Yes got it.</text>
+	</string>
+	<string id="out_lukash_task_during_22">
+		<text>Not yet, but I will soon.</text>
+	</string>
+	<string id="out_lukash_task_during_211">
+		<text>Great now go get me that machine.</text>
+	</string>
+	<string id="out_lukash_task_during_2111">
+		<text>Ok, I'll bring it soon.</text>
+	</string>
+	<string id="out_lukash_task_during_3">
+		<text>So, do you have the machine yet?</text>
+	</string>
+	<string id="out_lukash_task_during_31">
+		<text>Sure, here it is. Do you mind telling what it actually is?</text>
+	</string>
+	<string id="out_lukash_task_during_32">
+		<text>Not yet, sorry.</text>
+	</string>
+	<string id="out_lukash_task_during_311">
+		<text>Well done! Of course I’ll tell you, even if this is a secret: this device is a psi-radiation amplifier. In this way, the "leaders" of the Monolith can reach anywhere in the Zone - yes, absolutely any! This thing somehow connects with the main emitters: on the Radar, here in the vicinity and others. But we have one person who will quickly turn devices into a radiation suppressor rather than an amplifier. We already have a couple of these, but additional ones will never hurt. Alas, we ourselves do not know how to make them.</text>
+	</string>
+	<string id="out_lukash_task_during_3111">
+		<text>Wow, Ok, well I'm glad I helped you then. Sounds like it was a worthy cause.</text>
+	</string>
+	<string id="out_lukash_task_during_31111">
+		<text>Worthy indeed. Now about that little something I promised you. Here it is, compliments of the boys to you, and like I said before, don't be a stranger.</text>
+	</string>
+	<string id="out_lukash_task_during_311111">
+		<text>thanks, I really do appreciate it. Perhaps we will meet again.</text>
+	</string>
+	
+	<string id="out_lukash_join_0">
+		<text>Ты меня, вроде как, звал к вам в "Свободу".</text>
+	</string>
+	<string id="out_lukash_join_1">
+		<text>Hey, so are you ready to join Freedom yet?</text>
+	</string>
+	<string id="out_lukash_join_11">
+		<text>Yes, I'm ready.</text>
+	</string>
+	<string id="out_lukash_join_12">
+		<text>Not yet, maybe later.</text>
+	</string>
+	<string id="out_lukash_join_111">
+		<text>Then it is so, take this suit, you are one of us now.</text>
+	</string>
+	<string id="out_lukash_join_1111">
+		<text>That's it? No fancy ceremony or anything?</text>
+	</string>
+	<string id="out_lukash_join_11111">
+		<text>No need, you have proved yourself to me, that is enough.</text>
+	</string>
+	<string id="out_lukash_join_111111">
+		<text>Thank you, I will wear the suit with honor.</text>
+	</string>
+	
+	<!-- hunter -->
+	
+	<string id="out_hunter_start_0">
+		<text>Well if it isn't my old mate Marked One.</text>
+	</string>
+	<string id="out_hunter_start_1">
+		<text>Good to see you made it out of there.</text>
+	</string>
+	<string id="out_hunter_start_11">
+		<text>Yes, and thanks to you I still have my baby.</text>
+	</string>
+	<string id="out_hunter_start_111">
+		<text>Don't mention it, stay safe.</text>
+	</string>
+	<string id="out_hunter_start_2">
+		<text>Hey, how goes it?</text>
+	</string>
+	<string id="out_hunter_start_21">
+		<text>Well I'm alive, but thanks to you I lost my baby and had to buy a shitty AK!</text>
+	</string>
+	<string id="out_hunter_start_211">
+		<text>Ok... stay cool man...</text>
+	</string>
+<!-- Upgrades by the technician -->
+	<string id="dolg_fixer_dialog_0">
+		<text>Hello. Are you the one repairing and upgrading things?</text>
+	</string>
+	<string id="dolg_fixer_dialog_1">
+		<text>Yes, I'm the local technician. But you can count on the repairs alone. Only Duty members get the upgrades from me. These are the rules. </text>
+	</string>
+	<string id="dolg_fixer_dialog_2">
+		<text>Well, thanks for that.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_intro_dialog_0">
+		<text>Hi, I need some help with the equipment.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_intro_dialog_1">
+		<text>You're not the only one after hustle like that.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_intro_dialog_2">
+		<text>So what?</text>
+	</string>
+	<string id="bar_dolg_azot_repair_intro_dialog_3">
+		<text>Alright, I'll help. I'll repair your stuff, at least. Well, I can even assume that you are one of us already, and upgrade some of your stuff. We were running for our lives, so I left all the tools there.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_intro_dialog_4">
+		<text>I could fetch those tools for you, if you upgrade my stuff afterwards. What do you say?</text>
+	</string>
+	<string id="bar_dolg_azot_repair_intro_dialog_5">
+		<text>Yeah, of course, Marked One. You're a true friend to Duty, so I'll treat you like one of us. Well, maybe it'll be more expensive. I just need the tools.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_intro_dialog_6">
+		<text>That's a deal, I'll get them.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_bring_dialog_0">
+		<text>I'm here about the tools.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_bring_dialog_1">
+		<text>What do you got there?</text>
+	</string>
+	<string id="bar_dolg_azot_repair_bring_dialog_2a">
+		<text>Brought you something, a tools for rough work.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_bring_dialog_2b">
+		<text>Brought you something, a tools for fine work.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_bring_dialog_2c">
+		<text>Got you a calibration toolkit.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_bring_dialog_3a">
+		<text>Splendid! Well, now I need tools for rough work.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_bring_dialog_3b">
+		<text>Splendid! Well, now I need tools for fine work.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_bring_dialog_3c">
+		<text>Splendid! Well, now I need calibration toolkit.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_bring_dialog_3ab">
+		<text>Splendid! Well, now I need tools for rough and fine work.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_bring_dialog_3ac">
+		<text>Splendid! Well, now I need tools for rough work and calibrations.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_bring_dialog_3bc">
+		<text>Splendid! Well, now I need tools for fine work and calibrations.</text>
+	</string>
+	<string id="bar_dolg_azot_repair_bring_dialog_3abc">
+		<text>That's all! Now I have a complete set. I can upgrade whatever you want!</text>
+	</string>
+	
+<!-- Upgrades by the Freedom (?) technician -->
+	
+	<string id="out_chef_repair_intro_dialog_0">
+		<text>Hello. Are you the one repairing stuff around here?</text>
+	</string>
+	<string id="out_chef_repair_intro_dialog_1">
+		<text>Howdy. I'm also the one upgrading everything.</text>
+	</string>
+	<string id="out_chef_repair_intro_dialog_2">
+		<text>That means you'll help me?</text>
+	</string>
+	<string id="out_chef_repair_intro_dialog_3">
+		<text>I would, but I just got here, so I don't have any tools yet. Well, someone like you could help me...</text>
+	</string>
+	<string id="out_chef_repair_intro_dialog_4">
+		<text>Yeah, I can look around. So that's a deal?</text>
+	</string>
+	<string id="out_chef_repair_intro_dialog_5">
+		<text>Deal!</text>
+	</string>
+	<string id="out_chef_repair_bring_dialog_0">
+		<text>I'm here about the tools.</text>
+	</string>
+	<string id="out_chef_repair_bring_dialog_1">
+		<text>What do you got there?</text>
+	</string>
+	<string id="out_chef_repair_bring_dialog_2a">
+		<text>Brought you something, a tools for rough work.</text>
+	</string>
+	<string id="out_chef_repair_bring_dialog_2b">
+		<text>Brought you something, a tools for fine work.</text>
+	</string>
+	<string id="out_chef_repair_bring_dialog_2c">
+		<text>Got you a calibration toolkit.</text>
+	</string>
+	<string id="out_chef_repair_bring_dialog_3a">
+		<text>That's great! Well, now I need tools for rough work.</text>
+	</string>
+	<string id="out_chef_repair_bring_dialog_3b">
+		<text>That's great! Well, now I need tools for fine work.</text>
+	</string>
+	<string id="out_chef_repair_bring_dialog_3c">
+		<text>That's great! Well, now I need calibration toolkit.</text>
+	</string>
+	<string id="out_chef_repair_bring_dialog_3ab">
+		<text>That's great! Well, now I need tools for rough and fine work.</text>
+	</string>
+	<string id="out_chef_repair_bring_dialog_3ac">
+		<text>That's great! Well, now I need tools for rough work and calibrations.</text>
+	</string>
+	<string id="out_chef_repair_bring_dialog_3bc">
+		<text>That's great! Well, now I need tools for fine work and calibrations.</text>
+	</string>
+	<string id="out_chef_repair_bring_dialog_3abc">
+		<text>That's all! My tool set is complete now. Thanks a lot!</text>
+    </string>
+</string_table>

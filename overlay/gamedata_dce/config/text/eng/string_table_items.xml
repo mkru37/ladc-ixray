@@ -1,0 +1,870 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+	<string id="agr_docs_part1_des">
+		<text>Warehouse shipments invoice. It's almost illegible, but you can make out some products' names and amount. A part of the warehouse head's last name can be read: "...ncha".</text>
+	</string>
+	<string id="agr_docs_part1_nam">
+		<text>Invoice</text>
+	</string>
+	<string id="agr_docs_part2_des">
+		<text>Personal diary of a professor; some of notes completely readable. However, it's only worth reading if you'd like to know when the author woke up, what breakfast he ate and that he hadn't seen his family for long. It's also mentioned that the staff weren't allowed to leave until they would finish the project.</text>
+	</string>
+	<string id="agr_docs_part2_nam">
+		<text>Professor's diary</text>
+	</string>
+	<string id="agr_docs_part3_des">
+		<text>Thousands of numbers, charts and schematics. You can make out more than a half of it, but you shouldn't be even trying to understand it without a degree.</text>
+	</string>
+	<string id="agr_docs_part3_nam">
+		<text>Calculation journal</text>
+	</string>
+	<string id="agr_docs_part4_des">
+		<text>The text has already faded; only the inscription on the title page - "Science Project" - is seen. Seems like that was a science project indeed.</text>
+	</string>
+	<string id="agr_docs_part4_nam">
+		<text>Science project documentation</text>
+	</string>
+	<string id="agr_docs_part5_des">
+		<text>Some notebook. Water washed away all the text, so you can't understand anything.</text>
+	</string>
+	<string id="agr_docs_part5_nam">
+		<text>Notebook</text>
+	</string>
+	<string id="agr_docs_part6_des">
+		<text>Seems like this sheet with notes belonged to one of the RI workers. It appears that Strelok was interested in this note as it was found in his stash.</text>
+	</string>
+	<string id="agr_docs_part6_nam">
+		<text>Sheet with notes</text>
+	</string>
+	<string id="agr_docs_part7_des">
+		<text>Petition addressed to the director of RI to send an institute worker for a treatment. Says that feels bad since the start of the experiment in RI. The RI director's last name is seen - Lebedev. Year 2002.</text>
+	</string>
+	<string id="agr_docs_part7_nam">
+		<text>Note to the RI director</text>
+	</string>
+	<string id="agr_storinfo_gunsling_book">
+		<text>Strelok's book</text>
+	</string>
+	<string id="agr_storinfo_gunsling_flash">
+		<text>Strelok's flash</text>
+	</string>
+	<string id="agr_strelok_book_desc">
+		<text>A book with torn pages and a strange epigraph hand-written on the inner side of its cover.</text>
+	</string>
+	<string id="agr_strelok_book_name">
+		<text>Novel "Deep Darkness"</text>
+	</string>
+	<string id="agro_door_key_desc">
+		<text>Key to the door of Strelok's stash.</text>
+	</string>
+	<string id="agro_door_key_name">
+		<text>Key to the stash</text>
+	</string>
+	<string id="cit_borziy_pda_desc">
+		<text>PDA of the most wanted bandit leader, Borziy.</text>
+	</string>
+	<string id="cit_borziy_pda_name">
+		<text>Borziy's PDA</text>
+	</string>
+	<string id="dar_storinfo_x18_document_1">
+		<text>First X-18 document</text>
+	</string>
+	<string id="dar_storinfo_x18_document_2">
+		<text>Second X-18 document</text>
+	</string>
+	<string id="dar_storinfo_x18_document_3">
+		<text>Third X-18 document</text>
+	</string>
+	<string id="dar_storinfo_x18_document_4">
+		<text>Fourth X-18 document</text>
+	</string>
+	<string id="dar_storinfo_x18_document_5">
+		<text>Fifth X-18 document</text>
+	</string>
+	<string id="dar_storinfo_x18_first_key">
+		<text>First X-18 key</text>
+	</string>
+	<string id="dar_storinfo_x18_second_key">
+		<text>Second X-18 key</text>
+	</string>
+	<string id="esc_killed_flash_desc">
+		<text>Flash drive containing some contacts.</text>
+	</string>
+	<string id="esc_killed_flash_name">
+		<text>Contacts flash drive</text>
+	</string>
+	<string id="esc_storinfo_bandit_flash">
+		<text>Bandit's flash</text>
+	</string>
+	<string id="esc_storinfo_dead_flash">
+		<text>Dead stalker's flash drive</text>
+	</string>
+	<string id="esc_storinfo_novice_flash">
+		<text>Dead novice's flash drive</text>
+	</string>
+	<string id="esc_storinfo_seriy_flash">
+		<text>Seriy's flash drive</text>
+	</string>
+	<string id="esc_storinfo_tolik_flash">
+		<text>Tolik's flash drive</text>
+	</string>
+	<string id="fore_bandit_flash_name">
+		<text>Bandits' USB</text>
+	</string>
+	<string id="fore_bandit_notebook_descr">
+		<text>A working laptop which probably has some interesting info on it.</text>
+	</string>
+	<string id="fore_bandit_notebook_name">
+		<text>Bandits' laptop</text>
+	</string>
+	<string id="fore_bandit_pda_name">
+		<text>Bandits' PDA</text>
+	</string>
+	<string id="fore_docs_part1_des">
+		<text>Research journal filled out by several professors. Detailed description of the experiments. Nearly a half is readable.</text>
+	</string>
+	<string id="fore_docs_part1_name">
+		<text>Research journal</text>
+	</string>
+	<string id="fore_docs_part2_des">
+		<text>Security contract concluded between the mining facility head and some Russian mercenaries. Obligations of both parties as partners are discussed along with mercenaries' responsibilities in case of emergency. A curious list of emergencies included.</text>
+	</string>
+	<string id="fore_docs_part2_name">
+		<text>Contract</text>
+	</string>
+	<string id="fore_docs_part3_des">
+		<text>Report dating back to the first day of deployment. Optimistic prognoses and details of the work done.</text>
+	</string>
+	<string id="fore_docs_part3_name">
+		<text>Report</text>
+	</string>
+	<string id="fore_docs_part4_des">
+		<text>Washed out А4 sheet with readable words "Complaint", "unforeseen circumstances", "central entrance collapse" and some apologies.</text>
+	</string>
+	<string id="fore_docs_part4_name">
+		<text>Complaint</text>
+	</string>
+	<string id="fore_docs_part5_des">
+		<text>Response to another department:\n\n"Are all the X-18 workers nuts?! I don't care about what happened there! Just because the central entrance has collapsed doesn't mean you shouldn't seize all the papers and documents from there! And I don't care what lurks there now. You have a couple of days to go there and get everything that's left; and I don't care if an army or Pope himself would be sent there!"</text>
+	</string>
+	<string id="fore_docs_part5_name">
+		<text>Letter</text>
+	</string>
+	<string id="fore_docs_part6_des">
+		<text>Financial papers and a plan to build a geological facility. Big pile of papers; the bandits probably used it instead of firewood.</text>
+	</string>
+	<string id="fore_docs_part6_name">
+		<text>Financial papers</text>
+	</string>
+	<string id="item_batery_case_name">
+		<text>Battery case</text>
+	</string>
+	<string id="item_bcr_basic_tools_descr">
+		<text>Basic toolkit consisting of common tools used for various purposes.</text>
+	</string>
+	<string id="item_bcr_basic_tools_name">
+		<text>Basic toolkit</text>
+	</string>
+	<string id="item_bcr_calib_tools_descr">
+		<text>Tools used for calibration and tweaking.</text>
+	</string>
+	<string id="item_bcr_calib_tools_name">
+		<text>Calibration toolkit</text>
+	</string>
+	<string id="item_bcr_code_47_descr">
+		<text>Piece of paper with an inscription of "47" on it.</text>
+	</string>
+	<string id="item_bcr_code_47_name">
+		<text>Code part</text>
+	</string>
+	<string id="item_bcr_code_59_descr">
+		<text>Piece of paper with an inscription of "59" on it.</text>
+	</string>
+	<string id="item_bcr_code_59_name">
+		<text>Code part</text>
+	</string>
+	<string id="item_bcr_code_5947_descr">
+		<text>Full code door combination: 5947.</text>
+	</string>
+	<string id="item_bcr_code_5947_name">
+		<text>Code to the locked door</text>
+	</string>
+	<string id="item_bcr_condensors_descr">
+		<text>Condensers which are widely used by radio enthusiasts.</text>
+	</string>
+	<string id="item_bcr_condensors_name">
+		<text>Condensers</text>
+	</string>
+	<string id="item_borov_docs_descr">
+		<text>This foler contains a Dark Valley map and Borov's personal signature allowing the bandits to open trade with the Monolith. There is also some documents concerning X18, which Sin are looking for most likely.</text>
+	</string>
+	<string id="item_borov_docs_name">
+		<text>Borov's documents</text>
+	</string>
+	<string id="item_card_desc">
+		<text>VIP card which is given to the winner of the 1st place prize in the Arena Challenge Competition. Now you can get to the Bar as a veteran from its entrance!</text>
+	</string>
+	<string id="item_card_name">
+		<text>VIP card</text>
+	</string>
+	<string id="item_case_af_desc">
+		<text>The container is made out of a fireproof material and apparently full of artifacts. You shouldn't show it to anyone, although it's hard to break open.</text>
+	</string>
+	<string id="item_case_af_name">
+		<text>Artifact container</text>
+	</string>
+	<string id="item_case_ammo_descr">
+		<text>Box with some Gauss Rifle ammunition.</text>
+	</string>
+	<string id="item_case_ammo_name">
+		<text>Gauss box</text>
+	</string>
+	<string id="item_case_esc_desc">
+		<text>Fireproof briefcase containing some documents.</text>
+	</string>
+	<string id="item_case_esc_name">
+		<text>Outpost documents</text>
+	</string>
+	<string id="item_code_x18_name">
+		<text>Scientist's flash card</text>
+	</string>
+	<string id="item_dam_station_desc">
+		<text>Small documents folder containing the last record of:\n\n"Message to all personnel! The Metro Station's service entrance locking mechanism has been replaced. The new code to the door is: 4134".</text>
+	</string>
+	<string id="item_dam_station_doc_name">
+		<text>Documents from Pripyat Undergrounds</text>
+	</string>
+	<string id="item_decoder_desc">
+		<text>Powerful electronic lockpick. Strangely enough, it does not seem to be an all-purpose thieves' instrument. Rather, it seems to have been created with a specific electronic lock in mind and can't be used to override anything else.</text>
+	</string>
+	<string id="item_decoder_name">
+		<text>Decoder</text>
+	</string>
+	<string id="item_detector_yantar_desc">
+		<text>Psi-emission detector.</text>
+	</string>
+	<string id="item_detector_yantar_name">
+		<text>PP-4a sensor</text>
+	</string>
+	<string id="item_doc_x16_desc">
+		<text>Plastic document file. You'd need a degree in biology to understand a word of what it says.</text>
+	</string>
+	<string id="item_doc_x16_name">
+		<text>Documents from Lab X-16</text>
+	</string>
+	<string id="item_doc_x18p1_desc">
+		<text>Teleportation; there's few tailored definitions or technical theories on the actual science of doing it. Realistically the problem isn't impossibility, but how to circumvent the laws of nature - a truth, but not an irreversible finality - to create wormholes. However, the research of the other laboratories have yielded "strange stones" with extraordinary properties that - if controlled and applied properly - makes teleportation and other such feats possible! I'm sure of it, even if it a wild theory in my head. I have to write down some diagrams and notes to demonstrate the concept... I can only imagine what would be possible if other types of these "artifact stones" can be manufactured.</text>
+	</string>
+	<string id="item_doc_x18p1_name">
+		<text>Wormholes - Karl D.</text>
+	</string>
+	<string id="item_doc_x18p1_name_short">
+		<text>Documents from Lab X-18, part 1</text>
+	</string>
+	<string id="item_doc_x18p2_desc">
+		<text>Experiment R-0925 yielded great results. Previous test, especially the ones using batch K-3, had the rats die before any profound observations could be made on a live subject - autopsy aside. K-4 batches has let rats take in the mutagen and evolve, surviving for well over a week before they died due to the "shriveling effect" on a living being's DNA. The results, although chaotic, has shown the many possibilities of genetic manipulation for medical and military application. At this rate, we might just move to human testing after a few more revisions to the K-X concoction.</text>
+	</string>
+	<string id="item_doc_x18p2_name">
+		<text>Mutagens on rats - Ivan S.</text>
+	</string>
+	<string id="item_doc_x18p2_name_short">
+		<text>Documents from Lab X-18, part 2</text>
+	</string>
+	<string id="item_doc_x18p3_desc">
+		<text>After yesterday's breakout in the animal pens, it has been decided that we're locking the place up and are going to gas them up. Ivan has come up with something that will kill these - well, whatever you weirdoes have been stitching together. Consider this a fair warning; next time, the mutants aren't going to be only thing getting gassed. First we had the incident that killed Dolovan, now this. I expect better out of meticulous men such as yourselves. You're all on forced leave until we filter the place out. Look on the bright side: you can have fun with the corpses.</text>
+	</string>
+	<string id="item_doc_x18p3_name">
+		<text>Lockdown - Sec. Chief Adamovsky</text>
+	</string>
+	<string id="item_doc_x18p3_name_short">
+		<text>Documents from Lab X-18, part 3</text>
+	</string>
+	<string id="item_doc_x18p4_desc">
+		<text>Ivan had X-5, that lab under the old mines a drive south from here, deliver a pair of test subjects. We'll try out a mix of K-7 and K-9 and see our first live reaction from human beings. But why am I still hesitant about this? We've been assured the subjects are a band of misfits and murders that would be far better off as test rats than perpetual prisoners. While they aren't exactly polite, I just can't imagine them as what we've been told. Ah screw it. If there's a Hell, I would've already been sent there for what we've already done.</text>
+	</string>
+	<string id="item_doc_x18p4_name">
+		<text>Human testing - Dolovan K.</text>
+	</string>
+	<string id="item_doc_x18p4_name_short">
+		<text>Documents from Lab X-18, part 4</text>
+	</string>
+	<string id="item_doc_x18p5_desc">
+		<text>I'm done. I can't do this anymore. When I enrolled in this project, all that I was told was the endless possibilities for unrestrained scientific pursuit. I wasn't told we would kill for science; I wasn't told we would be tools for governments; I wasn't told there would be no standards or decency - any forms of ethics. That's why I leave now. I'll be permanently silenced - oh, I'm sure of it - but death sounds welcoming compared to this orgy of amorality. Shame on you all!</text>
+	</string>
+	<string id="item_doc_x18p5_name">
+		<text>Betrayal (edited)</text>
+	</string>
+	<string id="item_doc_x18p5_name_short">
+		<text>Documents from Lab X-18, part 5</text>
+	</string>
+	<string id="item_docs_generator_desc">
+		<text>Scientist's diary and technical information regarding ultrasonic frequencies.</text>
+	</string>
+	<string id="item_docs_generator_name">
+		<text>Scientist's notes</text>
+	</string>
+	<string id="item_docs_hiden_pri_desc">
+		<text>Worn manuscript in leather binding. Written by Strelok himself. Judging by the headings alone, it might explain some of the Zone's secrets.</text>
+	</string>
+	<string id="item_docs_hiden_pri_name">
+		<text>Documents from Pripyat</text>
+	</string>
+	<string id="item_docs_seif_rad_desc">
+		<text>Folder containing the passkey to the Lab X-10 located under Radar.</text>
+	</string>
+	<string id="item_docs_seif_rad_name">
+		<text>X-10 passkey</text>
+	</string>
+	<string id="item_document_descr">
+		<text>Quite a thick book with a "Top Secret" sign on the first endpaper.</text>
+	</string>
+	<string id="item_document_name">
+		<text>Document</text>
+	</string>
+	<string id="item_dog_tags_descr">
+		<text>MadDog's personal dog tags.</text>
+	</string>
+	<string id="item_dog_tags_name">
+		<text>Dog tags</text>
+	</string>
+	<string id="item_dolg_disc_desc">
+		<text>Disc with valuable information about Duty base and intelligence operations.</text>
+	</string>
+	<string id="item_dolg_disc_name">
+		<text>Duty disc</text>
+	</string>
+	<string id="item_dynamite_esc_desc">
+		<text>A heavy wooden crate with the word "Explosives" written in several languages.</text>
+	</string>
+	<string id="item_dynamite_esc_name">
+		<text>Crate of explosives</text>
+	</string>
+	<string id="item_esc_vagon_key_desc">
+		<text>Key that was lost by Wolf; it opens a Garbage wagon.</text>
+	</string>
+	<string id="item_esc_vagon_key_name">
+		<text>Wagon key</text>
+	</string>
+	<string id="item_extolite_descr">
+		<text>Ordinary textolite which is widely used by radio enthusiasts.</text>
+	</string>
+	<string id="item_flash_crazy_mil_desc">
+		<text>Flash drive - convenient way to store and transfer information.</text>
+	</string>
+	<string id="item_flash_crazy_mil_name">
+		<text>Crazy stalker's flash drive</text>
+	</string>
+	<string id="item_flash_eco_rost_desc">
+		<text>Flash drive - convenient way to store and transfer information.</text>
+	</string>
+	<string id="item_flash_eco_rost_name">
+		<text>Professor Kruglov's flash drive</text>
+	</string>
+	<string id="item_flash_esc_desc">
+		<text>Flash drive - convenient way to store and transfer information.</text>
+	</string>
+	<string id="item_flash_esc_name">
+		<text>Captive stalker's flash drive</text>
+	</string>
+	<string id="item_flash_gslinger_agro_desc">
+		<text>Flash drive - convenient way to store and transfer information.</text>
+	</string>
+	<string id="item_flash_gslinger_agro_name">
+		<text>Strelok's flash drive</text>
+	</string>
+	<string id="item_forg_key_descr">
+		<text>Key of Spider, the Construction Site barman, requested by Lukash.</text>
+	</string>
+	<string id="item_forg_key_name">
+		<text>Spider's key</text>
+	</string>
+	<string id="item_forg_nuts_descr">
+		<text>Small set of 2mm nuts. Useful for repairing small gadgets.</text>
+	</string>
+	<string id="item_forg_nuts_name">
+		<text>Set of nuts</text>
+	</string>
+	<string id="item_forg_transistors_descr">
+		<text>Box of transistors which are widely used by radio enthusiasts.</text>
+	</string>
+	<string id="item_forg_transistors_name">
+		<text>Transistors</text>
+	</string>
+	<string id="item_freedom_leader_name">
+		<text>Freedom leader's PDA</text>
+	</string>
+	<string id="item_hermit_belong_descr">
+		<text>Something that previously belonged to Nomad.</text>
+	</string>
+	<string id="item_hermit_belong_name">
+		<text>Nomad's belongings</text>
+	</string>
+	<string id="item_hunter_weapon">
+		<text>Hunter's Shotgun</text>
+	</string>
+	<string id="item_key_x18_desc">
+		<text>Electronic key to the underground Lab X-18.</text>
+	</string>
+	<string id="item_key_x18_name">
+		<text>Borov's key</text>
+	</string>
+	<string id="item_krot_flash">
+		<text>Mole's flash drive</text>
+	</string>
+	<string id="item_lab_key_descr">
+		<text>Key that opens the gates you can get into Lab X-14 through. It was previously stored by Petrenko and Dima.</text>
+	</string>
+	<string id="item_lab_key_name">
+		<text>X-14 gate key</text>
+	</string>
+	<string id="item_lukash_mashine_descr">
+		<text>A device designed to relay and amplify psi radiation. I am sure that a craftsman like Father Diodorus will be able to achieve the opposite effect from the device.</text>
+	</string>
+	<string id="item_lukash_mashine_name">
+		<text>Lukash's machine</text>
+	</string>
+	<string id="item_maddog_cristal_name">
+		<text>"Mega Crystal"</text>
+	</string>
+	<string id="item_megafon_descr">
+		<text>Multipurpose device for sound amplification.</text>
+	</string>
+	<string id="item_megafon_name">
+		<text>Megaphone</text>
+	</string>
+	<string id="item_pda_dima_name">
+		<text>PDA for Dima</text>
+	</string>
+	<string id="item_pda_fox_name">
+		<text>Red Fox's PDA</text>
+	</string>
+	<string id="item_PDA_lucky_desc">
+		<text>Personal digital assistant. Indispensable in the Zone.</text>
+	</string>
+	<string id="item_PDA_lucky_name">
+		<text>Lucky's PDA</text>
+	</string>
+	<string id="item_pda_scient_name">
+		<text>Scientist's PDA</text>
+	</string>
+	<string id="item_pda_sid_name">
+		<text>PDA for Sidorovich</text>
+	</string>
+	<string id="item_PDA_tiran_desc">
+		<text>Personal Digital Assistant. Indispensable in the Zone.</text>
+	</string>
+	<string id="item_PDA_tiran_name">
+		<text>Tyran's PDA</text>
+	</string>
+	<string id="item_pda_tiran_name">
+		<text>Tiran's PDA</text>
+	</string>
+	<string id="item_quest_case_02_desc">
+		<text>A fireproof briefcase with documents.</text>
+	</string>
+	<string id="item_quest_case_02_name">
+		<text>Military documents</text>
+	</string>
+	<string id="item_sar_battery_desc">
+		<text>Backup battery for primary terminal.</text>
+	</string>
+	<string id="item_sar_box_descr">
+		<text>Wooden box which you can place something into.</text>
+	</string>
+	<string id="item_sar_box_name">
+		<text>Box</text>
+	</string>
+	<string id="item_sar_brick_descr">
+		<text>Regular brick used for buildings construction.</text>
+	</string>
+	<string id="item_sar_brick_name">
+		<text>Brick</text>
+	</string>
+	<string id="item_sar_tube_descr">
+		<text>Regular metal tube used to move water through.</text>
+	</string>
+	<string id="item_sar_tube_name">
+		<text>Tube</text>
+	</string>
+	<string id="item_scient_flash_card_name">
+		<text>Scientist's flash card</text>
+	</string>
+	<string id="item_scient_package_descr">
+		<text>Package for the scientists. According to Sakharov, a sample of inorganic nature is locked inside.</text>
+	</string>
+	<string id="item_scient_package_name">
+		<text>Scientists' package</text>
+	</string>
+	<string id="item_sheet_mus_descr">
+		<text>The Opus Drei music notes.</text>
+	</string>
+	<string id="item_sheet_mus_name">
+		<text>Sheet music</text>
+	</string>
+	<string id="item_textolite_name">
+		<text>Textolite</text>
+	</string>
+	<string id="item_tranceiver_descr">
+		<text>Multipurpose signal transceiver.</text>
+	</string>
+	<string id="item_tranceiver_name">
+		<text>Transceiver</text>
+	</string>
+	<string id="item_val_prison_key_desc">
+		<text>Key to the basement prison located at the bandit base.</text>
+	</string>
+	<string id="item_val_prison_key_name">
+		<text>Prison key</text>
+	</string>
+	<string id="item_vesics_rifle_descr">
+		<text>Rifle lost in the Yantar catacombs by Oleg Rugov.</text>
+	</string>
+	<string id="item_vesics_rifle_name">
+		<text>Oleg Rugov's rifle</text>
+	</string>
+	<string id="item_wc_map_descr">
+		<text>"Only the brave shall pass!" - this is written on the map.</text>
+	</string>
+	<string id="item_wc_map_name">
+		<text>WC map</text>
+	</string>
+	<string id="item_wires_descr">
+		<text>Ordinary copper wire commonly used in electrics.</text>
+	</string>
+	<string id="item_wires_name">
+		<text>Copper wire</text>
+	</string>
+	<string id="item_wpn_explosive_barrel_desc">
+		<text>Old and red fuel barrel. Capacity of 25 liters.</text>
+	</string>
+	<string id="item_wpn_explosive_barrel_name">
+		<text>Fuel barrel</text>
+	</string>
+	<string id="item_wpn_explosive_bomb_desc">
+		<text>Little tweaked beast from some crazy military engineers. Just deploy it, and shoot it out and then find a hideout. It is useful against zone animals, monsters, and also some bad guys can be wiped with this out.</text>
+	</string>
+	<string id="item_wpn_explosive_bomb_name">
+		<text>Bomb</text>
+	</string>
+	<string id="item_wpn_explosive_dinamit_desc">
+		<text>Useful if you are going to blow something up sky high.</text>
+	</string>
+	<string id="item_wpn_explosive_dinamit_name">
+		<text>Dynamite</text>
+	</string>
+	<string id="item_wpn_explosive_fuelcan_desc">
+		<text>Old and red gas can. Capacity of 10 liters.</text>
+	</string>
+	<string id="item_wpn_explosive_fuelcan_name">
+		<text>Gas can</text>
+	</string>
+	<string id="item_wpn_explosive_mobiltank_desc">
+		<text>Green metal canister with gasoline. For ignition and other "household" things...</text>
+	</string>
+	<string id="item_wpn_explosive_mobiltank_name">
+		<text>Petrol can</text>
+	</string>
+	<string id="item_wpn_explosive_tank_desc">
+		<text>A dangerous type of fuel that is not flammable, because it is uses an iron catalyst, many industrial facilities use it in production of heavy metals. The Soviet military used it in the past for powering-up their underground generators and portable devices in heavy guarded areas.</text>
+	</string>
+	<string id="item_wpn_explosive_tank_name">
+		<text>Liquid fuel</text>
+	</string>
+	<string id="item_yan_drug_case_desc">
+		<text>Smells like... marijuana. Very attractive.</text>
+	</string>
+	<string id="item_yan_drug_case_name">
+		<text>Greben's case</text>
+	</string>
+	<string id="item_yan_guitar_descr">
+		<text>Greben's favorite guitar stolen by bandits.</text>
+	</string>
+	<string id="item_yan_guitar_name">
+		<text>Greben's guitar</text>
+	</string>
+	<string id="karlik_pda_desc">
+		<text>PDA of an unknown stalker with a scratch resembling the letter "G" on the back cover. The PDA was lying among other stuff in Dwarf's house.</text>
+	</string>
+	<string id="karlik_pda_name">
+		<text>PDA of an unknown owner</text>
+	</string>
+	<string id="out_freedom_flash_desc">
+		<text>Flash drive with the secrets of the Freedom camp located at Pripyat Outskirts.</text>
+	</string>
+	<string id="out_freedom_flash_name">
+		<text>Freedom flash drive</text>
+	</string>
+	<string id="out_strange_psy_bloker_desc">
+		<text>Unknown device that blocks psi-emissions. Device has a strange blue shine on its conducting coils. It's usefulness is unknown.</text>
+	</string>
+	<string id="out_strange_psy_bloker_name">
+		<text>Strange psi-blocker</text>
+	</string>
+	<string id="pda_item_name">
+		<text>PDA</text>
+	</string>
+	<string id="journal_secret_documents">
+		<text>Secret documents</text>
+	</string>
+	<string id="st_task_old_document_descr">
+		<text>Transfer this to the research department\n\nI am informing you that the antenna (codename of BNA-01.4653.45) located in Limansk was altered under a facility which exerts a psychotropic effect (hereinafter - UPV-01.4653.45.01). This object had already been used to influence human mind back in the Soviet times, but the output power of the antenna is extremely low for our purposes. In this regard, the following changes were introduced:\n\n1. Powerful emergency generators and transformers were created right under the antenna in the basement (NKU-056);\n2. The line of emergency high-voltage wires goes directly to the station, for which we used segments of Pripyat Undergrounds' nodes.\n\nThe tests showed a good result in terms of psychotropic effects, however, I hasten to report on the negative aspects of this object: the installation was extremely unstable. Unfortunately, this facility has been allocated little funds (regardless of the antennas already available), configuration, materials, and the location of the antennas doesn't let them become the main ones. The temperature of the installation during operation quickly reaches critical; the recovery of operability occurs within 3-4 hours, which is too long: the device actually loses its meaning, and its use at such rates is a waste of energy and resources. Thus, the operation of UPV-01.4653.45.01 is planned to be only half the projected capacity.\n\nI'd also want to inform you that comrade N.A. Lebedev noticed Limansk has an extremely disadvantageous geographical position; however, we will rely on the fact that the Monolith fighters would suffice to deflect the possible threats in this sector.</text>
+	</string>
+	<string id="st_task_old_document_name">
+		<text>Part 11. Letter to N.A. Ivanov</text>
+	</string>
+	<string id="st_task_war_document_descr">
+		<text>Pass this letter to the head of MOS-1, Petrov A.V.\n\nThe head of the third research group of the laboratory X-7, F.A. Gusev, is writing to you. To my great regret, me, my group and many other scientists in the scientific complex could not agree with comrade Lebedev. The reason for the big scandal are different approaches to studying the problem of the noosphere, and, as many have expressed, his ambitions are too irrational not to mention he suffers from superiority complex.\n\nAlmost all the scientists have agreed to preform a connection to the noosphere as soon as possible, but N.A. Lebedev was categorically opposed claiming that there is not enough power reserved at the moment and the experiment can get out of control with unpredictable consequences. He also responded extremely negatively and impulsively about the finished and approved calculations of the commission.\n\nIt is worth noting that for many years, major conflicts (including conflicts with senior officials) have occurred with him before. As an example, I can cite the case when Lebedev negatively spoke about the plan for constructing the main generators North to the Chernobyl NPP, and was against some experiments the purpose of which was any result at first, and its further study after that. Despite many successes, a valuable contribution to our development and other merits (a detailed explanation of the device number 62 principle), the central external group has decided to dismiss N.A. Lebedev and other members of his team.\n\nList of the dismissed (as of March 9, 2006):\n\nLebedev N.A.;\nFedotov A.A.;\nShilov B.N.;\nDrozdov A.V.;\nKalancha E.F. (at own request);\nSuslov V.I. (at own request).</text>
+	</string>
+	<string id="st_task_war_document_name">
+		<text>Part 12. Letter to MOS-1</text>
+	</string>
+	<string id="st_task_pri_document_descr">
+		<text>An urgent report to N.A. Fyodorov\n\n\nThe Kaymanov emitter is not functional from 9:00am to 9:30am - what kind of negligence is this?! More than a few times, I've said that the facility is able to be working for up to 72 hours: you only need to redistribute the energy coming from the generators according to my schematics. However, the emitter hasn't been functional for 30 minutes on each of the three last days, "to avoid overheating"! We cannot let anyone to cognize that: one of the our goals is protecting the plant from strangers - but there's a security breach at the moment, not that obvious but still critical. Thus, you'll have to eliminate any trace of the incident.\n\nI would also like to note that this situation may urge the Monolith people to get out of the control: their psyche is heavily unstable - and if it would be... well, I don't even want to think about what would happen. And don't you say that a 30-minute break is not a big problem! Caution is crucial in our venture.\nA.B. Vlasov</text>
+	</string>
+	<string id="st_task_pri_document_name">
+		<text>Part 13. Report to N.A. Fyodorov</text>
+	</string>
+	<string id="st_task_forg_document_descr">
+		<text>The generators location plan. This document is to be passed to N.L. Ivanov\n\n\nIn this document, two possible plans of the main generators' location are described, and you will have to choose one because the research department employees' opinions have divided. The development went under the direction of G.R. Petrov and A.E. Kutsenko.\n\n\nThe first option.\n\nDesigned by: G.R. Petrov.\n\nLocation: 1600 meters to the North of ChNPP.\n\nAdvantages:\n1. Presence of a huge area within which the construction can be conducted;\n2. A good opportunity of delivering building materials through the border of the nearest country;\n3. The chance of trespassing by strangers is reduced to zero: emitters will be built on the way to the plant, and we're planning to place the Monocrystal and the Monolith soldiers at the NPP itself;\n4. The soil is easy to process;\n5. Safety: in case of an emergency situation, the NPP itself would not be significantly damaged;\n6. Relatively small dimensions of the object - and, as a result, less materials to spend.\n\nDisadvantages:\n1. Huge energy costs of transferring energy: we will inevitably have to create a high-voltage powerline and several transformers of big sizes near the NPP;\n2. Building huge objects is energetically unprofitable;\n3. Small dimensions of the object - and, as a result, less power and, possibly, insufficient stability.\n\nFacility power: 60 000 units.\n\nEnergy costs: 500 000 units.\n\nCost price: 1 000 000 units.\n\nStability: 7/10.\n\nRatio of potential damage caused by the worst accident possible: 6 000.\n\n\nThe second option.\n\nDesigned by: A.E. Kutsenko.\n\nLocation: at the NPP itself.\n\nAdvantages:\n1. Opportunity of building objects with high power consumption;\n2. Proximity to the power source compensates energy costs, thus creation of generators of bigger dimensions is possible;\n3. High stability;\n4. Direct surveillance ability;\n5. A formal excuse to remove the construction area from satellite maps;\n6. Building the generators in the shape of rectangle is more profitable energetically (rather than circle);\n7. No need to build a main signal sending antenna, calibration of which is extremely hard.\n\nDisadvantages:\n1. High risk of harming the facility is case of an NPP assault;\n2. Hard to build;\n3. More building materials to spend.\n\nFacility power: 600 000 units.\n\nEnergy costs: 3 500 000 units.\n\nCost price: 9 000 000 units.\n\nStability: 9/10.\n\nRatio of potential damage caused by the worst accident possible: 180 000.\n\n\nAs you can see, the projects differ - and you are responsible for the final choice. Keep in mind that we currently wield all the needed funds and resources to stick to either of the plans.\nSincerely, N.A. Pavlov</text>
+	</string>
+	<string id="st_task_forg_document_name">
+		<text>Part 14. Generators location plan</text>
+	</string>
+	<string id="st_task_agro_document_name">
+		<text>Part 3. Agroprom documents</text>
+	</string>
+	<string id="st_task_agro_document_descr">
+		<text>A whole set of papers covering the activities of research institutes in the period of 1999 to 2006. Many graphs, records, letters, calculations - and it all comes down to one thing: this research institute specialized in several areas of biology, such as plant breeding, development of new life forms, progressive mutation, and so on. Among other things, there are some familiar names and surnames.</text>
+	</string>
+	<string id="st_task_forest_document_name">
+		<text>Part 4. Mine territory documents</text>
+	</string>
+	<string id="st_task_forest_document_descr">
+		<text>Some anomalous formations are described in the most part of the documents - apparently, it's all about the artifacts. It's worth mentioning that some documents are printed quite qualitatively, while others are mostly handwritten. There's no sign of linkage to any time period, therefore it's impossible to name the year these papers were composed in.</text>
+	</string>
+	<string id="st_task_yan_document_name">
+		<text>Part 5. Yantar documents</text>
+	</string>
+	<string id="st_task_yan_document_descr">
+		<text>Some interesting hash consisting of documents of different time periods: there are some Soviet ones, which have turned yellow a long time ago, as well as relatively new papers which are definitely not older than year 2006. It's quite difficult to trace the common topic as every piece of paper is about something else.</text>
+	</string>
+	<string id="st_task_x18_1_document_name">
+		<text>Part 1. Transfer confirmation</text>
+	</string>
+	<string id="st_task_x18_2_document_name">
+		<text>Part 2. Experiments with genetic sequences</text>
+	</string>
+	<string id="st_task_x14_pda_name">
+		<text>Part 10. Private message</text>
+	</string>
+	<string id="st_task_x14_pda_descr">
+		<text>Dear Anton Vladimirovich!\n\nIn response to your request (#411), we would like to assure you that you were likely to have misrecognized one of the subjects for an old friend of yours.\n\nThe point is, all the subjects taking part in our experiments are volunteers from life-imprisoned inmates. All candidates are promised to be liberated after the successful experiments outcome in exchange for their participation in these experiments. In case of an approval, all the official documents are issued, and the contract with obligations of the parties is signed.\n\nTherefore, the man who you are talking about could only be one of the subjects if they were life-imprisoned and have agreed to take part in the research.\n\nTo sort this situation out once and for all, we would need some additional information. Please, provide us as many record about your friend as possible: full name, job, age, profession, and so on.\n\nPersonally, I would like to express my hope that this situation - even if your assumption is right - won't interfere with our partnership.\nSincerely, the Legal department head, V.M. Andronov. November 4, 1998</text>
+	</string>
+	<string id="st_task_x7_1_document_name">
+		<text>Part 7. Project of the "Monolith" hologram</text>
+	</string>
+	<string id="st_task_x7_2_document_name">
+		<text>Part 8. Access to the NSA's Intellipedia</text>
+	</string>
+	<string id="st_task_x2_document_name">
+		<text>Part 9. Further instructions</text>
+	</string>
+	<string id="st_toolkit_1_desc">
+		<text>Basic toolkit "Young technician". It's hardly suitable for work which needs subtlety, but in conditions of total lack of tools in the Zone the kit can be useful for thrifty ones.</text>
+	</string>
+	<string id="st_toolkit_1_name">
+		<text>Tools for rough work</text>
+	</string>
+	<string id="st_toolkit_2_desc">
+		<text>Not a bad set of tools. Apparently, carefully selected by an experienced master "for precious himself". Despite the years, all the tools have been well preserved.</text>
+	</string>
+	<string id="st_toolkit_2_name">
+		<text>Tools for fine work</text>
+	</string>
+	<string id="st_toolkit_3_desc">
+		<text>Professional set of tools for fine-tuning the equipment; the inscription on the box says it was made in the GDR. The tools included in this kit are sufficient for almost any adjustment and calibration work.</text>
+	</string>
+	<string id="st_toolkit_3_name">
+		<text>Calibration tools</text>
+	</string>
+	<string id="wave_blockator_desc">
+		<text>Small device made by Yantar scientists. Capable of reflecting some types of psi-rays in a small radius when tuned properly.</text>
+	</string>
+	<string id="wave_blockator_name">
+		<text>Psi-blocker</text>
+	</string>
+	<string id="wave_registrator_descr">
+		<text>A sophisticated device to detect, analyze and record any kind of telepathic disturbances.</text>
+	</string>
+	<string id="wave_registrator_name">
+		<text>PSI-1 brain wave scanner</text>
+	</string>
+	<string id="yan_bad_psy_helmet_desc">
+		<text>Prototype developed by scientists to protect people from psi-emissions. Not adjusted. Cannot be worn on top of closed-cycle suits or exoskeletons.</text>
+	</string>
+	<string id="yan_bad_psy_helmet_name">
+		<text>Non-adjusted psi-helmet</text>
+	</string>
+	<string id="yan_docs_part1_des">
+		<text>Shipment documents issued when some materials were delivered to a laboratory warehouse. If you manage to read what's written here, it might be useful.</text>
+	</string>
+	<string id="yan_docs_part1_name">
+		<text>Transport invoices</text>
+	</string>
+	<string id="yan_docs_part2_des">
+		<text>Something about the singularity and the scattering amplitude of elementary particles.</text>
+	</string>
+	<string id="yan_docs_part2_name">
+		<text>Calculations</text>
+	</string>
+	<string id="yan_docs_part3_des">
+		<text>Dissertation on the influence of aerodynamic properties of aircraft on gravity anomalies.</text>
+	</string>
+	<string id="yan_docs_part3_name">
+		<text>Papers</text>
+	</string>
+	<string id="yan_docs_part4_des">
+		<text>Contains some calculations regarding psi-impact on a "subject of an artificial nature" along with results of an applied experiment.</text>
+	</string>
+	<string id="yan_docs_part4_name">
+		<text>Report</text>
+	</string>
+	<string id="yan_docs_part5_des">
+		<text>Description of some development of an experimental scientific outfit with increased protection from radiation and anomalies.</text>
+	</string>
+	<string id="yan_docs_part5_name">
+		<text>Experiment journal</text>
+	</string>
+	<string id="yan_docs_part6_des">
+		<text>The text is extremely hard to read, however, the order seems to forbid some laboratory staff leave the facility.</text>
+	</string>
+	<string id="yan_docs_part6_name">
+		<text>Order #316</text>
+	</string>
+	<string id="yan_docs_part7_des">
+		<text>Notes of a security guard who died from a blood loss. He describes an endless bleeding caused by an anomaly, that could not be stopped by medkits and bandages.</text>
+	</string>
+	<string id="yan_docs_part7_name">
+		<text>Letter</text>
+	</string>
+	<string id="yan_docs_part8_des">
+		<text>Metal case containing everything that the soldiers would put into it. Code-locked and seems to be hard to break open.</text>
+	</string>
+	<string id="yan_docs_part8_name">
+		<text>Document case</text>
+	</string>
+	<string id="yan_docs_part9_des">
+		<text>Copy of all the records concerning the X-laboratories that fell into Sakharov's hands. Thousands of figures, graphs, charts... you can decipher half of what was written, but without a doctorate in this branch of science understanding all this is pointless.</text>
+	</string>
+	<string id="yan_docs_part9_name">
+		<text>Sakharov's documents</text>
+	</string>
+	<string id="yan_ecolog_key_desc">
+		<text>Key to a door located at the bunker under lake Yantar.</text>
+	</string>
+	<string id="yan_ecolog_key_name">
+		<text>Underground door key</text>
+	</string>
+	<string id="yan_good_psy_helmet_desc">
+		<text>Functional prototype developed by scientists to protect people from psi-emissions. Cannot be worn on top of closed-cycle suits or exoskeletons.</text>
+	</string>
+	<string id="yan_good_psy_helmet_name">
+		<text>Functional psi-helmet</text>
+	</string>
+	<string id="yan_pribor_desc">
+		<text>Some old device. It was used during the experiments in the Zone. It's not clear if it's useful as it looks broken, but perhaps the scientists will need it.</text>
+	</string>
+	<string id="yan_pribor_name">
+		<text>Old device</text>
+	</string>
+	<string id="yan_pribor_nm">
+		<text>Device</text>
+	</string>
+
+<!--Inventory stats-->
+	
+	<string id="ui_inv_health">
+		<text>Health recovery</text>
+	</string>
+	<string id="ui_inv_radiation">
+		<text>Radiation resistance</text>
+	</string>
+	<string id="ui_inv_radiation_restore">
+		<text>Radiation recovery</text>
+	</string>
+	<string id="ui_inv_satiety">
+		<text>Satiety</text>
+	</string>
+	<string id="ui_inv_power">
+		<text>Stamina recovery</text>
+	</string>
+	<string id="ui_inv_bleeding">
+		<text>Wounds healing</text>
+	</string>
+	<string id="ui_inv_psy_health_restore_speed">
+		<text>Psi-health recovery</text>
+	</string>
+	<string id="ui_inv_alco">
+		<text>Alcoholic intoxication</text>
+	</string>
+	<string id="ui_inv_thirst">
+		<text>Thirst quenching</text>
+	</string>
+	<string id="ui_inv_weight_boost">
+		<text>Additional weight limit</text>
+	</string>
+	<string id="item_usages">
+		<text>Usages</text>
+	</string>
+	<string id="item_use_time">
+		<text>Use time</text>
+	</string>
+	<string id="st_procent">
+		<text>%</text>
+	</string>
+	<string id="st_second">
+		<text>s</text>
+	</string>
+	<string id="st_ed">
+		<text>unit</text>
+	</string>
+	<string id="st_dur">
+		<text>during</text>
+	</string>
+	<string id="st_za">
+		<text>in</text>
+	</string>
+	<string id="detector_anomalies">
+		<text>Detectable anomaly zones</text>
+	</string>
+	<string id="detector_artifacts">
+		<text>Detectable artifacts</text>
+	</string>
+	<string id="detector_all_artifacts">
+		<text>Detects all existing artifacts</text>
+	</string>
+	<string id="detector_buzzer_radius">
+		<text>Beep radius</text>
+	</string>
+	<string id="detector_radius">
+		<text>Detection radius</text>
+	</string>
+	<string id="st_anom_detector_radiation">
+		<text>Dosimeter</text>
+	</string>
+	<string id="st_anom_detector_radiation_descr">
+		<text>A simple, but very popular device in the Zone. Used to measure background radiation. It emits a characteristic click when registering a background above the norm. Very cheap.</text>
+	</string>
+	<string id="st_item_repair_kit">
+		<text>Repair kit for armor</text>
+	</string>
+	<string id="st_item_repair_kit_descr">
+		<text>A set of needles, fabrics and threads for a small field armor repair.</text>
+	</string>
+	<string id="st_item_gunsmith_kit">
+		<text>Repair kit for weapons</text>
+	</string>
+	<string id="st_item_gunsmith_kit_descr">
+		<text>Screwdrivers, rags, oil and a grindstone are the smallest part of any small workshop.</text>
+	</string>
+</string_table>

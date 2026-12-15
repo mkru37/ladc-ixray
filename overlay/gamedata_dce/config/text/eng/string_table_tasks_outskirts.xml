@@ -1,0 +1,63 @@
+	<string id="out_barman_meet_title">
+		<text>Meet Barkeep at the Outskirts</text>
+	</string>
+	<string id="out_barman_meet_1">
+		<text>Talk to Barkeep</text>
+	</string>
+	<string id="out_ivancov_meet_title"> <!-- out_meet_ivancov -->
+		<text>Meet with Ivancov</text>
+	</string>
+	<string id="out_ivancov_meet_1">
+		<text>Talk to Ivancov</text>
+	</string>
+	<string id="out_psy_bad_task_title">
+		<text>Get a psi-helmet</text>
+	</string>
+	<string id="out_psy_bad_task_1">
+		<text>Borrow a psi-helmet from the scientists</text>
+	</string>
+	<string id="out_veronoin_after_radar_title">
+		<text>Meet Voronin</text>
+	</string>
+	<string id="out_veronoin_after_radar_1">
+		<text>Talk to Voronin</text>
+	</string>
+	<string id="out_get_to_lab_task_title">
+		<text>Reach the underground facility</text>
+	</string>
+	<string id="out_get_to_lab_task_1">
+		<text>Get to Lab X-7</text>
+	</string>
+	<string id="out_meet_guide_title">
+		<text>Meet Guide</text>
+	</string>
+	<string id="out_meet_guide_1">
+		<text>Speak to Guide</text>
+	</string>
+	<string id="out_keep_flash_title">
+		<text>Obtain the intelligence info</text>
+	</string>
+	<string id="out_keep_flash_1">
+		<text>Keep the flash drive</text>
+	</string>
+	<string id="out_lukash_meet_task_title">
+		<text>Meet with Lukash</text>
+	</string>
+	<string id="out_lukash_meet_task_1">
+		<text>Talk to Lukash.</text>
+	</string>
+	<string id="out_lukash_task_title">
+		<text>Retrieve the machine for Lukash</text>
+	</string>
+	<string id="out_lukash_task_1">
+		<text>Get the password to the Merc camp</text>
+	</string>
+	<string id="out_lukash_task_2">
+		<text>Steal the Merc barman's key at night</text>
+	</string>
+	<string id="out_lukash_task_3">
+		<text>Unlock the door and retrieve the machine</text>
+	</string>
+	<string id="out_lukash_task_4">
+		<text>Return the machine to Lukash</text>
+	</string>

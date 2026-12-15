@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+<!--Units-->
+
+	<string id="st_hours">
+		<text>hours</text>
+	</string>
+	<string id="st_hour">
+		<text>hour</text>
+	</string>
+	<string id="st_and">
+		<text>and</text>
+	</string>
+	<string id="st_m">
+		<text>m</text>
+	</string>
+	<string id="st_minutes">
+		<text>minutes</text>
+	</string>
+	<string id="st_minute">
+		<text>minute</text>
+	</string>	
+	<string id="st_kg">
+		<text>kg</text>
+	</string>
+	
+<!--Vehicle controls tutorial-->
+
+	<string id="la_veh_first_use">
+		<text>Vehicle usage (key binding)</text>
+	</string>
+	<string id="key_bind_turn_engine_key">
+		<text>$$ACTION_TURN_ENGINE$$</text> <!-- Do Not Touch! -->
+	</string>
+	<string id="key_bind_turn_engine_descr">
+		<text>Turn engine on/off</text>
+	</string>
+	<string id="key_bind_forward_key">
+		<text>$$ACTION_FORWARD$$</text> <!-- Do Not Touch! -->
+	</string>
+	<string id="key_bind_forward_descr">
+		<text>Move forward</text>
+	</string>
+	<string id="key_bind_back_key">
+		<text>$$ACTION_BACK$$</text> <!-- Do Not Touch! -->
+	</string>
+	<string id="key_bind_back_descr">
+		<text>Move backward</text>
+	</string>
+	<string id="key_bind_lstrafe_key">
+		<text>$$ACTION_LSTRAFE$$</text> <!-- Do Not Touch! -->
+	</string>
+	<string id="key_bind_lstrafe_descr">
+		<text>Turn left</text>
+	</string>
+	<string id="key_bind_rstrafe_key">
+		<text>$$ACTION_RSTRAFE$$</text> <!-- Do Not Touch! -->
+	</string>
+	<string id="key_bind_rstrafe_descr">
+		<text>Turn right</text>
+	</string>
+	<string id="key_bind_accel_key">
+		<text>$$ACTION_ACCEL$$</text> <!-- Do Not Touch! -->
+	</string>
+	<string id="key_bind_accel_descr">
+		<text>Change gear</text>
+	</string>
+	<string id="key_bind_torch_key">
+		<text>$$ACTION_TORCH$$</text> <!-- Do Not Touch! -->
+	</string>
+	<string id="key_bind_torch_descr">
+		<text>Turn lights on/off</text>
+	</string>
+	<string id="key_bind_horn_key">
+		<text>u</text> <!-- Do Not Touch! -->
+	</string>
+	<string id="key_bind_horn_descr">
+		<text>Horn</text>
+	</string>
+	<string id="key_bind_use_key">
+		<text>$$ACTION_USE$$</text>
+	</string>	
+	<string id="key_bind_medkit_key">
+		<text>$$ACTION_USE_MEDKIT$$</text> <!-- Do Not Touch! -->
+	</string>
+	<string id="key_bind_bandage_key">
+		<text>$$ACTION_USE_BANDAGE$$</text> <!-- Do Not Touch! -->
+	</string>
+	
+<!--Some HUD texts-->
+	
+	<string id="ui_hud_text_fuel">
+		<text>fuel</text>
+	</string>
+	<string id="ui_hud_text_torch">
+		<text>flashlight</text>
+	</string>
+	<string id="ui_hud_text_vehicle">
+		<text>vehicle</text>
+	</string>
+	<string id="ui_hud_text_health">
+		<text>health</text>
+	</string>
+	<string id="ui_hud_text_suit">
+		<text>suit</text>
+	</string>
+	<string id="ui_hud_text_stamina">
+		<text>stamina</text>
+	</string>
+	<string id="ui_hud_text_turret">
+		<text>temperature</text>
+	</string>
+
+<!--Sleep-->
+
+	<string id="ui_sleep_caption">
+		<text>Sleep? How long?</text>
+	</string>
+	<string id="ui_sleep_sleep_for1">
+		<text>Sleep for 1 hour</text>
+	</string>
+	<string id="ui_sleep_sleep_for">
+		<text>Sleep for</text>
+	</string>
+	<string id="ui_sleep_hour">
+		<text>hour</text>
+	</string>
+	<string id="ui_sleep_hours">
+		<text>hours</text>
+	</string>
+	<string id="ui_sleep_sleep">
+		<text>Sleep</text>
+	</string>
+	<string id="ui_sleep_cancel">
+		<text>Cancel</text>
+	</string>
+	<string id="ui_sleep_msgbox">
+		<text>To sleep close the inventory window first</text>
+	</string>
+	<string id="ui_sleep_rest">
+		<text>Rest</text>
+	</string>
+	
+<!--Vehicle menus-->
+
+	<string id="car_character_use_trunk">
+		<text>Open trunk ($$ACTION_USE$$)</text>
+	</string>
+	<string id="ui_st_vehicle_condition">
+		<text>Car condition</text>
+	</string>
+	<string id="ui_st_vehicle_fuel_status">
+		<text>Fuel status</text>
+	</string>
+	<string id="ui_st_open_trunk">
+		<text>Open trunk</text>
+	</string>
+	<string id="ui_st_refuel">
+		<text>Refuel vehicle.</text>
+	</string>
+	<string id="ui_st_trunk_capacity_reached">
+		<text>Can't move the item: max trunk capacity's exceeded.</text>
+	</string>
+	<string id="ui_st_mnu_backpack">
+		<text>Backpack</text>
+	</string>
+	<string id="ui_st_mnu_trunk">
+		<text>Trunk</text>
+	</string>
+	<string id="ui_st_trunk_attached_addons">
+		<text>Attached addons</text>
+	</string>
+	<string id="ui_st_trunk_mag_ammo">
+		<text>Ammo currently in mag</text>
+	</string>
+		
+<!--PDA status messages-->
+
+	<string id="psi_storm_start_header">
+		<text>Psi storm!</text>
+	</string>
+	<string id="psi_storm_start_msg">
+		<text>A psi storm is approaching! I should use my map to find shelter and wait there until it ends...</text>
+	</string>
+	<string id="psi_storm_end">
+		<text>I guess the psi storm is over, I can go outside, it's safe now...</text>
+	</string>
+	<string id="blowout_start_header">
+		<text>Blowout!</text>
+	</string>
+	<string id="blowout_start_msg">
+		<text>A blowout is approaching! I should use my map to find shelter and wait there until it ends...</text>
+	</string>
+	<string id="blowout_end">
+		<text>I guess the blowout has ended, I can go outside, it's safe now...</text>
+	</string>
+	<string id="hmm">
+		<text>Hmm...</text>
+	</string>
+	<string id="ohh">
+		<text>Ohh...</text>
+	</string>
+	<string id="have_a_nap1">
+		<text>I'm really tired. I need to take a nap, I should use the sleeping bag...</text>
+	</string>
+	<string id="have_a_nap2">
+		<text>I'm so sleepy... I should find a nice comfy place and use my sleeping bag...</text>
+	</string>
+	<string id="have_a_nap3">
+		<text>I need to sleep. Where's my sleeping bag...</text>
+	</string>
+	<string id="really_tired">
+		<text>I'm so tired, I could fall asleep anywhere...</text>
+	</string>
+	<string id="really_exhausted">
+		<text>Ok, now I can't hold on much longer...</text>
+	</string>
+	<string id="really_thirsty">
+		<text>I`m so thirsty... must drink... soon.</text>
+	</string>
+	<string id="very_thirsty">
+		<text>Oh... dying of thirst... need a drink of water!</text>
+	</string>
+	<string id="really_hungry">
+		<text>Hm... need to eat something... or my legs will stop working.</text>
+	</string>
+	<string id="very_hungry">
+		<text>This is it... I'm dying of hunger... a sure way to die fast.</text>
+	</string>
+	<string id="nearby_enemy">
+		<text>Not a good place to sleep: enemies are too close.</text>
+	</string>
+	<string id="blow_sleep">
+		<text>Blowout; I can't sleep now!</text>
+	</string>
+	<string id="no_need_sleep">
+		<text>I'm not tired, I don't have to sleep now.</text>
+	</string>
+	<string id="havent_torch">
+		<text>I don't have a flash light on my head to charge.</text>
+	</string>
+	<string id="la_actor_sleep_hmmm">
+		<text>Hmm...</text>
+	</string>
+	<string id="la_actor_sleep_no_need">
+		<text>I am not tired. I don’t want to sleep!</text>
+	</string>
+	<string id="la_actor_sleep_blow">
+		<text>Blowuot! How could i sleep now?</text>
+	</string>
+	<string id="la_actor_sleep_preblow">
+		<text>A blowout is approaching, im not sure if i should sleep now.</text>
+	</string>
+	<string id="la_actor_sleep_not_safe">
+		<text>It's not safe enough to sleep here.</text>
+	</string>
+	<string id="la_actor_sleep_thirsty">
+		<text>I'm thirsty, I should drink something before I sleep further.</text>
+	</string>
+	<string id="la_actor_sleep_hungry">
+		<text>I'm hungry, I should eat before I sleep further.</text>
+	</string>
+	<string id="la_actor_sleep_enemy">
+		<text>There are enemies nearby, so sleeping is not a good idea right now!</text>
+	</string>
+	<string id="points_msg">
+		<text>Skill points received: </text>
+	</string>
+	<string id="points_update">
+		<text>Skills module:</text>
+	</string>
+	<string id="ui_has_pda_module">
+		<text>I already have this module.</text>
+	</string>
+	
+	<string id="st_not_safe">
+		<text>This is an unsuitable place for repair, I need to find a more comfortable place.</text>
+	</string>
+	<string id="st_partly_safe_zone_no_enemy">
+		<text>It's safe enough here to make camp.</text>
+	</string>
+	<string id="st_partly_safe_zone_enemy">
+		<text>This place looks safe, but I can not relax while enemies are near.</text>
+	</string>
+	<string id="st_partly_safe_zone_no_enemy_in">
+		<text>Well, it seems there are no enemies left in the area, I can now breathe calmly.</text>
+	</string>
+	<string id="st_partly_safe_zone_enemy_in">
+		<text>It seems that there is someone nearby again, I need to be alert.</text>
+	</string>
+
+<!--Months-->
+	
+	<string id="month_january">
+		<text>January</text>
+	</string>
+	<string id="month_february">
+		<text>February</text>
+	</string>
+	<string id="month_march">
+		<text>March</text>
+	</string>
+	<string id="month_april">
+		<text>April</text>
+	</string>
+	<string id="month_may">
+		<text>May</text>
+	</string>
+	<string id="month_june">
+		<text>June</text>
+	</string>
+	<string id="month_july">
+		<text>July</text>
+	</string>
+	<string id="month_august">
+		<text>August</text>
+	</string>
+	<string id="month_september">
+		<text>September</text>
+	</string>
+	<string id="month_october">
+		<text>October</text>
+	</string>
+	<string id="month_november">
+		<text>November</text>
+	</string>
+	<string id="month_december">
+		<text>December</text>
+	</string>
+	
+<!--Repair kit-->
+	
+	<string id="ammo_magazine">
+		<text>Magazine</text>
+	</string>
+	<string id="btn_fix_caption">
+		<text>Fix</text>
+	</string>
+	<string id="ui_inv_repair">
+        <text>Repair this item</text>
+    </string>
+	<string id="ui_st_repair_upgr">
+        <text>Upgrade</text>
+    </string>
+	<string id="ui_up_caption">
+		<text>Repair Menu</text>
+	</string>
+	<string id="ui_up_repair_price">
+		<text>Repair cost:</text>
+	</string>
+	<string id="ui_up_repair_not_needed">
+		<text>This item is in excellent condition</text>
+	</string>
+	<string id="ui_up_fix_yes_not">
+		<text>Are you sure you want to spend %d RU to fix this item?</text>
+	</string>
+	<string id="no_selected_weapons_to_repair">
+		<text>Please select an item to repair.</text>
+	</string>
+	<string id="no_parts_available">
+		<text>You don't have any parts available for salvage.</text>
+	</string>
+	<string id="select_parts">
+		<text>Please select the parts you wish to use for salvage.</text>
+	</string>
+	<string id="ui_up_buy_upgrade_yes_not">
+		<text>Are you sure you want to spend %d RU to buy this upgrade?</text>
+	</string>
+	<string id="ui_up_not_enough_money_cost">
+		<text>Not enough %d RU</text>
+	</string>
+	<string id="ui_bt_repair_hint">
+		<text>Click here to fix this item</text>
+	</string>
+	<string id="ui_bt_buy_upg_hint">
+		<text>Click here to buy this upgrade</text>
+	</string>
+</string_table>

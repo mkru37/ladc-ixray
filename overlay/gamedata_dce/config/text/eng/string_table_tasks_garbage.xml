@@ -1,0 +1,102 @@
+<!--Meet Seriy-->
+	<string id="garbage_meet_stalker">
+		<text>Meet Seriy</text>
+	</string>
+	<string id="garbage_meet_stalker_1">
+		<text>Get information about Strelok from Seriy</text>
+	</string>
+<!--Help Bes-->
+	<string id="gar_car_graveyard_quest">
+		<text>Respond to the call for help</text>
+	</string>
+	<string id="gar_dialog_hellcar">
+		<text>Offer your help to the neutral squad leader</text>
+	</string>
+	<string id="gar_dialog_hellcar_1">
+		<text>Offer your help to Bes</text>
+	</string>
+<!--Kill the sniper-->
+	<string id="gar_kill_sniper_title">
+		<text>Kill the sniper</text>
+	</string>
+	<string id="gar_find_sniper_weapon">
+		<text>Find the weapon</text>
+	</string>
+	<string id="gar_sniper_kill">
+		<text>Take out the sniper</text>
+	</string>
+	<string id="gar_get_reward">
+		<text>Get the reward</text>
+	</string>
+<!--Help the Duty outpost-->
+	<string id="gar_kill_boars">
+		<text>Help the Duty checkpoint</text>
+	</string>
+	<string id="gar_kill_boars_1">
+		<text>Kill the boars</text>
+	</string>
+	<string id="gar_kill_boars_2">
+		<text>Talk with the Duty commander</text>
+	</string>
+	<string id="gar_kill_boars_main">
+		<text>Gain access to the Great Metal Factory</text>
+	</string>
+<!--Grant free access to the GMF-->
+	<string id="gar_help_duty">
+		<text>Help the Duty checkpoint to pass through</text>
+	</string>
+	<string id="gar_help_duty_1">
+		<text>Kill the boars</text>
+	</string>
+	<string id="gar_help_duty_2">
+		<text>Kill the fleshes</text>
+	</string>
+	<string id="gar_help_duty_3">
+		<text>Deal with the mutants</text>
+	</string>
+	<string id="gar_help_duty_4">
+		<text>Report to the Duty commander</text>
+	</string>
+<!--Hangar assault-->
+	<string id="gar_assault_hangar_title">
+		<text>Get control of the hangar</text>
+	</string>
+	<string id="gar_assault_hangar_yarik">
+		<text>Meet Yurik at the sewers</text>
+	</string>
+	<string id="gar_assault_hangar_2">
+		<text>Take out the bandits</text>
+	</string>
+<!--Sin negotiation-->
+	<string id="gar_sins_get_money_title">
+		<text>Get the money for Sin.</text>
+	</string>
+	<string id="gar_sins_get_money_1">
+		<text>Collect 10.000 rubles.</text>
+	</string>
+	<string id="gar_sins_get_money_2">
+		<text>Bring the requested amount.</text>
+	</string>
+	
+	<string id="gar_sins_talk_blockpost_title">
+		<text>Meet the checkpoint group</text>
+	</string>
+	<string id="gar_sins_talk_blockpost_text">
+		<text>Talk to the checkpoint Duty group</text>
+	</string>
+	<string id="gar_sins_talk_to_blockpost_text">
+		<text>Talk to the Duty group nearby the checkpoint</text>
+	</string>
+	
+	<string id="gar_sins_clean_enemy_base_title">
+		<text>Clear the Sin base with the Duty group</text>
+	</string>
+	<string id="gar_sins_clean_base_text">
+		<text>Clear the Sin base</text>
+	</string>
+	<string id="gar_sins_talk_to_blockpost_ds_text">
+		<text>Find the Duty group in the Darkscape mines</text>
+	</string>
+	<string id="gar_sins_clean_enemy_base_text">
+		<text>Eliminate the Sin members at their own base</text>
+	</string>

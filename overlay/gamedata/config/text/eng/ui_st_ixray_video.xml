@@ -206,4 +206,15 @@
 	<string id="kb_car_transmission_down">
 		<text>Gear down</text>
 	</string>
+
+	<!-- Upgrade & Repair UI -->
+	<string id="ui_st_inv_repair">
+		<text>Repair</text>
+	</string>
+	<string id="ui_repair_button_hint">
+		<text>Repair selected item</text>
+	</string>
+	<string id="ui_st_description">
+		<text>Description</text>
+	</string>
 </string_table>

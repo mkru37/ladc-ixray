@@ -1,0 +1,24 @@
+	<string id="ds_borov">
+		<text>Sin Leader</text>
+	</string>
+	<string id="ds_borov_docs">
+		<text>Bandit Documents</text>
+	</string>
+	<string id="ds_dolg_disc">
+		<text>Duty Disk</text>
+	</string>
+	<string id="ds_mine_entrance">
+		<text>Mine Entrance</text>
+	</string>
+	<string id="ds_mine_exit">
+		<text>Mine Exit</text>
+	</string>
+	<string id="ds_to_darkdolina">
+		<text>Way to Dark Valley</text>
+	</string>
+	<string id="ds_to_rostok_factory">
+		<text>Way to Metallurgical Plant</text>
+	</string>
+	<string id="ds_tunnel_entrance">
+		<text>Tunnel Entrance</text>
+	</string>

@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+
+<!-- Sin leader meet dialog -->
+<!-- Darkvalley docs task -->
+
+	<string id="ds_boss_talk_11">
+		<text>Oh stalker. We were just waiting for you.</text>
+	</string>
+	<string id="ds_boss_talk_111">
+		<text>Wh-What happened? Who are you? Why did you hit me over the head?</text>
+	</string>
+	<string id="ds_boss_talk_1111">
+		<text>I am Veles - the leader of Sin. I called you to my mines, stalker!</text>
+	</string>
+	<string id="ds_boss_talk_11111">
+		<text>Hmm, as I understand it, there is no "representative" here. Is this a bit of an abduction? Why do you need me?</text>
+	</string>
+	<string id="ds_boss_talk_111111">
+		<text>Calm, stalker. I just wanted to offer you a job and did not find a better way. For a blow to the head a separate apology, we did not want you to open fire at the sight of us. Maybe you don’t remember much about yourself, but I know one thing for sure: only you are able to fulfill our order.</text>
+	</string>
+	<string id="ds_boss_talk_1111111">
+		<text>What's the job?</text>
+	</string>
+	<string id="ds_boss_talk_11111111">
+		<text>First I have to tell you who we are. These mines lead to an old laboratory, established along with others in the late 90s - after the Chernobyl accident. People were experimented here ... we were mostly political prisoners - two birds with one stone. After the collapse of the USSR and the independence of Ukraine, the countries of the old Eastern bloc shoved their troublesome affairs together to a joint Ukrainian-Russian group of researchers. Some two years before the appearance of the Zone, as a result of one incident, the laboratories under these mines collapsed, and some of us managed to get out and bring some laboratory materials with us to try to reverse the mutations. The only reason we are now eking out such a miserable existence is longing for its old human nature. To find it, we need any information or devices from a network of old laboratories in the Zone that we could use for reverse engineering.</text>
+	</string>
+	<string id="ds_boss_talk_111111111">
+		<text>That's pretty bad to say the least...</text>
+	</string>
+	<string id="ds_boss_talk_1111111111">
+		<text>Well, what can you do - this is life: it sometimes sucks! Don’t worry: we have lost the sensation of all pain a long time ago, so this no longer disturbs us. Okay ... Sin not only entrusts you with an important task, but also asks for help. Go to the bandit base in the Dark Valley - they have important documents that we need. Borov hides them in his safe, although he does not understand their value at all. The bandits may be on to you now, so you have to break through if they start shooting ... consider this a test of endurance. But this is not all: the most important file is in the X-18 laboratory, which is the base of the Monolith in the Valley. You will need to go down to the laboratory and download for us one very important file on to your PDA, associated with some genetic research.When you complete the tasks, you will receive a small reward from us.</text>
+	</string>
+	<string id="ds_boss_talk_11111111111">
+		<text>It seems that you don’t really want me to come back alive from there...</text>
+	</string>
+	<string id="ds_boss_talk_12">
+		<text>Did you find the bandit documents?</text>
+	</string>
+	<string id="ds_boss_talk_112">
+		<text>No, not yet.</text>
+	</string>
+	<string id="ds_boss_talk_1121">
+		<text>Stalker, please find them as quickly as possible!</text>
+	</string>
+	<string id="ds_boss_talk_11211">
+		<text>I need more time.</text>
+	</string>
+	<string id="ds_boss_talk_113">
+		<text>Yes, here they are.</text>
+	</string>
+	<string id="ds_boss_talk_1131">
+		<text>Ah, excellent! Oh, and did you manage to get the info from the PC in the lab?</text>
+	</string>
+	<string id="ds_boss_talk_11311">
+		<text>No, I haven't found it yet.</text>
+	</string>
+	<string id="ds_boss_talk_113111">
+		<text>I beg you, get it! For us, this may mean a breakthrough. If you help us, I will probably ask you some task in which you will be very interested. You already have the code for the door to the laboratory - I won’t remind you, so come on ... All hope for you.</text>
+	</string>
+	<string id="ds_boss_talk_1131111">
+		<text>Right, I'm on my way.</text>
+	</string>
+	<string id="ds_boss_talk_11312">
+		<text>Yes, I have all the info you wanted right here</text>
+	</string>
+	<string id="ds_boss_talk_22">
+		<text>Did you manage to get the info from the PC in the lab?</text>
+	</string>
+	<string id="ds_boss_talk_221">
+		<text>No, I haven't found it yet.</text>
+	</string>
+	<string id="ds_boss_talk_222">
+		<text>Yes, I have all the info you wanted right here.</text>
+	</string>
+	
+<!-- Secret lab docs task -->
+<!-- after task finished we get message to meet sakharov at yantar -->
+	
+	<string id="ds_boss_talk_113121">
+		<text>Good job, stalker. I am glad and now completely trust you. There is one more task for you - if, of course, you take it up: the news came about a secret laboratory under a metallurgical plant, which is located to the west of Cordon, in which there are documents related to our problem. Find them for us - and you will not regret it. By the way, your reward is in the box to my right.</text>
+	</string>
+	<string id="ds_boss_talk_1131211">
+		<text>OK, don't worry, I'm on it.</text>
+	</string>
+	<string id="ds_boss_talk_113122">
+		<text>Good job, stalker. I can’t convey how pleased I am with the success of the assignment. No longer holding up.</text>
+	</string>
+	<string id="ds_boss_talk_1131221">
+		<text>OK, thanks, I'm leaving.</text>
+	</string>
+	<string id="ds_boss_talk_1131222">
+		<text>Well thank you. Wait, I already found some documents there. This is by chance not the ones you are looking for?</text>
+	</string>
+	<string id="ds_boss_talk_13">
+		<text>So, have you found the secret documents yet, stalker?</text>
+	</string>
+	<string id="ds_boss_talk_131">
+		<text>No, not yet.</text>
+	</string>
+	<string id="ds_boss_talk_1311">
+		<text>Please, find them quick. This could be the big breakthrough for us...</text>
+	</string>
+	<string id="ds_boss_talk_13111">
+		<text>Alright, I'll get them soon.</text>
+	</string>
+	<string id="ds_boss_talk_132">
+		<text>Yes, it was quite a journey, but here they are.</text>
+	</string>
+	<string id="ds_boss_talk_1321">
+		<text>This is exactly what we were looking for! Stalker, you have no idea what this means to us! All that we have left is hope ... and you gave us something that you can’t buy for any money!</text>
+	</string>
+	<string id="ds_boss_talk_13211">
+		<text>I hope it will help you in some way.</text>
+	</string>
+	<string id="ds_boss_talk_132111">
+		<text>Well, now we will learn more about the experiments that were conducted on us. In exchange for your help, I will give you some information known to very few: a secret merchant lives in Pripyat. Those like him have equipment on sale that most stalkers can only dream of ... I will tell him about you: if he is in those parts, you will receive a message on the PDA with the coordinates. Believe me, to have a trade ally in those parts is unthinkable luck.</text>
+	</string>
+	<string id="ds_boss_talk_1321111">
+		<text>Thank you very much for the information, this is a worthy reward.</text>
+	</string>
+	
+<!-- Sin leader chitchat -->
+	
+	<string id="ds_boss_talk_14">
+		<text>I'm honored to greet the Sin friend! How can I help you?</text>
+	</string>
+	<string id="ds_boss_talk_15">
+		<text>Can I ask you a few questions?</text>
+	</string>
+	<string id="ds_boss_talk_153">
+		<text>I guess it can't hurt.</text>
+	</string>
+	<string id="ds_boss_talk_151">
+		<text>Anything worth knowing about you on the personal level?</text>
+	</string>
+	<string id="ds_boss_talk_1511">
+		<text>No. None of us are worth knowing. We are but people that are missing the most essential composite of humans: life. Remember that when you speak to us, but do not pity us - we find such an emotion revolting.</text>
+	</string>
+	<string id="ds_boss_talk_15111">
+		<text>Sure OK. I won't.</text>
+	</string>
+	<string id="ds_boss_talk_152">
+		<text>Do you go outside much? You know, with Duty and all.</text>
+	</string>
+	<string id="ds_boss_talk_1521">
+		<text>Hah! That's a good one. Look, Duty can pretend they're hunting us down and jerk off over the thought of our complete eradication, but it's a load of crap. Wanna know how many of our guys actually got killed by Duty? Five. We killed way over that number just out of self-defense. When we go outside, it's mostly at night when they're busy dreaming about their dear grandma's. Besides, anytime they actual come up with decent plans, our complicity with those Freedom anarchists comes in. They tip us off when they get hold of anything regarding us, not even expecting anything in return. I haven't even met their leader for that matter. Good mates these guys.</text>
+	</string>
+	<string id="ds_boss_talk_15211">
+		<text>Very good indeed.</text>
+	</string>
+	<string id="ds_boss_talk_17">
+		<text>What do you know about those spherical devices outside?</text>
+	</string>
+	<string id="ds_boss_talk_171">
+		<text>Nothing, absolutely nothing - a real mystery. None of the documents we got from the X5 lab or anything we overheard from the scientists ever mentioned these things. What's strange is that similar devices were spotted around the Pripyat Outskirts. Peculiar indeed. This would require further investigation.</text>
+	</string>
+	<string id="ds_boss_talk_1711">
+		<text>Hmm, strange indeed.</text>
+	</string>
+	<string id="ds_boss_talk_18">
+		<text>So, did you get the PC info yet?</text>
+	</string>
+	<string id="ds_boss_talk_19">
+		<text>Thanks again stalker, you've been a great help.</text>
+	</string>
+	<string id="ds_boss_talk_191">
+		<text>Sure, no problem.</text>
+	</string>
+	<string id="ds_boss_talk_20">
+		<text>So have you managed to get the info yet?</text>
+	</string>
+	<string id="ds_boss_talk_21">
+		<text>Not yet man, I'm working on it.</text>
+	</string>
+	<!-- dolg side task -->
+	
+	<string id="ds_blockpost_attack_group_0">
+		<text>Hi Major, nice to meet you again. Are you ready to show these bastards what we are made of?</text>
+	</string>
+	<string id="ds_blockpost_attack_group_1">
+		<text>Yeah, let's move.</text>
+	</string>
+	<string id="ds_blockpost_attack_group_2">
+		<text>Nope, give me a second.</text>
+	</string>
+	<string id="ds_blockpost_attack_group_21">
+		<text>Be quick my friend, we don't have much time until they spot us from their position.</text>
+	</string>
+	<string id="ds_blockpost_attack_group_211">
+		<text>Approaching the enemy base!</text>
+	</string>
+	<string id="ds_blockpost_attack_group_final_0">
+		<text>Thanks for the help. We searched; found a lot of interesting information about their experiments - all this can come in handy for “Debt”. Thanks again for your support. If there are problems, do not hesitate: I am always ready to help.</text>
+	</string>
+	<string id="ds_blockpost_attack_group_final_1">
+		<text>No problem.</text>
+	</string>
+<!-- dont shoot. don't shoot i surrender -->
+	<string id="ds_boss_prisoner_0">
+		<text>Where is the last data disc you stole?</text>
+	</string>
+	<string id="ds_boss_prisoner_1">
+		<text>Why are you bothering with pointing a gun at me, Marked One? You murdered us and you're expecting that I spit it out? Please, don't insult me. I won't even budge under the worst tortures you can conjure up from your bag of tricks. However, if you want to know where I hid that precious disk of yours, you're going to have to obtain a rare artifact for me, and then let me go.</text>
+	</string>
+	<string id="ds_boss_prisoner_11">
+		<text>Tch, I don't need to cater to you. Just die.</text> 
+	</string>
+	<string id="ds_boss_prisoner_12">
+		<text>Alright. Tell me what you're after and I'll get it. Anything more and I'm wasting you.</text>
+	</string>
+	<string id="ds_boss_prisoner_112">
+		<text>I need a rare artifact called Moonlight. According to the informations I obtained from X18, it should help us understand the experiments that was done on us. Act fast stalker, my legs already hurts sitting here in such a pose..</text>
+	</string>
+	<string id="ds_boss_prisoner_1121">
+		<text>You can wait.</text>
+	</string>
+	<string id="ds_boss_prisoner_done_0">
+		<text>Here it is. Where is the damn disc?</text>
+	</string>
+	<string id="ds_boss_prisoner_done_1">
+		<text>Alright, you made your point. I hid not far from here; I'll send the location to your PDA. Hopefully a scavenger hasn't looted it already. That'd be such a shame.</text>
+	</string>
+	<string id="ds_boss_prisoner_done_2">
+		<text>And it'd be a shame if I just shot you in the face. Scram before I change my mind.</text>
+	</string>
+	
+</string_table>

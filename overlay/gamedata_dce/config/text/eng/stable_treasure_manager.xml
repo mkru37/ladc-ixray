@@ -1,0 +1,1156 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<string_table>
+    <string id="st_found_new_treasure">
+		<text>New stash information:</text>
+	</string>
+    <!--Cordon-->
+    <string id="esc_village_tomb_left_cache_name">
+		<text>The rookies' Father</text>
+	</string>
+	<string id="esc_village_tomb_left_cache_descr">
+		<text>A eulogy is etched on the grave: "...who saved us all at the cost of his own life. Your sacrifice will not be forgotten, old friend".</text>
+	</string>
+	<string id="esc_village_tomb_middle_cache_name">
+		<text>Hound's grave</text>
+	</string>
+	<string id="esc_village_tomb_middle_cache_descr">
+		<text>A eulogy is etched on the grave: "To Hound, who the Devil claimed from us so savagely. May you rest in peace. I will not fail your memory, little brother".</text>
+	</string>
+	<string id="esc_village_tomb_right_cache_name">
+		<text>Grave secrets</text>
+	</string>
+	<string id="esc_village_tomb_right_cache_descr">
+		<text>Pulled together some loot and buried it under a grave, next to the rookie village.</text>
+	</string>
+	<string id="esc_dead_train_fuel_cache_name">
+		<text>Stash in the fuel tank</text>
+	</string>
+	<string id="esc_dead_train_fuel_cache_descr">
+		<text>The train's fuel reservoir is far away from prying eyes, so it'll do for now.</text>
+	</string>
+	<string id="esc_exit_to_dscape_tomb_cache_name">
+		<text>Nameless grave</text>
+	</string>
+	<string id="esc_exit_to_dscape_tomb_cache_descr">
+		<text>Managed to mow down a stray grunt and took his shit. I'm hiding this until I need it.</text>
+	</string>
+	<string id="esc_kamaz_motor_cache_name">
+		<text>Under the hood</text>
+	</string>
+	<string id="esc_kamaz_motor_cache_descr">
+		<text>There's enough space in this old rust bucket to stuff my loot in.</text>
+	</string>
+	<string id="esc_river_under_rocks_cache_name">
+		<text>Loot beneath the river rocks</text>
+	</string>
+	<string id="esc_river_under_rocks_cache_descr">
+		<text>Doubt anyone will look in the riverbed for goodies. Suckers.</text>
+	</string>
+	<string id="esc_tunnel_moskvichtrunk_cache_name">
+		<text>Anomalous materials</text>
+	</string>
+	<string id="esc_tunnel_moskvichtrunk_cache_descr">
+		<text>I don't like leaving this stuff in a anomaly death trap, but it'll have to do for now.</text>
+	</string>
+	<string id="esc_basement_motor_cache_name">
+		<text>Motor case</text>
+	</string>
+	<string id="esc_basement_motor_cache_descr">
+		<text>Setting a marker on this location. I'm carrying too much already for my rickety back...</text>
+	</string>
+	
+    <!--Garbage-->
+	
+	<string id="gar_bes_lager_cache_name">
+		<text>Big trunk</text>
+	</string>
+	<string id="gar_bes_lager_cache_descr">
+		<text>Left a catch near the cranes in case of a money emergency.</text>
+	</string>
+	<string id="gar_broken_building_cache_name">
+		<text>It's not easy being green</text>
+	</string>
+	<string id="gar_broken_building_cache_descr">
+		<text>In the derelict building, tucked safely in a green container.</text>
+	</string>
+	<string id="gar_sniper_tunnel_cache_name">
+		<text>Tunnel reward</text>
+	</string>
+	<string id="gar_sniper_tunnel_cache_descr">
+		<text>This is the payment as we agreed. Best get it - and quickly.</text>
+	</string>
+	<string id="gar_large_hangar_cache_name">
+		<text>Large pipe in the hangar</text>
+	</string>
+	<string id="gar_large_hangar_cache_descr">
+		<text>Alright boys, no touchy till I say so! Remember what happened to the last blowhard who tried to shaft us...</text>
+	</string>
+	<string id="gar_blokpost_cache_name">
+		<text>Blockpost case</text>
+	</string>
+	<string id="gar_blokpost_cache_descr">
+		<text>Isn't the most inconspicuous stash, but it's better than letting bandits mug me out of it...</text>
+	</string>
+	<string id="gar_field_cache_name">
+		<text>Stash of the frightened stalker</text>
+	</string>
+	<string id="gar_field_cache_descr">
+		<text>Shit man! Never going back near those Monolith freaks ever again! Whoever wants the goods now is loopy as hell!</text>
+	</string>
+	<string id="gar_zombie_cache_name">
+		<text>No-brainer</text>
+	</string>
+	<string id="gar_zombie_cache_descr">
+		<text>Look, Borov told me to put this away so none of the shit-eating stalkers get to it - zombies make for a nice homemade repellent.</text>
+	</string>
+	<string id="gar_small_hangar_cache_name">
+		<text>Digger's reward</text>
+	</string>
+	<string id="gar_small_hangar_cache_descr">
+		<text>Bought myself nice stuff after a dig into the trash piles.</text>
+	</string>
+	
+	<!--Agroprom-->
+	
+	<string id="agr_stalker_tunnel_cache_name">
+		<text>Finders, keepers</text>
+	</string>
+	<string id="agr_stalker_tunnel_cache_descr">
+		<text>The abandoned remains of some diggers' supplies. Not too keen about going in that tunnel though...</text>
+	</string>
+	<string id="agr_factory_rukzak_cache_name">
+		<text>Supply cache #1</text>
+	</string>
+	<string id="agr_factory_rukzak_cache_descr">
+		<text>Left strategic supplies for emergencies on the factory rooftop. Only as a last resort!</text>
+	</string>
+	<string id="agr_factory_box_cache_name">
+		<text>Supply cache #2</text>
+	</string>
+	<string id="agr_factory_box_cache_descr">
+		<text>A boxful of necessities in case of urgent needs back at the base. Only as a last resort!</text>
+	</string>
+	<string id="agr_nii_building1_cache_name">
+		<text>Captain's reserves</text>
+	</string>
+	<string id="agr_nii_building1_cache_descr">
+		<text>The damn grunts are snooping around too much after another incident below the catacombs. Decided to move my personal items, again.</text>
+	</string>
+	<string id="agr_nii_building2_cache_name">
+		<text>The good stuff</text>
+	</string>
+	<string id="agr_nii_building2_cache_descr">
+		<text>Put my good stuff in a rucksack and left it on the roof. No one ever goes there, so it's all dandy.</text>
+	</string>
+	<string id="agr_swamp_cache_name">
+		<text>The dead grunt's backpack</text>
+	</string>
+	<string id="agr_swamp_cache_descr">
+		<text>Christ, one of them got me! Ah man, don't think I'm gonna make it...</text>
+	</string>
+	<string id="agr_ug_cache_name">
+		<text>Leftovers of a hunt</text>
+	</string>
+	<string id="agr_ug_cache_descr">
+		<text>We were unable to find the creatures HQ wanted for the Yantar eggheads. I will put this here for further teams to use.</text>
+	</string>
+	
+	<!--DarkValley-->
+	
+	<string id="dolina_bandit1_cache_name">
+		<text>Lucky son of a bitch's winnings</text>
+	</string>
+	<string id="dolina_bandit1_cache_descr">
+		<text>Man, those Monos are the shit. Big on the precepts, but gambling is a-OK. Sucks for them.</text>
+	</string>
+	<string id="dolina_bandit2_cache_name">
+		<text>My... like... stuff!</text>
+	</string>
+	<string id="dolina_bandit2_cache_descr">
+		<text>What rhymes with rucksack? Ballsack! Hah-hah, I'm a bona-fide stand-up co-me-di-an~! Ha... Man, how much money have I blown on drinks today?..</text>
+	</string>
+	<string id="dolina_stalker_lager_cache_name">
+		<text>Big blue case</text>
+	</string>
+	<string id="dolina_stalker_lager_cache_descr">
+		<text>We carried this shit for way too long. Not sure what to do with it now...</text>
+	</string>
+	<string id="dolina_field1_cache_name">
+		<text>Piping job</text>
+	</string>
+	<string id="dolina_field1_cache_descr">
+		<text>Left a backpack in some concrete pipe. Can't leave anything of value around those bloody dolts.</text>
+	</string>
+	<string id="dolina_field2_cache_name">
+		<text>Kingpin's reward</text>
+	</string>
+	<string id="dolina_field2_cache_descr">
+		<text>Adam told me to keep this as a gesture of goodwill. Not sure if I should worry about what he's gonna next...</text>
+	</string>
+	<string id="dolina_field3_cache_name">
+		<text>Ashes to ashes, dust to dust</text>
+	</string>
+	<string id="dolina_field3_cache_descr">
+		<text>The ashes of this fireplace will hide this loot well.</text>
+	 </string>
+	<string id="dolina_field4_cache_name">
+		<text>Rucksack in the battered car</text>
+	</string>
+	<string id="dolina_field4_cache_descr">
+		<text>Man, looking at this car makes me wonder how the Monolith dudes got themselves a real car. Shady shit.</text>
+	</string>
+	<string id="dolina_mono1_cache_name">
+		<text>Recruits' forfeit</text>
+	</string>
+	<string id="dolina_mono1_cache_descr">
+		<text>They killed a group of newcomers and dumped all their things in one place: they will no longer need it. </text>
+	</string>
+	<string id="dolina_mono2_cache_name">
+		<text>Trash for our followers</text>
+	</string>
+	<string id="dolina_mono2_cache_descr">
+		<text>They took all things from the bodies of our enemies. The stash is ordinary, but something may come in handy to our future followers.</text>
+	</string>
+	<string id="dolina_tunnel1_cache_name">
+		<text>Sad wires</text>
+	</string>
+	<string id="dolina_tunnel1_cache_descr">
+		<text>God, looking at the wiring in here is depressing... Guess this will do though.</text>
+	</string>
+	<string id="dolina_tunnel2_cache_name">
+		<text>Electrified stash</text>
+	</string>
+	<string id="dolina_tunnel2_cache_descr">
+		<text>Stashing this here for the moment; don't want the mates to see this.</text>
+	</string>
+	
+	<!--Bar-Rostok-->
+	
+	<string id="bar_bar_cache_name">
+		<text>In the blue chest under the table</text>
+	</string>
+	<string id="bar_bar_cache_descr">
+		<text>Had to dump my stuff here while the Bar was empty.</text>
+	</string>
+	<string id="bar_tower_cache_name">
+		<text>Tower belongings</text>
+	</string>
+	<string id="bar_tower_cache_descr">
+		<text>Stalkers don't like creeping around in heights. They're too scared one of our snipers gets the drop on them.</text>
+	</string>
+	<string id="bar_duty_cache_name">
+		<text>The chest's duty</text>
+	</string>
+	<string id="bar_duty_cache_descr">
+		<text>I can't keep carrying this around if I'm not gonna use it. One of my mates will come pick it up later.</text>
+	</string>
+	<string id="bar_stalker_cache_name">
+		<text>Loot near the stalker camp</text>
+	</string>
+	<string id="bar_stalker_cache_descr">
+		<text>Left my junk right around the camp in a backpack.</text>
+	</string>
+	<string id="bar_wild1_cache_name">
+		<text>Between the blocks</text>
+	</string>
+	<string id="bar_wild1_cache_descr">
+		<text>Put my rucksack in-between some concrete blocks for later.</text>
+	</string>
+	<string id="bar_wild2_cache_name">
+		<text>Little bonus</text>
+	</string>
+	<string id="bar_wild2_cache_descr">
+		<text>Whoever kills the most crows today gets the spoils of our last raid. Think of it as target practice.</text>
+	</string>
+	<string id="bar_wild3_cache_name">
+		<text>Hot and wild</text>
+	</string>
+	<string id="bar_wild3_cache_descr">
+		<text>I think this stove will hide my shit well.</text>
+	</string>
+	<string id="bar_veronin_cache_name">
+		<text>Stash on Voronin's shelf</text>
+	</string>
+	<string id="bar_veronin_cache_descr">
+		<text>The General lent me this box as a reward. No one will dare touch it.</text>
+	</string>
+	<string id="bar_hidden_cache_name">
+		<text>Not a storage tank per say...</text>
+	</string>
+	<string id="bar_hidden_cache_descr">
+		<text>I'll wedge this between the storage tanks - a really good place.</text>
+	</string>
+	
+	<!--Secret-->
+	
+	<string id="secret_stash1_cache_name">
+		<text>Last request</text>
+	</string>
+	<string id="secret_stash1_cache_descr">
+		<text>I've seen it - the Bloodsucker King... Its beady eyes and tentacle-laced face salivating with hunger... I won't make it out of this alive. Please, to anyone who finds this: use this if it helps you flay the abomination!</text>
+	</string>
+	<string id="secret_stash2_cache_name">
+		<text>Made a run for it</text>
+	</string>
+	<string id="secret_stash2_cache_descr">
+		<text>The nest is indeed here - this place is infested to the very core! I will need to make a run for it and warn my colleagues and Duty...</text>
+	</string>
+	
+	<!--Military-->
+	
+	<string id="mil_hideout_cache_name">
+		<text>Stash in the panel</text>
+	</string>
+	<string id="mil_hideout_cache_descr">
+		<text>They stashed a few goods in the electrical panel but never touched it again. Strelok's death affected them a lot.</text>
+	</string>
+	<string id="mil_killer_house_cache_name">
+		<text>Backpack on the barn's rooftop</text>
+	</string>
+	<string id="mil_killer_house_cache_descr">
+		<text>It took a lot of effort, but I managed to slink my way around the roof beams and left my loot there.</text>
+	</string>
+	<string id="mil_bandit_cache_name">
+		<text>Rucksack in the attic</text>
+	</string>
+	<string id="mil_bandit_cache_descr">
+		<text>We mugged another asshole and got way too much crap off him. I'll leave some here.</text>
+	</string>
+	<string id="mil_base1_cache_name">
+		<text>Goodies in the box</text>
+	</string>
+	<string id="mil_base1_cache_descr">
+		<text>Took the explosives, though I had to weigh myself down to carry all that.</text>
+	</string>
+	<string id="mil_base2_cache_name">
+		<text>Commander's stuff</text>
+	</string>
+	<string id="mil_base2_cache_descr">
+		<text>Commander keeps his stuff right under his desk. Nobody has claimed it yet...</text>
+	</string>
+	<string id="mil_base3_cache_name">
+		<text>Merc locker</text>
+	</string>
+	<string id="mil_base3_cache_descr">
+		<text>I left my gear in the locker, in the barracks.</text>
+	</string>
+	<string id="mil_base4_cache_name">
+		<text>A merc's distrust</text>
+	</string>
+	<string id="mil_base4_cache_descr">
+		<text>Bastards are trying their best to get this, and I don't trust 'em one bit. They won't look in the collapsed tunnel.</text>
+	</string>
+	<string id="mil_village_cache_name">
+		<text>Investigator's dilemma</text>
+	</string>
+	<string id="mil_village_cache_descr">
+		<text>Was sent to investigate and recover some guy's PDA. Found myself knee-deep in Bloodsuckers. Dropped all I could and ran for it.</text>
+	</string>
+	<string id="mil_tower_cache_name">
+		<text>Stash in the village tower</text>
+	</string>
+	<string id="mil_tower_cache_descr">
+		<text>I heard the eggheads say Bloodsuckers don't like heights. Well, I'm not gonna stick around for long, though I'll leave this here.</text>
+	</string>
+	<string id="mil_stalker_ug_cache_name">
+		<text>Little bar treat</text>
+	</string>
+	<string id="mil_stalker_ug_cache_descr">
+		<text>Managed to sneak some crap into the metal container.</text>
+	</string>
+	
+	<!--Pripyat-->
+	
+	<string id="pri_rubble_rukzak_cache_name">
+		<text>Expert's belongings</text>
+	</string>
+	<string id="pri_rubble_rukzak_cache_descr">
+		<text>An expert died while trying to bypass the military. We left his belongings in the city's rubble.</text>
+	</string>
+	<string id="pri_storage_hangar_cache_name">
+		<text>Stash of the artifact hunters</text>
+	</string>
+	<string id="pri_storage_hangar_cache_descr">
+		<text>Can't believe we've gotten here after all this time. We're leaving some loot here; need to keep our bags empty for our artifact hunt.</text>
+	</string>
+	<string id="pri_staircase_box_cache_name">
+		<text>Chest under the staircase</text>
+	</string>
+	<string id="pri_staircase_box_cache_descr">
+		<text>There's lots of good places to stash loot here. It's so empty and uncharted...</text>
+	</string>
+	<string id="pri_cinema_basement_box_cache_name">
+		<text>Blue box in the cinema's basement</text>
+	</string>
+	<string id="pri_cinema_basement_box_cache_descr">
+		<text>Pripyat cinema. Ha, who would've thought I'd get here. Got a whole lot to brag about too on the way here.</text>
+	</string>
+	<string id="pri_cinema_basement_cabinet_cache_name">
+		<text>Loot in the cabinet</text>
+	</string>
+	<string id="pri_cinema_basement_cabinet_cache_descr">
+		<text>Wow, this whole place is a bloody mess. But the opportunities are worth it, like what's in here.</text>
+	</string>
+	<string id="pri_broken_staircase_cache_name">
+		<text>The scavengers' chest</text>
+	</string>
+	<string id="pri_broken_staircase_cache_descr">
+		<text>Our squad found a good place to keep our findings. When we've gotten enough, we'll drag this back to the usual place.</text>
+	</string>
+	<string id="pri_bus_rukzak_cache_name">
+		<text>Rucksack in the bus</text>
+	</string>
+	<string id="pri_bus_rukzak_cache_descr">
+		<text>They chased us down and we held out in the bus. Ganta didn't make it. His stuff is still there.</text>
+	</string>
+	<string id="pri_crane_electrical_box_cache_name">
+		<text>In the crane's electrical box</text>
+	</string>
+	<string id="pri_crane_electrical_box_cache_descr">
+		<text>Wonder how much work it would take to make this work again? Bag, I'll just use this as a stash...</text>
+	</string>
+	<string id="pri_desk_cupboard_cache_name">
+		<text>In the desk</text>
+	</string>
+	<string id="pri_desk_cupboard_cache_descr">
+		<text>I left some spoils in the cupboard.</text>
+	</string>
+	<string id="pri_tanker_cache_name">
+		<text>Within the tanker hatch</text>
+	</string>
+	<string id="pri_tanker_cache_descr">
+		<text>Found a good hole for my loot in the hatch.</text>
+	</string>
+	<string id="pri_stadium_carriage_cache_name">
+		<text>Box in the railcar</text>
+	</string>
+	<string id="pri_stadium_carriage_cache_descr">
+		<text>Crap, this shit is weighing me down. There's so many of them! I gotta leave this.</text>
+	</string>
+	<string id="pri_stadium_tank_cache_name">
+		<text>In the fuel tank</text>
+	</string>
+	<string id="pri_stadium_tank_cache_descr">
+		<text>I looted this off a stiff that tried to make it to the NPP.</text>
+	</string>
+	
+	<!--Yantar-->
+ 
+	<string id="yan_eco_cache_name">
+		<text>Under the table</text>
+	</string>
+	<string id="yan_eco_cache_descr">
+		<text>Some peeps say the eggheads keep something in the cardboard box in their bunker.</text>
+	</string>
+	<string id="yan_eco_yard_cache_name">
+		<text>Backpack in the car</text>
+	</string>
+	<string id="yan_eco_yard_cache_descr">
+		<text>The Military guarding the bunker keep some stuff in the car.</text>
+	</string>
+	<string id="yan_military_cache_name">
+		<text>A caseful</text>
+	</string>
+	<string id="yan_military_cache_descr">
+		<text>Just saw some zombies roaming outside. Kinda scared they'll try something... Just in case, I'll leave this for an emergency.</text>
+	</string>
+	<string id="yan_swamp1_cache_name">
+		<text>In the fireplace</text>
+	</string>
+	<string id="yan_swamp1_cache_descr">
+		<text>Dumped this here because my hand's being forced.</text>
+	</string>
+	<string id="yan_swamp2_cache_name">
+		<text>Goods in the thrashed house</text>
+	</string>
+	<string id="yan_swamp2_cache_descr">
+		<text>Under the remains of a house, hidden by the dilapidated roof - there's some loot.</text>
+	</string>
+	<string id="yan_swamp3_cache_name">
+		<text>Beneath the rubble</text>
+	</string>
+	<string id="yan_swamp3_cache_descr">
+		<text>Stashed a backpack in the collapsed bridge's rubble.</text>
+	</string>
+	<string id="yan_swamp4_cache_name">
+		<text>Under the buried crane</text>
+	</string>
+	<string id="yan_swamp4_cache_descr">
+		<text>Leaving these spoils here while on a big expedition.</text>
+	</string>
+	<string id="yan_tunnels1_cache_name">
+		<text>Remainders of the hooligans</text>
+	</string>
+	<string id="yan_tunnels1_cache_descr">
+		<text>A bunch of misfits braved the old underground railway and found riches. None of them stood a chance against what lurked in the shadows...</text>
+	</string>
+	<string id="yan_tunnels2_cache_name">
+		<text>Chest within the old lab</text>
+	</string>
+	<string id="yan_tunnels2_cache_descr">
+		<text>Whoever was operating the hidden labs was well-funded. Rumors say you can find peak shit in them.</text>
+	</string>
+	<string id="yan_tunnels3_cache_name">
+		<text>Fool's valuables</text>
+	</string>
+	<string id="yan_tunnels3_cache_descr">
+		<text>Another fool went down to find the hidden laboratory, taking with him valuables.</text>
+	</string>
+	<string id="yan_tunnels4_cache_name">
+		<text>In the electrical wiring</text>
+	</string>
+	<string id="yan_tunnels4_cache_descr">
+		<text>They say a crazy Ecologist went down into the underground tunnels and found a sordid lab. His stuff still lays there.</text>
+	</string>
+	<string id="yan_rats_cache_name">
+		<text>Fuel tank in the old hangar</text>
+	</string>
+	<string id="yan_rats_cache_descr">
+		<text>Geez, the mates weren't kiddin' about this place. Had to be a damn fine hangar before '86. Well, it's a perfect place for this...</text>
+	</string>
+	
+	<!--Deadcity-->
+	
+	<string id="cit_merc_base1_cache_name">
+		<text>Developers table</text>
+	</string>
+	<string id="cit_merc_base1_cache_descr">
+		<text>Game developers worked on the second floor of that school before the Mercs found it a good place to hide their stuff.</text>
+	</string>
+	<string id="cit_merc_base2_cache_name">
+		<text>Cinema goodies</text>
+	</string>
+	<string id="cit_merc_base2_cache_descr">
+		<text>Idiots, I hid this stuff right in front of their noses... good thing they aren't clever enough to figure it out.</text>
+	</string>
+	<string id="cit_party_cache_name">
+		<text>Armory case</text>
+	</string>
+	<string id="cit_party_cache_descr">
+		<text>Mercenaries using this case for handling their weapons and ammo. It's well-guarded so unexpected visitors never touch it.</text>
+	</string>
+	<string id="cit_gym_cache_name">
+		<text>Gym tank</text>
+	</string>
+	<string id="cit_gym_cache_descr">
+		<text>If you want to hide something use the toilet! I should probably leave my stuff there before this guy finds out that this things were stolen from him.</text>
+	</string>
+	<string id="cit_bandit_cache_name">
+		<text>Basement treasure</text>
+	</string>
+	<string id="cit_bandit_cache_descr">
+		<text>Military guarded this house when they planned to meet high ranking guest from Moscow. They left some grenades in a box under it in case of an emergency.</text>
+	</string>
+	<string id="cit_freedom_cache_name">
+		<text>Stove box</text>
+	</string>
+	<string id="cit_freedom_cache_descr">
+		<text>Maan, cooking is a good thing but don't you think that we can find a better place for making dinner... I know... I will go troll those churkas from pindostan at the city. Take care of it, please...</text>
+	</string>
+	<string id="cit_swamp_cache_name">
+		<text>Tugboat goods</text>
+	</string>
+	<string id="cit_swamp_cache_descr">
+		<text>When the Zone didn't exist and the sun was bright... who cares, some stalker newbie told me that he somehow got to this ship near a lake and left all he got during trip in there, he is too scared to come back for it.</text>
+	</string>
+	<string id="cit_bridge_cache_name">
+		<text>Bridge rucksack</text>
+	</string>
+	<string id="cit_bridge_cache_descr">
+		<text>Another day in this hard stalker life. I didn't plan to move through Merc cordons, but since I am there, better stash my equipment or they definitely will shoot me in head.</text>
+	</string>
+	<string id="cit_building1_cache_name">
+		<text>Sniper safe</text>
+	</string>
+	<string id="cit_building1_cache_descr">
+		<text>Who's idea was it, from central command, to move Blackwater here? Stupid bastards! I am sure they can't imagine how hard it is to bring freedom to these people, they hate us all! I will leave some stuff in this safe, just in case of a military attack.</text>
+	</string>
+	<string id="cit_building2_cache_name">
+		<text>House caseful</text>
+	</string>
+	<string id="cit_building2_cache_descr">
+		<text>This abandoned house is a good place to hide my stuff. Hope the commander will never find out about the stolen vodka.</text>
+	</string>
+	<string id="cit_building3_cache_name">
+		<text>In broken structure</text>
+	</string>
+	<string id="cit_building3_cache_descr">
+		<text>Good view, warm fireplace, nice wardrobe, cool place for stolen loot.</text>
+	</string>
+	<string id="cit_building4_cache_name">
+		<text>Army box</text>
+	</string>
+	<string id="cit_building4_cache_descr">
+		<text>What are we doing here? Patrolling this place is so boring! At least you can find old army boxes which can be use as personal storage.</text>
+	</string>
+	
+	<!--Radar-->
+	
+	<string id="rad_mono_base1_cache_name">
+		<text>Shithole goodies</text>
+	</string>
+	<string id="rad_mono_base1_cache_descr">
+		<text>Some gifted monolith member thought that a shithole was a good place to stash his goods.</text>
+	</string>
+	<string id="rad_mono_base2_cache_name">
+		<text>Roof flue</text>
+	</string>
+	<string id="rad_mono_base2_cache_descr">
+		<text>Not sure who's idea it was, this drunken bastard or my smoky ass, but when we got to the roof of that house we found an ideal place for all this crap we took from dead stalkers who met us, haha.</text>
+	</string>
+	<string id="rad_random1_cache_name">
+		<text>Under the train</text>
+	</string>
+	<string id="rad_random1_cache_descr">
+		<text>God bless the Monolith! God bless the... MONEY! I am proud to be a part of this, hopefully these befuddled idiots won't figure out where I am hiding my treasures.</text>
+	</string>
+	<string id="rad_random2_cache_name">
+		<text>Monolith stash</text>
+	</string>
+	<string id="rad_random2_cache_descr">
+		<text>A good place to hide a sword which we will use against all our enemies.</text>
+	</string>
+    <string id="rad_random3_cache_name">
+		<text>Old pipe</text>
+	</string>
+	<string id="rad_random3_cache_descr">
+		<text>Good old fashion hiding style in a pipe, some stalker did it right before he died from Monolith fire.</text>
+	</string>
+	<string id="rad_random4_cache_name">
+		<text>Electric box</text>
+	</string>
+	<string id="rad_random4_cache_descr">
+		<text>Mother told me not to play with electricity, but why should I care if a holy stone protects me from everything? I will hide all my rewards I deserved for good team operations.</text>
+	</string>
+	<string id="rad_random5_cache_name">
+		<text>Under bushes</text>
+	</string>
+	<string id="rad_random5_cache_descr">
+		<text>An argument about who would find the best hiding place ended badly, Never try to sneak near an angry controllers abode!</text>
+	</string>
+	<string id="rad_random6_cache_name">
+		<text>Stalled car</text>
+	</string>
+	<string id="rad_random6_cache_descr">
+		<text>A luggage rack always was a good opportunity to hide something valuable for stalkers. This one planned to raid through Pripyat... though he was unlucky.</text>
+	</string>
+	
+	<!--Darkscape-->
+	
+	<string id="ds_military_cache_name">
+		<text>Bus stop cache</text>
+	</string>
+	<string id="ds_military_cache_descr">
+		<text>I hate this road... not sure why the commander's interested in these rocks and caves, but it's definitely not the place I wanna be! At least I can hide some RPG stuff here, it's a bitch to carry around.</text>
+	</string>
+	<string id="ds_tunnels1_cache_name">
+		<text>Cave wagon</text>
+	</string>
+	<string id="ds_tunnels1_cache_descr">
+		<text>My mate from the dark stalkers told me that he likes this wagon like his own gun, I hope he is not crazy, but definitely he hides something beneath.</text>
+	</string>
+	<string id="ds_tunnels2_cache_name">
+		<text>Ground box</text>
+	</string>
+	<string id="ds_tunnels2_cache_descr">
+		<text>Living in a cave is depressing: it blurs your eyes, eats at your brains... makes you feel less then human, with no chance to be normal again. At least you have all your loot near and safe.</text>
+	</string>
+	<string id="ds_autostop_cache_name">
+		<text>Motor depot services</text>
+	</string>
+	<string id="ds_autostop_cache_descr">
+		<text>This place became a home for survived Mercenaries; why not hide some medkits and ammo under the table?</text>
+	</string>
+	<string id="ds_swamp1_cache_name">
+		<text>Under the fallen tree</text>
+	</string>
+	<string id="ds_swamp1_cache_descr">
+		<text>Stalkers always find a good place to hide their equipment, there's one of them near radioactive anomaly.</text>
+	</string>
+	<string id="ds_swamp2_cache_name">
+		<text>Expedition items</text>
+	</string>
+	<string id="ds_swamp2_cache_descr">
+		<text>Military expedition planned to reach escape, it was a bus station where they decided to take rest and hide some their supplies.</text>
+	</string>
+	<string id="ds_swamp3_cache_name">
+		<text>Lada reward</text>
+	</string>
+	<string id="ds_swamp3_cache_descr">
+		<text>Do you like soviet cars? Probably not. That's the same thought a stranger had who walked around there. If you lose your attitude, a nice gift will be the reward.</text>
+	</string>
+	<string id="ds_swamp4_cache_name">
+		<text>Deadly case</text>
+	</string>
+	<string id="ds_swamp4_cache_descr">
+		<text>As a professional I am telling you: it's impossible to get there. My outfit is the best one ever found in the Zone, so pure bastards will just die if they try to reach this case... haha.</text>
+	</string>
+	
+	<!--Rostok Factory-->
+	
+	<string id="rosf_duty_village_cache_name">
+		<text>Village case</text>
+	</string>
+	<string id="rosf_duty_village_cache_descr">
+		<text>Duty squad emergency case with medkits, bandages, etc.</text>
+	</string>
+	<string id="rosf_eco_cache_name">
+		<text>Eco stash</text>
+	</string>
+	<string id="rosf_eco_cache_descr">
+		<text>We are scientists are we not? Right! So where's the best place to hide our goods so no one will find out? Underground Lab? No, labrat! That's too easy.</text>
+	</string>
+	<string id="rosf_military_cache_name">
+		<text>Bed box</text>
+	</string>
+	<string id="rosf_military_cache_descr">
+		<text>I am on duty tonight. We will meet at 6pm, but who knows what is on this bastard mind? Better leave my valuables here.</text>
+	</string>
+	<string id="rosf_bandit_cache_name">
+		<text>Swamp house</text>
+	</string>
+	<string id="rosf_bandit_cache_descr">
+		<text>You know... I've been thinking: have you seen anybody around here? No, neither have I, so let's use this stove for a stash.</text>
+	</string>
+	<string id="rosf_construction_cache_name">
+		<text>Construction backpack</text>
+	</string>
+	<string id="rosf_construction_cache_descr">
+		<text>Sorry brothers, I tried my best, but these horrible creatures almost caught me. All I found during this journey to hell I'll will put in this rucksack. I hope I will be remembered...</text>
+	</string>
+	<string id="rosf_duty_hq1_cache_name">
+		<text>Cook's goodies</text>
+	</string>
+	<string id="rosf_duty_hq1_cache_descr">
+		<text>If you want some food, it's time to search the kitchen.</text>
+	</string>
+	<string id="rosf_duty_hq2_cache_name">
+		<text>Behind the sofa</text>
+	</string>
+	<string id="rosf_duty_hq2_cache_descr">
+		<text>Dear robber, if you find this backpack, please return it or I will trap and feed you to the bloodsuckers!</text>
+	</string>
+	<string id="rosf_factory1_cache_name">
+		<text>Dangerous supplies</text>
+	</string>
+	<string id="rosf_factory1_cache_descr">
+		<text>This lager was full of duty before the bloodsuckers came. They all ran away and left a box with weapons.</text>
+	</string>
+	<string id="rosf_factory2_cache_name">
+		<text>Gas station loot</text>
+	</string>
+	<string id="rosf_factory2_cache_descr">
+		<text>Parkour always was my hobby, Dimon. At least nobody will steal what belongs to me, I am sure.</text>
+	</string>
+	
+	<!--Swamp-->
+	
+	<string id="swa_doc_cache_name">
+		<text>Doc's goods</text>
+	</string>
+	<string id="swa_doc_cache_descr">
+		<text>Swamp Doctor prefers the old fashion way and keep his items in front of his eyes; as his mate you can take what you need.</text>
+	</string>
+	<string id="swa_stalker_cache_name">
+		<text>Stalkers' stash</text>
+	</string>
+	<string id="swa_stalker_cache_descr">
+		<text>These helicopters blow my mind! How we can leave here if they all want to see us dead?! At least I am not sure the military is brave enough to fight face to face, so I will hide my special items here.</text>
+	</string>
+	<string id="swa_bandit_cache_name">
+		<text>Barrel bonus</text>
+	</string>
+	<string id="swa_bandit_cache_descr">
+		<text>Somethings not right with this barrel bro... ah, of course: I wanted to put the head of my former employer here. Okay, let's use it for a different purpose.</text>
+	</string>
+	<string id="swa_random1_cache_name">
+		<text>Concrete blocks</text>
+	</string>
+	<string id="swa_random1_cache_descr">
+		<text>How do you trick a greedy bandit? Find an open space where he can get stuck in a bog and be killed by scary ghosts and then place your goods there!</text>
+	</string>
+	<string id="swa_random2_cache_name">
+		<text>Bridge cave</text>
+	</string>
+	<string id="swa_random2_cache_descr">
+		<text>This bridge was full of stalkers in the past. Somebody decided to put his loot there with the hopes of returning to it one day.</text>
+	</string>
+	<string id="swa_random3_cache_name">
+		<text>Abandoned tower</text>
+	</string>
+	<string id="swa_random3_cache_descr">
+		<text>Military campers had lots of medkits and equipment in an emergency case, but then they were ordered by central command to move away.</text>
+	</string>
+	<string id="swa_random4_cache_name">
+		<text>Gas supplies</text>
+	</string>
+	<string id="swa_random4_cache_descr">
+		<text>I will try to figure out where this pipe goes; let's hope not from Russia to Ukraine, you know... stolen gas, haha.</text>
+	</string>
+	
+	<!--Outskirts-->
+	
+  	<string id="out_bar_cache_name">
+		<text>Underground surgery</text>
+	</string>
+	<string id="out_bar_cache_descr">
+		<text>In case of trauma or bleeding, break this box.</text>
+	</string>
+	<string id="out_freedom_bar_cache_name">
+		<text>Stash in Freedom's bar</text>
+	</string>
+	<string id="out_freedom_bar_cache_descr">
+		<text>What's in the bar, should stay in the bar... at least it's heavily protected by Freedom guards.</text>
+	</string>
+	<string id="out_ivancov_cache_name">
+		<text>Ivancov's safe</text>
+	</string>
+	<string id="out_ivancov_cache_descr">
+		<text>Ivancov is quite an astute person, he always keeps his tools and equipment in a proper place.</text>
+	</string>
+	<string id="out_mono_cache_name">
+		<text>Mono stash</text>
+	</string>
+	<string id="out_mono_cache_descr">
+		<text>The was a rumor that some monolith group settled near the dam, of course they took some items to get rid of the Outskirts guests...</text>
+	</string>
+	<string id="out_random1_cache_name">
+		<text>Goods at the garbage</text>
+	</string>
+	<string id="out_random1_cache_descr">
+		<text>This Outskirts garbage is full of radioactive stuff, let's hide more valuable stuff here and return to Freedom camp.</text>
+	</string>
+	<string id="out_random2_cache_name">
+		<text>Trash can</text>
+	</string>
+	<string id="out_random2_cache_descr">
+		<text>Trash is always trash, some stalkers put their useless things which they couldn't carry anymore.</text>
+	</string>
+	<string id="out_random3_cache_name">
+		<text>Memorial star</text>
+	</string>
+	<string id="out_random3_cache_descr">
+		<text>Under the memorial star is written: "Sergey Geranovich. 1978-2012. Fought with honor and died in combat. Awarded the highest honor from his country - the USSR".</text>
+	</string>
+	<string id="out_random4_cache_name">
+		<text>Jacob's Ladder</text>
+	</string>
+	<string id="out_random4_cache_descr">
+		<text>Nah, better not hide things in wooden church again: anyone can get in there at night and take it. Let's be more smart this time...</text>
+	</string>
+	
+	<!--Lost Factory-->
+ 
+	<string id="lost_eco_cache_name">
+		<text>Bunker box</text>
+	</string>
+	<string id="lost_eco_cache_descr">
+		<text>Even scientists need a place to keep their personal stuff untouched, though they always have messy tables.</text>
+	</string>
+	<string id="lost_eco_yard_cache_name">
+		<text>Guard cache</text>
+	</string>
+	<string id="lost_eco_yard_cache_descr">
+		<text>Eco dummies, they always want to touch things which they shouldn't and use them in their experiments! Better hide my goods properly.</text>
+	</string>
+	<string id="lost_substation_cache_name">
+		<text>Substation trap</text>
+	</string>
+	<string id="lost_substation_cache_descr">
+		<text>These zombies creatures are everywhere! How stupid could I be to visit this area in first place... at least this substation is a safe area to rest until help arrives... or is it?</text>
+	</string>
+	<string id="lost_readings_cache_name">
+		<text>Scientist notes</text>
+	</string>
+	<string id="lost_readings_cache_descr">
+		<text>The whole situation is just horrible. I planned to do my research of these braindead humans in this area, but it all went wrong and now I have fatal injuries with no chance of escape. At least I can leave this journal of my lifetimes work here in the hopes that somebody will find it.</text>
+	</string>
+	<string id="lost_old_snork_cache_name">
+		<text>Buried safe</text>
+	</string>
+	<string id="lost_old_snork_cache_descr">
+		<text>"Brainnnnsssss" - really? I am too old for such things; better leave young snorks to deal with humans and I will try to grab something for myself...</text>
+	</string>
+	<string id="lost_lab_yard1_cache_name">
+		<text>Garages sneak peak</text>
+	</string>
+	<string id="lost_lab_yard1_cache_descr">
+		<text>Some stalker left his equipment near the garages, probably he will never return alive to retrieve it.</text>
+	</string>
+	<string id="lost_lab_yard2_cache_name">
+		<text>Yurik's backpack</text>
+	</string>
+	<string id="lost_lab_yard2_cache_descr">
+		<text>It's awful, I'm stuck here with my mate waiting for these terrible creatures to go away, but they are just... staying. Day... night... I don't know what to do; we plan to breakthrough this factory, I will leave this backpack if we ever need to return.</text>
+	</string>
+	<string id="lost_lab_yard3_cache_name">
+		<text>Death wagon</text>
+	</string>
+	<string id="lost_lab_yard3_cache_descr">
+		<text>Fall asleep my little babe... bears, monsters go away... close your eyes and close your ears... I don't want to see your tears...</text>
+	</string>
+	<string id="lost_lab_yard4_cache_name">
+		<text>Bunker's treasure</text>
+	</string>
+	<string id="lost_lab_yard4_cache_descr">
+		<text>Underground bunkers are the best places to hide anything you want. Same thought one curious Merc had before a snork ate him.</text>
+	</string>
+	<string id="lost_grave_cache_name">
+		<text>Grave of Stas</text>
+	</string>
+	<string id="lost_grave_cache_descr">
+		<text>Eulogy etched on the grave: "For my best mate, who supported me through my whole life and died from radiation poisoning. Rest in peace..."</text>
+	</string>
+	<string id="lost_swamp_cache_name">
+		<text>Swamp branch</text>
+	</string>
+	<string id="lost_swamp_cache_descr">
+		<text>Scavengers, they always look around the factory for hidden stashes... but they never planed to search in the hollow of a wooden branch. I need to be careful this time!</text>
+	</string>
+	<string id="lost_valve_cache_name">
+		<text>Valve cache</text>
+	</string>
+	<string id="lost_valve_cache_descr">
+		<text>It's a good place to hide something small and valuable, though the hole grid around you makes you think twice...</text>
+	</string>
+	<string id="lost_pipe_cache_name">
+		<text>Harvesting the ground</text>
+	</string>
+	<string id="lost_pipe_cache_descr">
+		<text>I always liked excavators when was a kid... you too buddy? Let's use this place for our belongings, I will go visit this young scientists at the bunker to get protection and we can move.</text>
+	</string>
+	<string id="lost_bus_cache_name">
+		<text>Lost bus</text>
+	</string>
+	<string id="lost_bus_cache_descr">
+		<text>Old soviet bus with equipment box inside it. Bandits sometime try to find anything useful here, but fail every time.</text>
+	</string>
+	<string id="lost_crane_cache_name">
+		<text>Smuggler's backpack</text>
+	</string>
+	<string id="lost_crane_cache_descr">
+		<text>It's not a joke: a crazy smuggler climbed to this elevator and put his stuff near the rusty engine, but who cares if you could get there easily? I wonder if there's air-freight inside...</text>
+	</string>
+	
+	<!--Forgotten-->
+	
+	<string id="forg_tower_rukzak_cache_name">
+		<text>Boiler cache</text>
+	</string>
+	<string id="forg_tower_rukzak_cache_descr">
+		<text>Some former mercenaries prefer shooting unlucky stalkers from a distance. This one decided to leave his past with his backpack full of equipment.</text>
+	</string>
+	<string id="forg_killer_bar_cache_name">
+		<text>Explosive materials</text>
+	</string>
+	<string id="forg_killer_bar_cache_descr">
+		<text>"Dangerous explosives, don't touch!" - written on the box at the Mercenaries' bar.</text>
+	</string>
+	<string id="forg_killer_tank_cache_name">
+		<text>Lighting values</text>
+	</string>
+	<string id="forg_killer_tank_cache_descr">
+		<text>So lots of electricity failures these days... we can't live like this in our own base. Here is one place you should check.</text>
+	</string>
+	<string id="forg_bandit_bunker_cache_name">
+		<text>Anomalous materials</text>
+	</string>
+	<string id="forg_bandit_bunker_cache_descr">
+		<text>You sure we should keep this uber-crap in such a place bro? It's too expensive to be in plain sight.</text>
+	</string>
+	<string id="forg_bandit_roof_box_cache_name">
+		<text>Village goodies</text>
+	</string>
+	<string id="forg_bandit_roof_box_cache_descr">
+		<text>That military guy was too drunk and couldn't see what I did to him. Hehe, let's keep it here for now in the village.</text>
+	</string>
+	<string id="forg_stalker_bricks_cache_name">
+		<text>Prison break</text>
+	</string>
+	<string id="forg_stalker_bricks_cache_descr">
+		<text>Some stranger decided to keep his stuff under the protection of bricks in a former prison. It was good idea at first, but he didn't know about you!</text>
+	</string>
+	<string id="forg_stalker_concrete_rukzak_cache_name">
+		<text>Blocked cache</text>
+	</string>
+	<string id="forg_stalker_concrete_rukzak_cache_descr">
+		<text>Let's keep it here, we can return after the blowout. You saw those creatures nearby, I don't think anybody will risk following us to these blocks.</text>
+	</string>
+	<string id="forg_electrical_box_cache_name">
+		<text>Under voltage stash</text>
+	</string>
+	<string id="forg_electrical_box_cache_descr">
+		<text>When dealing with high voltage, don't forget to turn off the power or you will be grilled like that stalker near the power station, at least his stuff remained.</text>
+	</string>
+	
+	<!-- stancia -->
+	
+	<string id="aes_carriage_rukzak_cache_name">
+		<text>Backpack on the train</text>
+	</string>
+	<string id="aes_carriage_rukzak_cache_descr">
+		<text>Threw my pack in an old carriage, hopefully will still be there when I get back...</text>
+	</string>
+	<string id="aes_choppa_door_cache_name">
+		<text>Possessions in the heli</text>
+	</string>
+	<string id="aes_choppa_door_cache_descr">
+		<text>Need to find food... must travel light... I'll leave my stuff here.</text>
+	</string>
+	<string id="aes_tree_cache_name">
+		<text>Backpack under the tree</text>
+	</string>
+	<string id="aes_tree_cache_descr">
+		<text>Hid some extra supplies here, I'll be back...</text>
+	</string>
+	<string id="aes_merc_box_cache_name">
+		<text>Container</text>
+	</string>
+	<string id="aes_merc_box_cache_descr">
+		<text>All obsolete weapons and ammunition to be placed here by order of the boss.</text>
+	</string>
+	<string id="aes_dolg_jeep_cache_name">
+		<text>Backpack in jeep</text>
+	</string>
+	<string id="aes_dolg_jeep_cache_descr">
+		<text>Found these babies out in the fields. If i can just get them out of here and sell them, I'll have enough to see my girl again...</text>
+	</string>
+	<string id="aes_mil_raiders_cache_name">
+		<text>Container</text>
+	</string>
+	<string id="aes_mil_raiders_cache_descr">
+		<text>Extra supplies if needed.</text>
+	</string>
+	<string id="aes_shelter_cache_name">
+		<text>Container under bed</text>
+	</string>
+	<string id="aes_shelter_cache_descr">
+		<text>Emergency supplies just in case. Do not touch! </text>
+	</string>
+	<string id="aes_dog_roof_cache_name">
+		<text>Backpack on roof</text>
+	</string>
+	<string id="aes_dog_roof_cache_descr">
+		<text>I'll throw my stuff on the roof, it's not like the dogs can get it...</text>
+	</string>
+	<string id="aes_tower_surprise_cache_name">
+		<text>Container on high</text>
+	</string>
+	<string id="aes_tower_surprise_cache_descr">
+		<text>We'll leave this here for now and come back later and pick the bastards off one by one, haha!</text>
+	</string>
+	<string id="aes_vent_cache_name">
+		<text>Mesh vent</text>
+	</string>
+	<string id="aes_vent_cache_descr">
+		<text>This looks like a good place to stash something.</text>
+	</string>
+	
+	<!-- country -->
+	
+	<string id="bcr_wc_cache_name">
+		<text>Leap of faith</text>
+	</string>
+	<string id="bcr_wc_cache_descr">
+		<text>Only the penitent man shall find me!</text>
+	</string>
+	<string id="bcr_pipe_cache_name">
+		<text>Pipe stash</text>
+	</string>
+	<string id="bcr_pipe_cache_descr">
+		<text>Looks a good temporary stash location.</text>
+	</string>
+	<string id="bcr_hatch_cache_name">
+		<text>Under the hatch</text>
+	</string>
+	<string id="bcr_hatch_cache_descr">
+		<text>Batten down the hatches, we won't lose this stash!</text>
+	</string>
+	<string id="bcr_bus_cache_name">
+		<text>Bus stash</text>
+	</string>
+	<string id="bcr_bus_cache_descr">
+		<text>I left a stash in that old bus. If you're short on supplies, take it.</text>
+	</string>
+	<string id="bcr_remote_rukzak_cache_name">
+		<text>Rucksack</text>
+	</string>
+	<string id="bcr_remote_rukzak_cache_descr">
+		<text>If someone finds this...</text>
+	</string>
+	<string id="bcr_bandit_attic_cache_name">
+		<text>Cash in the attic</text>
+	</string>
+	<string id="bcr_bandit_attic_cache_descr">
+		<text>My life savings should be safe up here... right?</text>
+	</string>
+	<string id="bcr_church_cache_name">
+		<text>Holy stash</text>
+	</string>
+	<string id="bcr_church_cache_descr">
+		<text>Who would dare steal my stuff from such a divine place!</text>
+	</string>
+	<string id="bcr_church_hard_cache_name">
+		<text>High and mighty stash</text>
+	</string>
+	<string id="bcr_church_hard_cache_descr">
+		<text>I guess there are low lives that would steal from a church, so I will place this up high.</text>
+	</string>
+	<string id="bcr_border_box_cache_name">
+		<text>Border box</text>
+	</string>
+	<string id="bcr_border_box_cache_descr">
+		<text>Box at the end of the line.</text>
+	</string>
+	
+	<!-- forest -->
+	
+	<string id="forest_safe_cache_name">
+		<text>Safe place</text>
+	</string>
+	<string id="forest_safe_cache_descr">
+		<text>I'll keep my stuff in the boss's safe, no-one goes in there...</text>
+	</string>
+	<string id="forest_car_trunk_cache_name">
+		<text>Car trunk</text>
+	</string>
+	<string id="forest_car_trunk_cache_descr">
+		<text>Damn car broke down. I'll leave my stuff here while I go for help.</text>
+	</string>
+	<string id="forest_desk_cupboard_cache_name">
+		<text>Desk contents</text>
+	</string>
+	<string id="forest_desk_cupboard_cache_descr">
+		<text>Note to self: move stuff from desk drawer.</text>
+	</string>
+	<string id="forest_barracks_box_cache_name">
+		<text>Community chest</text>
+	</string>
+	<string id="forest_barracks_box_cache_descr">
+		<text>All contents are property of the "Mine Bandits Inc."</text>
+	</string>
+	<string id="forest_village_storeroom_cache_name">
+		<text>Medical aid kit</text>
+	</string>
+	<string id="forest_village_storeroom_cache_descr">
+		<text>Please make note of items used in the register.</text>
+	</string>
+	<string id="forest_piano_roof_cache_name">
+		<text>Rucksack in the attic</text>
+	</string>
+	<string id="forest_piano_roof_cache_descr">
+		<text>I don't feel well at all. I'll stash my stuff in the attic until I recover.</text>
+	</string>
+	<string id="forest_barn_roof_cache_name">
+		<text>Box in the barn</text>
+	</string>
+	<string id="forest_barn_roof_cache_descr">
+		<text>This place freaks me out, I'll leave this up here while I take a look around...</text>
+	</string>
+	<string id="forest_anomalous_cache_name">
+		<text>Eye of the storm</text>
+	</string>
+	<string id="forest_anomalous_cache_descr">
+		<text>This place protected me from a blowout, so I will leave my stuff here for safe keeping.</text>
+	</string>
+</string_table>

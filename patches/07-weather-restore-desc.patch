@@ -11,7 +11,7 @@ index b8515d5025..a555eaa735 100644
  		});
  		return Keyframe != Keyframes.end() ? *Keyframe : nullptr;
  	};
-@@ -460,11 +460,62 @@ void CEnvironment::StopWFX	()
+@@ -460,10 +460,62 @@ void CEnvironment::StopWFX	()
  
  void CEnvironment::SetEnvDesc(const char* weather_section, CEnvDescriptor*& e)
  {
@@ -70,7 +70,7 @@ index b8515d5025..a555eaa735 100644
  		for (CEnvDescriptor* descriptor : descriptors) {
  			if (descriptor->m_identifier == weather_section) {
  				e = descriptor;
- 				e->on_device_create();
++				e->on_device_create();
  				return;
  			}
  		}
@@ -87,7 +87,7 @@ index 6ca33e4a68..7969b4fae5 100644
  
  class ENGINE_API		CEnvDescriptorMixer: public CEnvDescriptor{
 diff --git a/src/xrEngine/Environment_misc.cpp b/src/xrEngine/Environment_misc.cpp
-index 0b6eef0bd5..8e1c7009de 100644
+index 0b6eef0bd5..afcbbbe449 100644
 --- a/src/xrEngine/Environment_misc.cpp
 +++ b/src/xrEngine/Environment_misc.cpp
 @@ -369,8 +369,13 @@ void CEnvDescriptor::load	(CEnvironment& environment, CInifile& config, const ch
@@ -104,3 +104,12 @@ index 0b6eef0bd5..8e1c7009de 100644
  
  	Ivector3 tm				={0,0,0};
      [[maybe_unused]] const int result = sscanf(m_identifier.c_str(), "%d:%d:%d", &tm.x, &tm.y, &tm.z);
+@@ -685,6 +690,8 @@ void CEnvDescriptorMixer::lerp	(CEnvironment* Env, CEnvDescriptor& A, CEnvDescri
+ 		fog_density			+= Mdf.fog_density;
+ 		fog_density			*= modif_power;
+ 	}
++	if (EngineExternal().LostAlphaMode())
++		clamp(fog_density, 0.0f, 1.0f);
+ 
+ 	fog_distance			=	(fi*A.fog_distance + f*B.fog_distance) * psVisDistance;
+ 	fog_near				=	(1.0f - fog_density)*0.85f * fog_distance;

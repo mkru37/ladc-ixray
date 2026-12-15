@@ -25,7 +25,7 @@ index 5279edb342..68b5080f86 100644
  
  	//можно ли присоединять объекты такого типа
 diff --git a/src/xrGame/ActorCondition.cpp b/src/xrGame/ActorCondition.cpp
-index 268e5aad7b..d154c869b6 100644
+index 268e5aad7b..9edda76cd4 100644
 --- a/src/xrGame/ActorCondition.cpp
 +++ b/src/xrGame/ActorCondition.cpp
 @@ -170,7 +170,7 @@ void CActorCondition::LoadCondition(const char* entity_section)
@@ -37,6 +37,49 @@ index 268e5aad7b..d154c869b6 100644
  	clamp(Satiety.Critical, 0.0f, 1.0f);
  
  	Satiety.Variability			= pSettings->r_float(section,"satiety_v");
+@@ -1120,13 +1120,13 @@ void CActorCondition::DisableBoostParameters(const SBooster& B)
+ void CActorCondition::UpdateTutorialThresholds()
+ {
+ 	string256						cb_name;
+-	static float _cPowerThr			= pSettings->r_float("tutorial_conditions_thresholds","power");
+-	static float _cPowerMaxThr		= pSettings->r_float("tutorial_conditions_thresholds","max_power");
+-	static float _cBleeding			= pSettings->r_float("tutorial_conditions_thresholds","bleeding");
+-	static float _cSatiety			= pSettings->r_float("tutorial_conditions_thresholds","satiety");
+-	static float _cRadiation		= pSettings->r_float("tutorial_conditions_thresholds","radiation");
+-	static float _cWpnCondition		= pSettings->r_float("tutorial_conditions_thresholds","weapon_jammed");
+-	static float _cPsyHealthThr		= pSettings->r_float("tutorial_conditions_thresholds","psy_health");
++	static float _cPowerThr			= READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "power", -1.0f);
++	static float _cPowerMaxThr		= READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "max_power", -1.0f);
++	static float _cBleeding			= READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "bleeding", FLT_MAX);
++	static float _cSatiety			= READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "satiety", -1.0f);
++	static float _cRadiation		= READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "radiation", FLT_MAX);
++	static float _cWpnCondition		= READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "weapon_jammed", -1.0f);
++	static float _cPsyHealthThr		= READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "psy_health", -1.0f);
+ 
+ 
+ 
+@@ -1184,10 +1184,17 @@ void CActorCondition::UpdateTutorialThresholds()
+ 		}
+ 	}
+ 	
+-	if(!b){
+-		luabind::functor<const char*>			fl;
+-		R_ASSERT							(ai().script_engine().functor<const char*>(cb_name,fl));
+-		fl									();
++	if (!b)
++	{
++		luabind::functor<const char*> fl;
++		if (ai().script_engine().functor<const char*>(cb_name, fl))
++		{
++			fl();
++		}
++		else
++		{
++			Msg("! [ActorCondition] Tutorial threshold callback '%s' not found", cb_name);
++		}
+ 	}
+ }
+ 
 diff --git a/src/xrGame/AnomalyZone.cpp b/src/xrGame/AnomalyZone.cpp
 index 7dc8459a32..e39f75ad5b 100644
 --- a/src/xrGame/AnomalyZone.cpp
@@ -1310,10 +1353,53 @@ index d1abac1562..dd72b7f0c1 100644
  				// don't load this if using CoP system
  				continue;
 diff --git a/src/xrGame/script_game_object_inventory_owner.cpp b/src/xrGame/script_game_object_inventory_owner.cpp
-index cabacc7750..bcd5286a44 100644
+index cabacc7750..e18c9c3f60 100644
 --- a/src/xrGame/script_game_object_inventory_owner.cpp
 +++ b/src/xrGame/script_game_object_inventory_owner.cpp
-@@ -1519,7 +1519,12 @@ CScriptGameObject* CScriptGameObject::item_in_slot(u32 slot_id) const
+@@ -953,25 +953,36 @@ const char* CScriptGameObject::sound_voice_prefix() const
+ }
+ 
+ #include "GametaskManager.h"
+-ETaskState CScriptGameObject::GetGameTaskState	(const char* task_id, u16 objective_id)
++int CScriptGameObject::GetGameTaskState	(const char* task_id, u16 objective_id)
+ {
++	auto to_script_state = [](ETaskState state) -> int
++	{
++		if (state == eTaskStateDummy && EngineExternal().LostAlphaMode())
++			return -1;
++		return static_cast<int>(state);
++	};
++
+ 	shared_str shared_name = task_id;
+ 	CGameTask* t = Level().GameTaskManager()->HasGameTask(shared_name, true);
+ 
+ 	if(nullptr==t) 
+-		return eTaskStateDummy;
++		return to_script_state(eTaskStateDummy);
+ 	if (objective_id >= t->GetObjectivesCount())
+ 	{
+ 		ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeError, "wrong objective num", task_id);
+-		return eTaskStateDummy;
++		return to_script_state(eTaskStateDummy);
+ 	}
+-	return t->ObjectiveState(objective_id);
++	return to_script_state(t->ObjectiveState(objective_id));
+ }
+ 
+-void CScriptGameObject::SetGameTaskState	(ETaskState state, const char* task_id, u16 objective_id)
++void CScriptGameObject::SetGameTaskState	(int state, const char* task_id, u16 objective_id)
+ {
++	ETaskState mapped_state = static_cast<ETaskState>(state);
++	if (state == -1 && EngineExternal().LostAlphaMode())
++		mapped_state = eTaskStateDummy;
++
+ 	shared_str shared_name	= task_id;
+-	Level().GameTaskManager()->SetTaskState(shared_name, state, objective_id);
++	Level().GameTaskManager()->SetTaskState(shared_name, mapped_state, objective_id);
+ }
+ 
+ void CScriptGameObject::SwitchToTrade()
+@@ -1519,7 +1530,12 @@ CScriptGameObject* CScriptGameObject::item_in_slot(u32 slot_id) const
  {
  	if (CInventoryOwner* inventory_owner = object().cast_inventory_owner())
  	{
@@ -1327,7 +1413,7 @@ index cabacc7750..bcd5286a44 100644
  		return result != nullptr ? result->object().lua_game_object() : 0;
  	}
  
-@@ -1558,7 +1563,12 @@ u32	CScriptGameObject::active_slot()
+@@ -1558,7 +1574,12 @@ u32	CScriptGameObject::active_slot()
  {
  	if (CInventoryOwner* inventory_owner = object().cast_inventory_owner())
  	{
@@ -1341,7 +1427,7 @@ index cabacc7750..bcd5286a44 100644
  	}
  
  	ai().script_engine().script_log(ScriptStorage::eLuaMessageTypeError, "CInventoryOwner : cannot access class member active_slot!");
-@@ -1569,7 +1579,12 @@ void CScriptGameObject::activate_slot(u32 slot_id)
+@@ -1569,7 +1590,12 @@ void CScriptGameObject::activate_slot(u32 slot_id)
  {
  	if (CInventoryOwner* inventory_owner = object().cast_inventory_owner())
  	{

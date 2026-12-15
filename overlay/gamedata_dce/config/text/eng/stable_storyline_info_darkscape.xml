@@ -1,0 +1,35 @@
+	<string id="reach_tunnel_text">
+		<text>The Monolith base was ambushed by the military, so I had to take a Niva and get the hell out of there. Gusarov said there are a mine at Darkscape where I can hide from the helicopter, thus I need to get there as soon as possible.</text>
+	</string>
+	
+	<string id="reach_mines_text">
+		<text>I've got to the tunnel, and now need to find the mine entrance.</text>
+	</string>
+	
+	<string id="go_deeper_text">
+		<text>The entrance is found; now it's essential to move deeper... unless I want to live here forever.</text>
+	</string>
+
+	<string id="borov_docs_text">
+		<text>These Sin creeps knocked me out! Now they want to play nice and are asking me to get some important documents from Borov - the leader of the bandits. Now I need to get outside, reach Dark Valley, happen to steal the documents right from his crib, and bring them to Veles.</text>
+	</string>
+	
+	<string id="find_sin_documents_text">
+		<text>This Veles fellow asked me to find some documents in Lab X-14, which is located under the metallurgical plant. I'm not sure if it'll help me to find Strelok, but still decided to help.</text>
+	</string>
+	
+	<string id="leader_get_art_text">
+		<text>Veles, the Sin leader, has agreed to exchange the disc for the "Moonlight" artifact. I might should've clapped him... but let's try to handle this the peaceful way.</text>
+	</string>
+	
+	<string id="find_disc_text">
+		<text>Well, I just need to find the disc and return it to Comrade General now.</text>
+	</string>
+	
+	<string id="return_to_veronin_text">
+		<text>The disc is secured; now I need to bring all this stuff to Comrade General - he'll be pleased for sure!</text>
+	</string>
+	
+	<string id="leave_mines_text">
+		<text>I need to leave the mine prior to dealing with the task.</text>
+	</string>
