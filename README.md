@@ -2,25 +2,26 @@
 
 **A native port of S.T.A.L.K.E.R.: Lost Alpha Developer's Cut (1.4007) to the modern, 64-bit IX-Ray Engine (DirectX 11).**
 
-*High performance (x64, multi-threaded prefetch), native support for `.db*` archives and `all.spawn` v121, authentic LA DC post-processing, and dozens of engine and storyline fixes.*
+*High performance (x64, multi-threaded prefetch), native support for `.db*` archives and `all.spawn` v121, authentic LA DC post-processing, and numerous engine fixes.*
 
 ## 📖 About the Project
 
-**LostAlphaIX** is an open-source project porting **S.T.A.L.K.E.R.: Lost Alpha Developer's Cut 1.4007** onto the modern 64-bit **IX-Ray** engine. Instead of repacking gigabytes of game assets, this port introduces native support for Lost Alpha data formats directly in the C++ engine source code alongside a lightweight *overlay* (configs, shaders, and LuaJIT 2.1 scripts).
+**LostAlphaIX** is an open-source hobby project porting **S.T.A.L.K.E.R.: Lost Alpha Developer's Cut 1.4007** onto the modern 64-bit **IX-Ray** engine. Instead of repacking gigabytes of game assets, this port introduces native support for Lost Alpha data formats directly in the C++ engine source code alongside a lightweight *overlay* (configs, shaders, and modified LuaJIT 2.1 scripts).
 
-> **⚠️ Zero-Assets Policy:** This repository **does not contain** any original copyrighted assets from *Lost Alpha DC* (textures, models, sounds, levels, or original `.db*` archives). A clean, legal installation of **Lost Alpha DC 1.4007** is required to play.
+The goal is also to support **Lost Alpha DC Extended (1.4008)** — the compiled Release files are designed to work across both **1.4007** and **1.4008**.
+
+> **Note:** This repository contains only the C++ engine patches and the minimal script/config overlay needed for compatibility — you need an existing installation of Lost Alpha DC to play. This is a personal hobby project developed in my free time; updates and fixes happen at my own pace.
 
 ## ✨ Key Features & Improvements
 
 * 🚀 **x64 Architecture & DirectX 11:** Massive framerate (FPS) boost, elimination of the 4 GB RAM limit (no more `Out of Memory` crashes), and modern graphics features (DLSS, GTAO, enhanced shadows and lighting).
 
-* 📦 **Native LA DC Data Loading:** The engine natively mounts `.db*` archives from `gamedata\` and directly parses `all.spawn` (`m_wVersion=121`, `alife_version=8`) as well as the `CStoreHouse` (`0x0006`) save format.
+* 📦 **Native LA DC Data Loading:** The engine natively mounts `.db*` archives from `gamedata\` and directly parses `all.spawn` as well as the LADC save format.
 
-* 🎨 **Authentic Lost Alpha Visuals:** Faithful restoration of the LA DC rendering pipeline (`USE_LA_FILMIC_TONEMAP = 1`, `LostAlphaTechnicolorPass`), original sun flares, terrain detail textures (`textures_associations`), and dedicated quality presets.
+* 🎨 **Authentic Lost Alpha Visuals:** Faithful restoration of the LA DC rendering pipeline, original sun flares, terrain detail textures, and dedicated quality presets.
 
-* 🧩 **Lua Compatibility Layer (`LostAlphaLuaLayer`):** Over 50 C++ $\rightarrow$ Lua methods exposed for LA DC scripts (including `CMountedTurret` support, PDA downloads & skills, patrols, trading, and a *case-insensitive* `script_engine`).
+* 🧩 **Lua Compatibility Layer (`LostAlphaLuaLayer`):** Over 50 C++ Lua methods exposed for LA DC scripts.
 
-* 🚗 **Full Vehicle & Inventory Support:** Fixed vehicle entry, trunks, cross-level driving transitions, LA DC inventory slots (2 primary weapon slots + pistol, NVG, anomaly detectors), and resolved NPC doorway deadlocks.
 
 ## 🛠️ Installation & Patching Guide
 
@@ -28,31 +29,28 @@ You can run the port in two ways: using the pre-built **Release package** (for p
 
 ### Method A: Quick Installation for Players (Release Package)
 
-1. **Install the Base Game:** Prepare a clean installation of **Lost Alpha DC 1.4007** (e.g., `C:\Games\LostAlphaDC`). Make sure no other mods are installed.
+1. **Prepare the Base Game:** Have a clean installation of **Lost Alpha DC 1.4007** or **DC Extended 1.4008** ready (e.g., `C:\Games\LostAlphaDC`). Make sure no other third-party mods are installed.
 
 2. **Download the Release:** Grab the latest `LostAlphaIX_<version>.zip` archive from the [Releases](../../releases) tab (contains compiled x64 IX-Ray binaries and the `overlay` files).
 
 3. **Clean Up Old Binaries:** Back up or delete the original `bins` folder inside your Lost Alpha DC directory to avoid conflicts with legacy 32-bit libraries.
 
-4. **Copy Port Files:** Extract the contents of the release archive directly into your **Lost Alpha DC 1.4007** root directory, overwriting files when prompted.
+4. **Copy Port Files:** Extract the contents of the release archive directly into your Lost Alpha DC root directory, overwriting files when prompted.
 
 5. **Launch the Game:** Start the game via `xrEngine.exe` inside the new `bins` folder (or use the included shortcut/batch file).
 
-   > *Note: Save files from the original 32-bit version (1.4007) are not compatible — starting a **New Game** is required.*
+   > *Note: Save files from the original 32-bit engine are not compatible — starting a **New Game** is required.*
 
 ### Method B: Building from Source & Applying Patches to IX-Ray (For Developers)
 
-If you want to compile the IX-Ray Engine with our Lost Alpha DC patches yourself:
+If you want to compile the IX-Ray Engine with the Lost Alpha DC patches yourself:
 
 #### Prerequisites
 
 * **Visual Studio 2022** (with *Desktop development with C++*, MSVC v143+)
-
 * **CMake 3.24+** and **Git**
-
 * **Python 3.10+** (for build and packaging scripts)
-
-* A clean copy of **Lost Alpha DC 1.4007**
+* A clean copy of **Lost Alpha DC 1.4007** (or **DC Extended 1.4008**)
 
 #### Step 1: Clone the Repositories
 
@@ -68,25 +66,12 @@ git -C _work/engine/ixray-1.6-stcop checkout f2e4912195
 
 #### Step 2: Apply Modular C++ Patches
 
-All engine modifications are organized into logical modules inside `patches/` and listed in `patches/series`:
-
-```bash
-cd _work/engine/ixray-1.6-stcop
-git apply --whitespace=nowarn ../../../patches/01-core-vfs-mode.patch
-git apply --whitespace=nowarn ../../../patches/02-alife-spawn-v121.patch
-git apply --whitespace=nowarn ../../../patches/03-lua-compat-layer.patch
-git apply --whitespace=nowarn ../../../patches/04-gameplay-entities.patch
-git apply --whitespace=nowarn ../../../patches/05-ui-legacy-la.patch
-git apply --whitespace=nowarn ../../../patches/06-render-and-prefetch.patch
-# Apply all remaining patches listed in patches/series in order
-```
-
-*(Alternatively, in Git Bash / MSYS2 / Linux you can loop through `patches/series`:)*
+Apply all patches listed in `patches/series` in order inside `_work/engine/ixray-1.6-stcop`:
 
 ```bash
 while IFS= read -r patch; do
   [[ -z "$patch" || "$patch" =~ ^# ]] && continue
-  git -C _work/engine/ixray-1.6-stcop apply "../../../patches/$patch"
+  git -C _work/engine/ixray-1.6-stcop apply --whitespace=nowarn "../../../patches/$patch"
 done < patches/series
 ```
 
@@ -107,31 +92,28 @@ Run the packaging script in `tools/` to bundle the compiled `.exe`/`.dll` binari
 python tools/build_release.py
 ```
 
-The ready-to-use package will be generated in `dist/LostAlphaIX/`. Copy its contents into your clean **Lost Alpha DC 1.4007** directory.
+The ready-to-use package will be generated in `dist/LostAlphaIX/`. Copy its contents into your Lost Alpha DC directory.
 
 ## 🗂️ C++ Patch Architecture (`patches/`)
 
-Engine modifications are maintained as a clean, modular patch series:
+Engine modifications are maintained as a series of modular `.patch` files applied on top of IX-Ray and tracked via `patches/series`. 
 
-| Patch Module | Scope of Changes in IX-Ray Engine |
-| :--- | :--- |
-| `01-core-vfs-mode.patch` | `EnableLostAlphaMode` flag, mounting `.db*` archives in `gamedata\`, XML parser, and `.sav` handling. |
-| `02-alife-spawn-v121.patch` | Binary `all.spawn` v121 support (`UPDATE_Read`), `CStoreHouse` (`0x0006`), object factory, and XML supplies. |
-| `03-lua-compat-layer.patch` | `LostAlphaLuaLayer` (50+ API methods), *case-insensitive* LuaJIT, `alife():create(sid)`, `.ReturnReverse` in dialogs. |
-| `04-gameplay-entities.patch` | LA DC slot system (0/1-based, NVG, boneless helmets), detectors, artefacts, PKM turrets, vehicle physics & trunks. |
-| `05-ui-legacy-la.patch` | `*_3_16.xml` UI fallbacks, `<dragdrop_*>` inventory grids, `weapon_rank`, scope textures, and save list UI. |
-| `06-render-and-prefetch.patch` | Loading `textures_associations/specifications.ltx`, DX11 environment rendering, model and particle prefetching. |
+The patches are grouped and named by their scope and purpose:
+* **`01`–`06` (Core Port Foundations):** Core Lost Alpha mode activation, `.db*` archive mounting, binary `all.spawn` v121 & save format parsing, the `LostAlphaLuaLayer` compatibility API, LA DC inventory/entity/vehicle logic, legacy UI fallbacks, and DX11 rendering/prefetch adjustments.
+* **`fix-*`:** Engine and gameplay bugfixes discovered during playtesting (e.g., crash fixes, quest/script edge cases, physics, and UI glitches).
+* **`qol-*`:** Quality-of-Life improvements and minor engine enhancements.
 
-## 📊 Project Status (Phase 5: Storyline Playtesting)
+## 📊 Project Status & Playtesting
 
-Core engine, renderer, and script integration (Phases 0–4) are complete. The project is currently in **Phase 5 (Storyline Playtesting & QA Loop)**.
+Parallel playtesting is currently underway for both **Lost Alpha DC 1.4007** and **Lost Alpha DC Extended 1.4008**:
+* **LA DC 1.4007:** Fairly stable, with numerous storyline and engine issues already resolved.
+* **LA DC Extended 1.4008:** Work in progress — playable, though still not fully stabilized compared to 1.4007.
 
-* ✅ **Verified & Fixed (30+ QA issues):** Working optical scopes, Agroprom Underground (Karlik, Ratcatcher), Dark Valley (SwampBeast, vehicles), Dead City (helicopter & cell escape), Lab X-16/X-18 computers and PDA downloads, night vision goggles, save/load/keybinding menus, cross-level vehicle transitions, and NPC doorway collision handling.
+Since I am currently the sole playtester, any help with testing, bug reports, logs, and save files is greatly appreciated! 
 
-* 🔄 **In Progress:** Playtesting late-game storyline quests through Freeplay, along with minor UI polish in the Options menu.
+👉 **Join the project Discord:** https://discord.gg/gPeA7KVve
 
 ## 🤝 Credits & Acknowledgments
 
 * [**IX-Ray Team**](https://github.com/ixray-team/ixray-1.6-stcop) — for developing the modern 64-bit engine for the S.T.A.L.K.E.R. series.
-
 * **Dezowave** — for creating *S.T.A.L.K.E.R.: Lost Alpha Developer's Cut*.
