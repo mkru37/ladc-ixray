@@ -127,6 +127,45 @@ jobs:
             dist/${{ env.ARCHIVE_NAME }}
             dist/${{ env.ARCHIVE_NAME }}.sha256
 
+      - name: Prepare GitHub Release notes from CHANGELOG.md
+        if: env.CREATE_RELEASE == 'true'
+        run: |
+          $tag = $env:RELEASE_TAG
+          $changelogPath = "CHANGELOG.md"
+          $notes = ""
+
+          if (Test-Path $changelogPath) {
+            $content = Get-Content -Path $changelogPath -Raw
+            $escapedTag = [regex]::Escape($tag)
+            $m = [regex]::Match($content, "(?ms)^## \[$escapedTag\][^\r\n]*\r?\n(.*?)(?=^## \[|\z)")
+            if (-not $m.Success) {
+              $m = [regex]::Match($content, "(?ms)^## \[Unreleased\][^\r\n]*\r?\n(.*?)(?=^## \[|\z)")
+            }
+            if ($m.Success) {
+              $notes = $m.Groups[1].Value.Trim()
+            }
+          }
+
+          $body = @()
+          $body += "## LostAlphaIX $tag (Windows x64)"
+          $body += ""
+          if ($notes) {
+            $body += "### What's Changed"
+            $body += $notes
+            $body += ""
+          }
+          $body += "### Quick Installation"
+          $body += "1. Prepare a clean installation of **S.T.A.L.K.E.R.: Lost Alpha DC 1.4007** (or **LA DC Extended 1.4008**)."
+          $body += "2. Back up or delete the original ``bins`` folder in your Lost Alpha DC directory to avoid conflicts with legacy 32-bit DLLs."
+          $body += "3. Download **``$($env:ARCHIVE_NAME)``** below and extract **all files** directly into your Lost Alpha DC root directory, overwriting existing files when prompted."
+          $body += "4. Launch the game via **``Play_LostAlpha_IXRay.bat``** (or ``bins\xrEngine.exe -r4``)."
+          $body += "5. Start a **New Game** (saves from the original 32-bit engine are not compatible)."
+          $body += ""
+          $body += "> **Zero-Assets Policy:** This archive contains only compiled x64 IX-Ray engine binaries, open-source IX-Ray runtime shaders/fonts/configs, and the LostAlphaIX overlay. Zero original Lost Alpha DC game assets are included."
+
+          New-Item -ItemType Directory -Path "dist" -Force | Out-Null
+          Set-Content -Path "dist/release_notes.md" -Value ($body -join "`n") -Encoding utf8
+
       - name: Create GitHub Release
         if: env.CREATE_RELEASE == 'true'
         uses: softprops/action-gh-release@v2
@@ -134,18 +173,8 @@ jobs:
           tag_name: ${{ env.RELEASE_TAG }}
           name: LostAlphaIX ${{ env.RELEASE_TAG }}
           prerelease: ${{ env.IS_PRERELEASE == 'true' }}
-          generate_release_notes: true
-          body: |
-            ## LostAlphaIX ${{ env.RELEASE_TAG }} (Windows x64)
-
-            ### Quick Installation
-            1. Prepare a clean installation of **S.T.A.L.K.E.R.: Lost Alpha DC 1.4007**.
-            2. Back up or delete the original `bins` folder in your Lost Alpha DC directory to avoid conflicts with legacy 32-bit DLLs.
-            3. Download **`${{ env.ARCHIVE_NAME }}`** below and extract **all files** directly into your Lost Alpha DC 1.4007 root directory, overwriting existing files when prompted.
-            4. Launch the game via **`Play_LostAlpha_IXRay.bat`** (or `bins\xrEngine.exe -r4`).
-            5. Start a **New Game** (saves from the original 32-bit 1.4007 engine are not compatible).
-
-            > **Zero-Assets Policy:** This archive contains only compiled x64 IX-Ray engine binaries, open-source IX-Ray runtime shaders/fonts/configs, and the LostAlphaIX overlay. Zero original Lost Alpha DC game assets are included.
+          generate_release_notes: false
+          body_path: dist/release_notes.md
           files: |
             dist/${{ env.ARCHIVE_NAME }}
             dist/${{ env.ARCHIVE_NAME }}.sha256
