@@ -1,3 +1,43 @@
+diff --git a/src/Layers/xrRender/Light_DB.cpp b/src/Layers/xrRender/Light_DB.cpp
+index fc4623a21a..65ce4f1e96 100644
+--- a/src/Layers/xrRender/Light_DB.cpp
++++ b/src/Layers/xrRender/Light_DB.cpp
+@@ -282,10 +282,32 @@ void			CLight_DB::Update			()
+ 		sun_adapted->set_color		(E.sun_color.x*ps_r2_sun_lumscale,E.sun_color.y*ps_r2_sun_lumscale,E.sun_color.z*ps_r2_sun_lumscale);
+ 		sun_adapted->set_range		(600.f	);
+ 		
+-		if (!::Render->is_sun_static() && !EngineExternal().ShadowOfChernobylMode())
++		if (!::Render->is_sun_static() && (!EngineExternal().ShadowOfChernobylMode() || EngineExternal().LostAlphaMode()))
+ 		{
+-			sun_adapted->set_rotation(OD, _sun_original->right);
+-			sun_adapted->set_position (OP);
++			Fvector sun_shadow_dir = OD;
++			if (EngineExternal().LostAlphaMode())
++			{
++				constexpr float min_sun_y = -0.18f; // ~10.4 deg minimum elevation to avoid extreme horizon shadow stretching
++				if (sun_shadow_dir.y > min_sun_y)
++				{
++					const float horiz_sq = sun_shadow_dir.x * sun_shadow_dir.x + sun_shadow_dir.z * sun_shadow_dir.z;
++					if (horiz_sq > EPS_S)
++					{
++						const float horiz_scale = _sqrt((1.f - min_sun_y * min_sun_y) / horiz_sq);
++						sun_shadow_dir.x *= horiz_scale;
++						sun_shadow_dir.z *= horiz_scale;
++						sun_shadow_dir.y = min_sun_y;
++					}
++					else
++					{
++						sun_shadow_dir.set(0.f, -1.f, 0.f);
++					}
++				}
++			}
++			Fvector sun_shadow_pos;
++			sun_shadow_pos.mad(Device.vCameraPosition, sun_shadow_dir, -500.f);
++			sun_adapted->set_rotation(sun_shadow_dir, _sun_original->right);
++			sun_adapted->set_position(sun_shadow_pos);
+ 		}
+ 	}
+ 
 diff --git a/src/Layers/xrRender/ModelPool.cpp b/src/Layers/xrRender/ModelPool.cpp
 index 0dc8cecca4..c6cbfc0af4 100644
 --- a/src/Layers/xrRender/ModelPool.cpp
@@ -53,6 +93,38 @@ index 0dc8cecca4..c6cbfc0af4 100644
  	}
  }
  
+diff --git a/src/Layers/xrRender/R_sun.cpp b/src/Layers/xrRender/R_sun.cpp
+index d329d0d467..47b0474cc7 100644
+--- a/src/Layers/xrRender/R_sun.cpp
++++ b/src/Layers/xrRender/R_sun.cpp
+@@ -301,13 +301,25 @@ void CRender::render_sun_cascades()
+ 		SunUpdatedMask = 0;
+ 		for (u32 Index = 0; Index < m_sun_cascades.size(); ++Index)
+ 		{
+-			if (ShouldRenderAll || !m_sun_cascades[Index].IsValid || Index == NextSunCascade)
++			// Always refresh cascade 0 (near player & characters) every frame so dynamic character shadows stay smooth.
++			if (ShouldRenderAll || !m_sun_cascades[Index].IsValid || Index == 0 || Index == NextSunCascade)
+ 			{
+ 				render_sun_cascade(Index);
+ 				SunUpdatedMask |= 1u << Index;
+ 			}
+ 		}
+-		NextSunCascade = ShouldRenderAll ? 0 : (NextSunCascade + 1) % static_cast<u32>(m_sun_cascades.size());
++		if (ShouldRenderAll)
++		{
++			NextSunCascade = m_sun_cascades.size() > 1 ? 1 : 0;
++		}
++		else if (m_sun_cascades.size() > 1)
++		{
++			NextSunCascade = (NextSunCascade + 1) % static_cast<u32>(m_sun_cascades.size());
++			if (NextSunCascade == 0)
++			{
++				NextSunCascade = 1;
++			}
++		}
+ 		IsSunCacheInitialized = true;
+ 		LastSunUpdateFrame = Device.dwFrame;
+ 		LastSunCameraPosition = Device.vCameraPosition;
 diff --git a/src/Layers/xrRender/TextureDescrManager.cpp b/src/Layers/xrRender/TextureDescrManager.cpp
 index 3a504b0f4a..f0f3b50f6d 100644
 --- a/src/Layers/xrRender/TextureDescrManager.cpp
@@ -197,47 +269,64 @@ index 311cf6e03d..0c7b63457b 100644
  	{
  		IRHISurface* E1 = mixRen.sky_r_textures[1].second->surface_get();
  		tsky1->surface_set(E1);
-diff --git a/src/xrEngine/Environment.cpp b/src/xrEngine/Environment.cpp
-index b8515d5025..92da212ad4 100644
---- a/src/xrEngine/Environment.cpp
-+++ b/src/xrEngine/Environment.cpp
-@@ -464,6 +464,7 @@ void CEnvironment::SetEnvDesc(const char* weather_section, CEnvDescriptor*& e)
- 		for (CEnvDescriptor* descriptor : descriptors) {
- 			if (descriptor->m_identifier == weather_section) {
- 				e = descriptor;
-+				e->on_device_create();
- 				return;
- 			}
- 		}
-diff --git a/src/xrEngine/IGame_ObjectPool.cpp b/src/xrEngine/IGame_ObjectPool.cpp
-index 0ba355ba8c..6c08656892 100644
---- a/src/xrEngine/IGame_ObjectPool.cpp
-+++ b/src/xrEngine/IGame_ObjectPool.cpp
-@@ -22,15 +22,23 @@ void IGame_ObjectPool::prefetch()
- 	xr_string section = "prefetch_objects_";
- 	section += g_pGamePersistent->m_game_params.m_game_type;
+diff --git a/src/xrRHI/D3D11/Device.cpp b/src/xrRHI/D3D11/Device.cpp
+index be524d759e..f815e09b55 100644
+--- a/src/xrRHI/D3D11/Device.cpp
++++ b/src/xrRHI/D3D11/Device.cpp
+@@ -52,7 +52,7 @@ namespace SwapChainSetup
+ 		Desc.SampleDesc.Quality = 0;
+ 		Desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+ 		Desc.OutputWindow = Window;
+-		Desc.Windowed = !psDeviceFlags.is(rsFullscreen);
++		Desc.Windowed = TRUE;
+ 		Desc.Flags = Flags;
  
--	// Workaround for SoC sections
-+	// Workaround for SoC / Lost Alpha sections
- 	if (!pSettings->section_exist(section.c_str()))
- 	{
--		if (section.compare("prefetch_objects_dm"))
-+		if (section.compare("prefetch_objects_dm") == 0)
- 			section = "prefetch_objects_deathmatch";
--		if (section.compare("prefetch_objects_tdm"))
-+		else if (section.compare("prefetch_objects_tdm") == 0)
- 			section = "prefetch_objects_teamdeathmatch";
--		if (section.compare("prefetch_objects_ah"))
-+		else if (section.compare("prefetch_objects_ah") == 0)
- 			section = "prefetch_objects_artefacthunt";
-+		else if (pSettings->section_exist("prefetch_objects"))
-+			section = "prefetch_objects";
-+	}
-+
-+	if (!pSettings->section_exist(section.c_str()))
-+	{
-+		Msg("~ Prefetch section [%s] not found, skipping object prefetch", section.c_str());
-+		return;
+ 		Desc.BufferCount = FlipModel ? 2 : 1;
+@@ -479,6 +479,16 @@ bool InternalDevice11::CreateD3D11()
+ 		}
  	}
  
- 	CInifile::Sect const& sect = pSettings->r_section(section.c_str());
++	if (HWSwapchain != nullptr)
++	{
++		IDXGIFactory* Factory = nullptr;
++		if (SUCCEEDED(((IDXGISwapChain*)HWSwapchain)->GetParent(__uuidof(IDXGIFactory), (void**)&Factory)) && Factory)
++		{
++			Factory->MakeWindowAssociation(hwnd, DXGI_MWA_NO_ALT_ENTER);
++			Factory->Release();
++		}
++	}
++
+ 	if (!UpdateBuffersD3D11())
+ 	{
+ 		return false;
+@@ -532,10 +542,14 @@ void InternalDevice11::ResizeBuffers(u32 Width, u32 Height)
+ 	Desc.RefreshRate.Numerator = 0;
+ 	Desc.RefreshRate.Denominator = 0;
+ 
+-	HRESULT R = ((IDXGISwapChain*)HWSwapchain)->ResizeTarget(&Desc);
+-	R_CHK(R);
++	BOOL Fullscreen = FALSE;
++	if (SUCCEEDED(((IDXGISwapChain*)HWSwapchain)->GetFullscreenState(&Fullscreen, nullptr)) && Fullscreen)
++	{
++		HRESULT R = ((IDXGISwapChain*)HWSwapchain)->ResizeTarget(&Desc);
++		R_CHK(R);
++	}
+ 
+-	R = ((IDXGISwapChain*)HWSwapchain)->ResizeBuffers(0, Width, Height, DXGI_FORMAT_UNKNOWN, SwapChainFlags);
++	HRESULT R = ((IDXGISwapChain*)HWSwapchain)->ResizeBuffers(0, Width, Height, DXGI_FORMAT_UNKNOWN, SwapChainFlags);
+ 	R_CHK(R);
+ 
+ 	UpdateBuffersD3D11();
+diff --git a/src/xrRHI/RHI.cpp b/src/xrRHI/RHI.cpp
+index 0de73cf7b9..86bcf2dcfb 100644
+--- a/src/xrRHI/RHI.cpp
++++ b/src/xrRHI/RHI.cpp
+@@ -22,7 +22,7 @@
+ #include "Private/RHIRenderViewManager.h"
+ 
+ RHI_API u32 psCurrentVidMode[2] = { 1024,768 };
+-RHI_API Flags32 psDeviceFlags = { rsDetails | mtPhysics | mtSound | mtNetwork | rsDrawStatic | rsDrawDynamic | rsDeviceActive | mtParticles };
++RHI_API Flags32 psDeviceFlags = { rsFullscreen | rsDetails | mtPhysics | mtSound | mtNetwork | rsDrawStatic | rsDrawDynamic | rsDeviceActive | mtParticles };
+ RHI_API Ivector2 HalfTarget = { 0, 0 };
+ RHI_API void* g_pAnnotation = nullptr;
+ RHI_API CRHI* GRHI = nullptr;

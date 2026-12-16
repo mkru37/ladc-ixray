@@ -1,0 +1,3015 @@
+diff --git a/src/xrGame/Actor.cpp b/src/xrGame/Actor.cpp
+index 5279edb342..68b5080f86 100644
+--- a/src/xrGame/Actor.cpp
++++ b/src/xrGame/Actor.cpp
+@@ -1081,6 +1081,12 @@ float CActor::CalcHitDamage(SHit* pHDS)
+ 			m_fHealthLost = hit_power * actorCondition.m_fHealthHitPart * actorCondition.m_fHitBoneScale;
+ 			break;
+ 		case ALife::eHitTypeChemicalBurn:
++			if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode])
++			{
++				hit_power *= actorCondition.GetHitImmunity(pHDS->hit_type);
++				m_fHealthLost = hit_power * actorCondition.m_fHealthHitPart * 0.5f;
++				break;
++			}
+ 			if (IsShadowOfChernobylBalance)
+ 			{
+ 				break;
+@@ -3725,7 +3731,7 @@ bool CActor::can_attach(const CInventoryItem* inventory_item) const
+ {
+ 	PIItem inv_item = const_cast<PIItem>(inventory_item);
+ 	const CAttachableItem* item = inv_item != nullptr ? inv_item->cast_attachable_item() : nullptr;
+-	if (!item || !item->can_be_attached())
++	if (!item || !item->can_be_attached() || !item->bone_name().size())
+ 		return false;
+ 
+ 	//можно ли присоединять объекты такого типа
+diff --git a/src/xrGame/ActorAnimation.cpp b/src/xrGame/ActorAnimation.cpp
+index 7fcdf81b83..1244360c5f 100644
+--- a/src/xrGame/ActorAnimation.cpp
++++ b/src/xrGame/ActorAnimation.cpp
+@@ -290,10 +290,34 @@ SVehicleAnimCollection::SVehicleAnimCollection()
+ 
+ void SVehicleAnimCollection::Create(IKinematicsAnimated* V,u16 num)
+ {
++	string128 buf;
+ 	steer_left = V->ID_Cycle_Safe("steering_torso_ls");
++	if (!steer_left.valid())
++	{
++		xr_sprintf(buf, "steering_idle_%u_ls", num);
++		steer_left = V->ID_Cycle_Safe(buf);
++	}
++
+ 	steer_right = V->ID_Cycle_Safe("steering_torso_rs");
++	if (!steer_right.valid())
++	{
++		xr_sprintf(buf, "steering_idle_%u_rs", num);
++		steer_right = V->ID_Cycle_Safe(buf);
++	}
++
+ 	idles[0] = V->ID_Cycle_Safe("steering_torso_idle");
++	if (!idles[0].valid())
++	{
++		xr_sprintf(buf, "steering_idle_%u_0", num);
++		idles[0] = V->ID_Cycle_Safe(buf);
++	}
++
+ 	idles[1] = V->ID_Cycle_Safe("steering_legs_idle");
++	if (!idles[1].valid())
++	{
++		xr_sprintf(buf, "steering_idle_%u_1", num);
++		idles[1] = V->ID_Cycle_Safe(buf);
++	}
+ }
+ 
+ void CActor::steer_Vehicle(float angle)	
+@@ -305,22 +329,37 @@ void CActor::steer_Vehicle(float angle)
+ 	}
+ 
+ 	CCar* car = holder->cast_car();
++	if (car == nullptr || Visual() == nullptr)
++	{
++		return;
++	}
++
+ 	u16 anim_type = car->DriverAnimationType();
++	if (anim_type >= SActorVehicleAnims::TYPES_NUMBER)
++	{
++		anim_type = 0;
++	}
++
+ 	IKinematicsAnimated* ka = Visual()->dcast_PKinematicsAnimated();
++	if (ka == nullptr)
++	{
++		return;
++	}
++
+ 	SVehicleAnimCollection& anims = m_vehicle_anims->m_vehicles_type_collections[anim_type];
+ 
+ 	if (angle == 0.0f)
+ 	{
+-		ka->PlayCycle(anims.idles[0]);
+-		ka->PlayCycle(anims.idles[1]);
++		if (anims.idles[0].valid()) ka->PlayCycle(anims.idles[0]);
++		if (anims.idles[1].valid()) ka->PlayCycle(anims.idles[1]);
+ 	}
+ 	else if (angle > 0.0f)
+ 	{
+-		ka->PlayCycle(anims.steer_right);
++		if (anims.steer_right.valid()) ka->PlayCycle(anims.steer_right);
+ 	}
+ 	else
+ 	{
+-		ka->PlayCycle(anims.steer_left);
++		if (anims.steer_left.valid()) ka->PlayCycle(anims.steer_left);
+ 	}
+ }
+ 
+diff --git a/src/xrGame/ActorCondition.cpp b/src/xrGame/ActorCondition.cpp
+index 268e5aad7b..9edda76cd4 100644
+--- a/src/xrGame/ActorCondition.cpp
++++ b/src/xrGame/ActorCondition.cpp
+@@ -170,7 +170,7 @@ void CActorCondition::LoadCondition(const char* entity_section)
+ 
+ 	//////////////////////////////////////////////////////////////////////////////////////////////
+ 	// Satiety
+-	Satiety.Critical = pSettings->r_float(section,"satiety_critical");
++	Satiety.Critical = READ_IF_EXISTS(pSettings, r_float, section, "satiety_critical", 0.0f);
+ 	clamp(Satiety.Critical, 0.0f, 1.0f);
+ 
+ 	Satiety.Variability			= pSettings->r_float(section,"satiety_v");
+@@ -1120,13 +1120,13 @@ void CActorCondition::DisableBoostParameters(const SBooster& B)
+ void CActorCondition::UpdateTutorialThresholds()
+ {
+ 	string256						cb_name;
+-	static float _cPowerThr			= pSettings->r_float("tutorial_conditions_thresholds","power");
+-	static float _cPowerMaxThr		= pSettings->r_float("tutorial_conditions_thresholds","max_power");
+-	static float _cBleeding			= pSettings->r_float("tutorial_conditions_thresholds","bleeding");
+-	static float _cSatiety			= pSettings->r_float("tutorial_conditions_thresholds","satiety");
+-	static float _cRadiation		= pSettings->r_float("tutorial_conditions_thresholds","radiation");
+-	static float _cWpnCondition		= pSettings->r_float("tutorial_conditions_thresholds","weapon_jammed");
+-	static float _cPsyHealthThr		= pSettings->r_float("tutorial_conditions_thresholds","psy_health");
++	static float _cPowerThr			= READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "power", -1.0f);
++	static float _cPowerMaxThr		= READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "max_power", -1.0f);
++	static float _cBleeding			= READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "bleeding", FLT_MAX);
++	static float _cSatiety			= READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "satiety", -1.0f);
++	static float _cRadiation		= READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "radiation", FLT_MAX);
++	static float _cWpnCondition		= READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "weapon_jammed", -1.0f);
++	static float _cPsyHealthThr		= READ_IF_EXISTS(pSettings, r_float, "tutorial_conditions_thresholds", "psy_health", -1.0f);
+ 
+ 
+ 
+@@ -1184,10 +1184,17 @@ void CActorCondition::UpdateTutorialThresholds()
+ 		}
+ 	}
+ 	
+-	if(!b){
+-		luabind::functor<const char*>			fl;
+-		R_ASSERT							(ai().script_engine().functor<const char*>(cb_name,fl));
+-		fl									();
++	if (!b)
++	{
++		luabind::functor<const char*> fl;
++		if (ai().script_engine().functor<const char*>(cb_name, fl))
++		{
++			fl();
++		}
++		else
++		{
++			Msg("! [ActorCondition] Tutorial threshold callback '%s' not found", cb_name);
++		}
+ 	}
+ }
+ 
+diff --git a/src/xrGame/ActorInput.cpp b/src/xrGame/ActorInput.cpp
+index 210eb12c1f..86e9dffe89 100644
+--- a/src/xrGame/ActorInput.cpp
++++ b/src/xrGame/ActorInput.cpp
+@@ -52,6 +52,8 @@
+ #include "nvg.h"
+ #include "Bolt.h"
+ #include "../xrEngine/IGame_Persistent.h"
++#include "ScriptsSubsystems/Compability/LostAlphaLuaLayer.h"
++#include "../xrCore/EngineExternal.h"
+ 
+ extern u32 hud_adj_mode;
+ 
+@@ -1809,17 +1811,24 @@ void ActorActivateWeaponCycleSlot(CActor& actor, u16 slotId)
+ 	const u16 gameAction = InventoryWeaponSlotToGameAction(slotId);
+ 	if (gameAction != kWeaponCycleNoGameAction)
+ 	{
+-		actor.IR_OnKeyboardPress(get_action_dik(static_cast<EGameActions>(gameAction)));
+-	}
+-	else
+-	{
+-		actor.inventory().ActiveWeapon(slotId);
++		const int dik = get_action_dik(static_cast<EGameActions>(gameAction));
++		if (dik != 0)
++		{
++			actor.IR_OnKeyboardPress(dik);
++			return;
++		}
+ 	}
++	actor.inventory().ActiveWeapon(slotId);
+ }
+ } // namespace
+ 
+ void	CActor::OnNextWeaponSlot()
+ {
++	if (EngineExternal().LostAlphaMode() && LA_IsSlotsAndInvBlocked(this))
++	{
++		return;
++	}
++
+ 	u32 activeSlot = inventory().GetActiveSlot();
+ 	if (activeSlot == NO_ACTIVE_SLOT)
+ 	{
+@@ -1861,6 +1870,11 @@ void	CActor::OnNextWeaponSlot()
+ 
+ void	CActor::OnPrevWeaponSlot()
+ {
++	if (EngineExternal().LostAlphaMode() && LA_IsSlotsAndInvBlocked(this))
++	{
++		return;
++	}
++
+ 	u32 activeSlot = inventory().GetActiveSlot();
+ 	if (activeSlot == NO_ACTIVE_SLOT)
+ 	{
+@@ -1952,8 +1966,9 @@ void CActor::SwitchNightVision()
+ {
+ 	PIItem item_from_slot = inventory().ItemFromSlot(NVG_SLOT);
+ 	CNVG* oNVG = item_from_slot != nullptr ? smart_cast<CNVG*>(item_from_slot) : nullptr;
++	const bool has_legacy_nvg = GetNightVisionEffector() && GetNightVisionEffector()->HasLegacySlotNV();
+ 
+-	bool has_nvg = GetOutfit() && GetOutfit()->GetNV_Sect().size() > 0 || GetHelmet() && GetHelmet()->GetNV_Sect().size() > 0 || oNVG;
++	bool has_nvg = (GetOutfit() && GetOutfit()->GetNV_Sect().size() > 0) || (GetHelmet() && GetHelmet()->GetNV_Sect().size() > 0) || oNVG || has_legacy_nvg;
+ 
+ 	if (!has_nvg)
+ 	{
+diff --git a/src/xrGame/Actor_Feel.cpp b/src/xrGame/Actor_Feel.cpp
+index 92d2a3dc2d..294bcac353 100644
+--- a/src/xrGame/Actor_Feel.cpp
++++ b/src/xrGame/Actor_Feel.cpp
+@@ -117,32 +117,37 @@ void CActor::PickupModeUpdate()
+ 		return;
+ 	}
+ 
+-	if (g_b_COD_PickUpMode)
++	if (pPickup->GetPickupTrigger())
+ 	{
+-		if (m_pObjectWeLookingAt &&
+-			m_pObjectWeLookingAt->cast_inventory_item() &&
+-			m_pObjectWeLookingAt->cast_inventory_item()->Useful() &&
+-			m_pUsableObject &&
+-			!Level().m_feel_deny.is_object_denied(m_pObjectWeLookingAt) &&
+-			pPickup->CanPickItem(CamPivot, m_pObjectWeLookingAt))
++		if (g_b_COD_PickUpMode)
+ 		{
+-			m_pUsableObject->use(this);
+-			Game().SendPickUpEvent(ID(), m_pObjectWeLookingAt->ID());
++			if (m_pObjectWeLookingAt &&
++				m_pObjectWeLookingAt->cast_inventory_item() &&
++				m_pObjectWeLookingAt->cast_inventory_item()->Useful() &&
++				m_pUsableObject &&
++				!Level().m_feel_deny.is_object_denied(m_pObjectWeLookingAt) &&
++				pPickup->CanPickItem(CamPivot, m_pObjectWeLookingAt))
++			{
++				m_pUsableObject->use(this);
++				Game().SendPickUpEvent(ID(), m_pObjectWeLookingAt->ID());
++				pPickup->ConsumePickupTrigger();
++			}
+ 		}
+-	}
+-	else
+-	{
+-		if (m_pObjectWeLookingAt && m_pObjectWeLookingAt->cast_inventory_item() &&
+-			m_pObjectWeLookingAt->cast_inventory_item()->Useful() &&
+-			m_pObjectWeLookingAt->cast_inventory_item()->CanTake() &&
+-			!Level().m_feel_deny.is_object_denied(m_pObjectWeLookingAt) &&
+-			pPickup->CanPickItem(CamPivot, m_pObjectWeLookingAt))
++		else
+ 		{
+-			if (m_pUsableObject && !m_pUsableObject->nonscript_usable())
++			if (m_pObjectWeLookingAt && m_pObjectWeLookingAt->cast_inventory_item() &&
++				m_pObjectWeLookingAt->cast_inventory_item()->Useful() &&
++				m_pObjectWeLookingAt->cast_inventory_item()->CanTake() &&
++				!Level().m_feel_deny.is_object_denied(m_pObjectWeLookingAt) &&
++				pPickup->CanPickItem(CamPivot, m_pObjectWeLookingAt))
+ 			{
+-				m_pUsableObject->use(this);
++				if (m_pUsableObject && !m_pUsableObject->nonscript_usable())
++				{
++					m_pUsableObject->use(this);
++				}
++				Game().SendPickUpEvent(ID(), m_pObjectWeLookingAt->ID());
++				pPickup->ConsumePickupTrigger();
+ 			}
+-			Game().SendPickUpEvent(ID(), m_pObjectWeLookingAt->ID());
+ 		}
+ 	}
+ 
+@@ -166,49 +171,62 @@ void CActor::PickupModeUpdate_COD()
+ 		return;
+ 	};
+ 
+-	Fmatrix project, view, transform;
+-	view.build_camera_dir(CamPivot, cam_Active()->vDirection, cam_Active()->vNormal);
+-	project.build_projection(deg2rad(cam_Active()->f_fov), cam_Active()->f_aspect, Device.fViewportNear, CHUDTarget::PICKUP_DISTANCE);
+-	transform.mul(project, view);
+-	CFrustum pickup_frustum; pickup_frustum.CreateFromMatrix(transform, FRUSTUM_P_LRTB | FRUSTUM_P_FAR);
+-
+-	g_SpatialSpace->q_frustum(ISpatialResult, 0, ESPATIAL_TYPE::ITEM, pickup_frustum);
+-
+-	float maxlen = 1000.0f;
+ 	CInventoryItem* pNearestItem = nullptr;
+-
+-	for (ISpatialShared& spatial : ISpatialResult)
++	if (m_pObjectWeLookingAt && !m_pObjectWeLookingAt->getDestroy() && m_pObjectWeLookingAt->getVisible() &&
++		!m_pObjectWeLookingAt->H_Parent() && !m_pObjectWeLookingAt->cast_explosive_rocket())
+ 	{
+-		ISpatial* spatial_ = spatial.get();
+-		CObject* O = spatial_->dcast_CObject();
+-		if (O == nullptr || O->getDestroy() || !O->getVisible() || O->H_Parent() || O->cast_explosive_rocket())
++		CInventoryItem* pLookItem = m_pObjectWeLookingAt->cast_inventory_item();
++		if (pLookItem && pLookItem->CanTake() && pLookItem->Useful())
+ 		{
+-			continue;
++			pNearestItem = pLookItem;
+ 		}
++	}
+ 
+-		CInventoryItem* pIItem = O->cast_inventory_item();
+-		if (!pIItem || !pIItem->CanTake() || !pIItem->Useful())
+-		{
+-			continue;
+-		}
++	if (pNearestItem == nullptr)
++	{
++		Fmatrix project, view, transform;
++		view.build_camera_dir(CamPivot, cam_Active()->vDirection, cam_Active()->vNormal);
++		project.build_projection(deg2rad(cam_Active()->f_fov), cam_Active()->f_aspect, Device.fViewportNear, CHUDTarget::PICKUP_DISTANCE);
++		transform.mul(project, view);
++		CFrustum pickup_frustum; pickup_frustum.CreateFromMatrix(transform, FRUSTUM_P_LRTB | FRUSTUM_P_FAR);
+ 
+-		Fvector A, B, tmp;
+-		O->Center(A);
++		g_SpatialSpace->q_frustum(ISpatialResult, 0, ESPATIAL_TYPE::ITEM, pickup_frustum);
+ 
+-		tmp.sub(A, CamPivot);
+-		B.mad(CamPivot, cam_Active()->vDirection, tmp.dotproduct(cam_Active()->vDirection));
++		float maxlen = 1000.0f;
+ 
+-		float len = B.distance_to_sqr(A);
+-		if (len > 1.0f)
++		for (ISpatialShared& spatial : ISpatialResult)
+ 		{
+-			continue;
+-		}
++			ISpatial* spatial_ = spatial.get();
++			CObject* O = spatial_->dcast_CObject();
++			if (O == nullptr || O->getDestroy() || !O->getVisible() || O->H_Parent() || O->cast_explosive_rocket())
++			{
++				continue;
++			}
+ 
+-		if (maxlen > len)
+-		{
+-			maxlen = len;
+-			pNearestItem = pIItem;
+-		};
++			CInventoryItem* pIItem = O->cast_inventory_item();
++			if (!pIItem || !pIItem->CanTake() || !pIItem->Useful())
++			{
++				continue;
++			}
++
++			Fvector A, B, tmp;
++			O->Center(A);
++
++			tmp.sub(A, CamPivot);
++			B.mad(CamPivot, cam_Active()->vDirection, tmp.dotproduct(cam_Active()->vDirection));
++
++			float len = B.distance_to_sqr(A);
++			if (len > 1.0f)
++			{
++				continue;
++			}
++
++			if (maxlen > len)
++			{
++				maxlen = len;
++				pNearestItem = pIItem;
++			};
++		}
+ 	}
+ 
+ 	if (pNearestItem != nullptr)
+@@ -232,7 +250,7 @@ void CActor::PickupModeUpdate_COD()
+ 		CurrentGameUI()->UIMainIngameWnd->SetPickUpItem(pNearestItem);
+ 	}
+ 
+-	if (pNearestItem && pPickup->GetPickupMode())
++	if (pNearestItem && pPickup->GetPickupTrigger())
+ 	{
+ 		CUsableScriptObject* pUsableObject = pNearestItem->object().cast_usable_script_object();
+ 		if (pUsableObject != nullptr && m_pUsableObject == nullptr)
+@@ -242,6 +260,7 @@ void CActor::PickupModeUpdate_COD()
+ 
+ 		//подбирание объекта
+ 		Game().SendPickUpEvent(ID(), pNearestItem->object().ID());
++		pPickup->ConsumePickupTrigger();
+ 	}
+ };
+ 
+diff --git a/src/xrGame/Actor_Network.cpp b/src/xrGame/Actor_Network.cpp
+index 5e4253038d..3b33fe3d54 100644
+--- a/src/xrGame/Actor_Network.cpp
++++ b/src/xrGame/Actor_Network.cpp
+@@ -1539,7 +1539,8 @@ void CActor::save(NET_Packet &output_packet)
+ 		const CCustomOutfit* Outfit = GetOutfit();
+ 		// A standalone NVG already saves its own power state.
+ 		if (GetNightVisionEffector()->GetStatus() &&
+-			((Helmet && Helmet->GetNV_Sect().size()) || (Outfit && Outfit->GetNV_Sect().size())))
++			((Helmet && Helmet->GetNV_Sect().size()) || (Outfit && Outfit->GetNV_Sect().size()) ||
++			 GetNightVisionEffector()->HasLegacySlotNV()))
+ 		{
+ 			SaveFlags |= SaveNightVision;
+ 		}
+diff --git a/src/xrGame/AnomalyZone.cpp b/src/xrGame/AnomalyZone.cpp
+index 7dc8459a32..e39f75ad5b 100644
+--- a/src/xrGame/AnomalyZone.cpp
++++ b/src/xrGame/AnomalyZone.cpp
+@@ -1,6 +1,7 @@
+ #include "StdAfx.h"
+ #include "../xrEngine/XR_IOConsole.h"
+ #include "AnomalyZone.h"
++#include "GraviZone.h"
+ #include "Bolt.h"
+ #include "Hit.h"
+ #include "PHDestroyable.h"
+@@ -408,8 +409,13 @@ bool CAnomalyZone::net_Spawn(CSE_Abstract* DC)
+ 	CSE_ALifeAnomalyZone			*Z = smart_cast<CSE_ALifeAnomalyZone*>(e);
+ 	VERIFY						(Z);
+ 	
+-	m_fMaxPower					= pSettings->r_float(cNameSect(),"max_start_power");
+-	m_fAttenuation				= pSettings->r_float(cNameSect(),"attenuation");
++	if (pSettings->line_exist(cNameSect(), "max_start_power"))
++		m_fMaxPower				= pSettings->r_float(cNameSect(), "max_start_power");
++	else if (pSettings->line_exist(cNameSect(), "hit_power"))
++		m_fMaxPower				= pSettings->r_float(cNameSect(), "hit_power");
++	else
++		m_fMaxPower				= Z->m_maxPower;
++	m_fAttenuation				= READ_IF_EXISTS(pSettings, r_float, cNameSect(), "attenuation", 1.0f);
+ 	m_owner_id					= Z->m_owner_id;
+ 	if(m_owner_id != u32(-1))
+ 		m_ttl					= Device.dwTimeGlobal + 40000;// 40 sec
+@@ -1087,6 +1093,14 @@ bool CAnomalyZone::feel_touch_contact(CObject* O)
+ 
+ float CAnomalyZone::RelativePower(float dist, float nearest_shape_radius)
+ {
++	if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode])
++	{
++		if (CBaseGraviZone* gravi = cast_base_gravi_zone())
++		{
++			return gravi->GraviRelativePower(dist);
++		}
++	}
++
+ 	float radius = effective_radius(nearest_shape_radius);
+ 	float power = (radius<dist) ? 0 : (1.f - m_fAttenuation*(dist/radius)*(dist/radius));
+ 	return (power<0.0f) ? 0.0f : power;
+diff --git a/src/xrGame/ArmorBase.cpp b/src/xrGame/ArmorBase.cpp
+index c68c24576c..0add9334ff 100644
+--- a/src/xrGame/ArmorBase.cpp
++++ b/src/xrGame/ArmorBase.cpp
+@@ -136,10 +136,15 @@ void CArmorBase::Load(const char* section)
+ 		Msg("! Unknown hud_gas_mask_type '%s' in [%s], using flat", GasMaskType, section);
+ 	}
+ 
++	GlassPresent = false;
+ 	if (pSettings->line_exist(section, "glass_present"))
+ 	{
+ 		GlassPresent = pSettings->r_bool(section, "glass_present");
+ 	}
++	else if (pSettings->line_exist(section, "casts_visor_effects"))
++	{
++		GlassPresent = pSettings->r_bool(section, "casts_visor_effects");
++	}
+ 
+ 	// Added by Axel, to enable optional condition use on any item
+ 	m_flags.set(FUsingCondition, READ_IF_EXISTS(pSettings, r_bool, section, "use_condition", true));
+@@ -281,6 +286,11 @@ void CArmorBase::load(IReader& packet)
+ 
+ EEngineExternalBalance CArmorBase::GetArmorBalance() const
+ {
++	if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode])
++	{
++		return EEngineExternalBalance::CallOfPripyat;
++	}
++
+ 	const EEngineExternalBalance Balance = EngineExternal().GetBalanceMode();
+ 	if (Balance != EEngineExternalBalance::Auto)
+ 	{
+@@ -336,6 +346,17 @@ float CArmorBase::HitThroughArmor(float hit_power, u16 element, float ap, bool&
+ 				add_wound = false; 	//раны нет
+ 			}
+ 		}
++		else if (hit_type == ALife::eHitTypeWound && EngineExternal()[EEngineExternalGame::EnableLostAlphaMode])
++		{
++			const float protect = GetDefHitTypeProtection(hit_type);
++			const float min_hit = std::max(0.0f, hit_power * m_boneProtection->m_fHitFrac);
++			NewHitPower = hit_power - protect;
++			if (NewHitPower < min_hit)
++			{
++				NewHitPower = min_hit;
++				add_wound = false;
++			}
++		}
+ 		else
+ 		{
+ 			float one = 0.1f;
+diff --git a/src/xrGame/Artefact.cpp b/src/xrGame/Artefact.cpp
+index 608f7efe07..eef721265a 100644
+--- a/src/xrGame/Artefact.cpp
++++ b/src/xrGame/Artefact.cpp
+@@ -123,7 +123,13 @@ void CArtefact::Load(const char* section)
+ 
+ bool CArtefact::net_Spawn(CSE_Abstract* DC) 
+ {
+-	if (READ_IF_EXISTS(pSettings, r_bool, cNameSect(), "can_be_controlled", false))
++	bool can_be_controlled			= READ_IF_EXISTS(pSettings, r_bool, cNameSect(), "can_be_controlled", false);
++	if (!can_be_controlled && EngineExternal().LostAlphaMode() && GetAfRank() != 0)
++	{
++		if (!READ_IF_EXISTS(pSettings, r_bool, cNameSect(), "pickup_visible", false))
++			can_be_controlled		= true;
++	}
++	if (can_be_controlled)
+ 		m_detectorObj				= new SArtefactDetectorsSupport(this);
+ 
+ 	bool result						= inherited::net_Spawn(DC);
+@@ -142,7 +148,7 @@ bool CArtefact::net_Spawn(CSE_Abstract* DC)
+ 
+ 	m_pTrailLight->set_shadow(b_light_shadow);
+ 
+-	if (GetAfRank() != 0)
++	if (GetAfRank() != 0 && CanBeInvisible())
+ 	{
+ 		SwitchAfParticles(false);
+ 		setVisible(false);
+@@ -624,31 +630,37 @@ void SArtefactDetectorsSupport::SetVisible(bool b)
+ 	{
+ 		TParticlesPlayer* PPlayer = m_parent->GetOrCreateComponent<TParticlesPlayer>();
+ 
+-		const char* curr = pSettings->r_string(m_parent->cNameSect().c_str(), (b)?"det_show_particles":"det_hide_particles");
+-		if (nullptr==m_parent->PS_bone())
++		const char* curr = READ_IF_EXISTS(pSettings, r_string, m_parent->cNameSect().c_str(), (b)?"det_show_particles":"det_hide_particles", nullptr);
++		if (curr && curr[0])
+ 		{
++			if (nullptr==m_parent->PS_bone())
++			{
+ 				PPlayer->StartParticles(curr,Fvector().set(0,1,0),m_parent->ID());
+-		}
+-		else
+-		{
+-			IKinematics* K			= PKinematics(m_parent->Visual());
+-			R_ASSERT2				(K, m_parent->cNameSect().c_str());
+-			u16 bone_id				= K->LL_BoneID(m_parent->PS_bone());
+-
+-			if (bone_id == BI_NONE)
++			}
++			else
+ 			{
+-				shared_str message;
+-				message.printf("Can`t find particle bone [%s] in [%s] section", m_parent->PS_bone(), m_parent->cNameSect().c_str());
++				IKinematics* K			= PKinematics(m_parent->Visual());
++				R_ASSERT2				(K, m_parent->cNameSect().c_str());
++				u16 bone_id				= K->LL_BoneID(m_parent->PS_bone());
+ 
+-				R_ASSERT2(bone_id != BI_NONE, message.c_str());
+-			}
++				if (bone_id == BI_NONE)
++				{
++					shared_str message;
++					message.printf("Can`t find particle bone [%s] in [%s] section", m_parent->PS_bone(), m_parent->cNameSect().c_str());
++
++					R_ASSERT2(bone_id != BI_NONE, message.c_str());
++				}
+ 
+-			PPlayer->StartParticles(curr, bone_id, Fvector().set(0, 1, 0), m_parent->ID());
++				PPlayer->StartParticles(curr, bone_id, Fvector().set(0, 1, 0), m_parent->ID());
++			}
+ 		}
+ 
+-		curr					= pSettings->r_string(m_parent->cNameSect().c_str(), (b)?"det_show_snd":"det_hide_snd");
+-		m_sound.create			(curr, st_Effect, sg_SourceType);
+-		m_sound.play_at_pos		(0, m_parent->Position(), 0);
++		curr					= READ_IF_EXISTS(pSettings, r_string, m_parent->cNameSect().c_str(), (b)?"det_show_snd":"det_hide_snd", nullptr);
++		if (curr && curr[0])
++		{
++			m_sound.create			(curr, st_Effect, sg_SourceType);
++			m_sound.play_at_pos		(0, m_parent->Position(), 0);
++		}
+ 	}
+ 
+ 	
+@@ -658,9 +670,11 @@ void SArtefactDetectorsSupport::SetVisible(bool b)
+ 
+ void SArtefactDetectorsSupport::Blink()
+ {
+-	TParticlesPlayer* PPlayer = m_parent->GetOrCreateComponent<TParticlesPlayer>();
++	const char* curr = READ_IF_EXISTS(pSettings, r_string, m_parent->cNameSect().c_str(), "det_show_particles", nullptr);
++	if (!curr || !curr[0])
++		return;
+ 
+-	const char* curr = pSettings->r_string(m_parent->cNameSect().c_str(), "det_show_particles");
++	TParticlesPlayer* PPlayer = m_parent->GetOrCreateComponent<TParticlesPlayer>();
+ 	if (nullptr == m_parent->PS_bone())
+ 	{
+ 		PPlayer->StartParticles(curr, Fvector().set(0.f, 1.f, 0.f), m_parent->ID(), 1000, true);
+diff --git a/src/xrGame/Creature.cpp b/src/xrGame/Creature.cpp
+index 020bef68dd..f31ace840c 100644
+--- a/src/xrGame/Creature.cpp
++++ b/src/xrGame/Creature.cpp
+@@ -111,9 +111,13 @@ CCreature::~CCreature()
+ 		Level().client_spawn_manager().dump(ID());
+ 	}
+ #endif // DEBUG
+-	if (!g_dedicated_server)
++	if (!g_dedicated_server && g_pGameLevel)
+ 	{
+-		Level().client_spawn_manager().clear(ID());
++		CObject* active = Level().Objects.net_Find(ID());
++		if (!active || active == this)
++		{
++			Level().client_spawn_manager().clear(ID());
++		}
+ 	}
+ }
+ 
+@@ -719,7 +723,11 @@ void CCreature::net_Destroy()
+ 
+ 	xr_delete				(m_moving_object);
+ 
+-	SetActorVisibility		(ID(), 0.0f);
++	CObject* active = Level().Objects.net_Find(ID());
++	if (!active || active == this)
++	{
++		SetActorVisibility		(ID(), 0.0f);
++	}
+ }
+ 
+ bool CCreature::UsedAI_Locations()
+diff --git a/src/xrGame/CustomDetector.cpp b/src/xrGame/CustomDetector.cpp
+index b0f2f660bf..a3197791ed 100644
+--- a/src/xrGame/CustomDetector.cpp
++++ b/src/xrGame/CustomDetector.cpp
+@@ -15,8 +15,10 @@ void CCustomDetector::Load(const char* section)
+     m_animation_slot = 7;
+ 	inherited::Load(section);
+ 
+-	m_fAfDetectRadius = READ_IF_EXISTS(pSettings, r_float, section, "af_radius", 30.0f);
+-	m_fAfVisRadius = READ_IF_EXISTS(pSettings, r_float, section, "af_vis_radius", 2.0f);
++	m_fAfDetectRadius = READ_IF_EXISTS(pSettings, r_float, section, "af_radius",
++		READ_IF_EXISTS(pSettings, r_float, section, "overall_range_to_check", 30.0f));
++	m_fAfVisRadius = READ_IF_EXISTS(pSettings, r_float, section, "af_vis_radius",
++		READ_IF_EXISTS(pSettings, r_float, section, "detect_radius", 2.0f));
+ 	m_artefacts.load(section, "af");
+ 
+ 	SpatialComponent->type |= ESPATIAL_TYPE::ANOMALY_DETECTOR;
+diff --git a/src/xrGame/CustomDetectorZones.cpp b/src/xrGame/CustomDetectorZones.cpp
+index fe0fcf3dab..255055c0a1 100644
+--- a/src/xrGame/CustomDetectorZones.cpp
++++ b/src/xrGame/CustomDetectorZones.cpp
+@@ -15,7 +15,7 @@ bool CAfList::feel_touch_contact(CObject* O)
+ 	{
+ 		CArtefact* pAf = O && O->cast_game_object() ? O->cast_game_object()->cast_artefact() : nullptr;
+ 
+-		if (pAf != nullptr && pAf->GetAfRank() > m_af_rank)
++		if (!m_bLaExplicitList && pAf != nullptr && pAf->GetAfRank() > m_af_rank)
+ 		{
+ 			res = false;
+ 		}
+diff --git a/src/xrGame/CustomDetectorZones.h b/src/xrGame/CustomDetectorZones.h
+index 0f1905b6b0..eb63babc29 100644
+--- a/src/xrGame/CustomDetectorZones.h
++++ b/src/xrGame/CustomDetectorZones.h
+@@ -31,6 +31,7 @@ protected:
+ 	using TypesMap = xr_map<shared_str, ITEM_TYPE>;
+ 	using TypesMapIt = typename TypesMap::iterator;
+ 	TypesMap m_TypesMap;
++	bool m_bLaExplicitList = false;
+ 
+ public:
+ 	using ItemsMap = xr_map<K*, ITEM_INFO>;
+@@ -94,6 +95,44 @@ public:
+ 				break;
+ 
+ 		} while (true);
++
++		// Lost Alpha DC detector config format: af_to_detect_list + per-artefact flags + af_sound_if_no_artefact_sound
++		if (m_TypesMap.empty() && xr_strcmp(prefix, "af") == 0 && pSettings->line_exist(sect, "af_to_detect_list"))
++		{
++			const char* af_list = pSettings->r_string(sect, "af_to_detect_list");
++			if (af_list && af_list[0])
++			{
++				const int count = _GetItemCount(af_list);
++				string128 item_buf = {};
++				bool has_explicit_flags = false;
++				for (int idx = 0; idx < count; ++idx)
++				{
++					_GetItem(af_list, idx, item_buf);
++					if (item_buf[0] && pSettings->line_exist(sect, item_buf))
++					{
++						has_explicit_flags = true;
++						break;
++					}
++				}
++
++				const bool has_default_snd = pSettings->line_exist(sect, "af_sound_if_no_artefact_sound");
++				for (int idx = 0; idx < count; ++idx)
++				{
++					_GetItem(af_list, idx, item_buf);
++					if (!item_buf[0] || xr_strcmp(item_buf, "all") == 0)
++						continue;
++					if (has_explicit_flags && (!pSettings->line_exist(sect, item_buf) || pSettings->r_s32(sect, item_buf) == 0))
++						continue;
++
++					shared_str item_sect = item_buf;
++					ITEM_TYPE& item_type = m_TypesMap[item_sect];
++					item_type.freq.set(0.05f, 2.0f);
++					if (has_default_snd)
++						HUD_SOUND_ITEM::LoadSound(sect, "af_sound_if_no_artefact_sound", item_type.detect_snds, SOUND_TYPE_ITEM);
++				}
++				m_bLaExplicitList = has_explicit_flags;
++			}
++		}
+ 	}
+ };
+ 
+diff --git a/src/xrGame/CustomOutfit.cpp b/src/xrGame/CustomOutfit.cpp
+index 64b2efa602..5e81e920f6 100644
+--- a/src/xrGame/CustomOutfit.cpp
++++ b/src/xrGame/CustomOutfit.cpp
+@@ -33,7 +33,14 @@ void CCustomOutfit::Load(const char* section)
+ 
+ 	m_full_icon_name = pSettings->r_string(section, "full_icon_name");
+ 	m_artefact_count = READ_IF_EXISTS(pSettings, r_u32, section, "artefact_count", 0);
+-	bIsHelmetAvaliable = !!READ_IF_EXISTS(pSettings, r_bool, section, "helmet_avaliable", true);
++	if (pSettings->line_exist(section, "helmet_avaliable"))
++	{
++		bIsHelmetAvaliable = !!pSettings->r_bool(section, "helmet_avaliable");
++	}
++	else
++	{
++		bIsHelmetAvaliable = !READ_IF_EXISTS(pSettings, r_bool, section, "block_helmet_slot", false);
++	}
+ 
+ 	IsExo = READ_IF_EXISTS(pSettings, r_bool, section, "is_exo", false);
+ 	IsExoProto = READ_IF_EXISTS(pSettings, r_bool, section, "is_exo_proto", false);
+diff --git a/src/xrGame/EffectorBobbing.cpp b/src/xrGame/EffectorBobbing.cpp
+index b0dee67ea6..a136708fd3 100644
+--- a/src/xrGame/EffectorBobbing.cpp
++++ b/src/xrGame/EffectorBobbing.cpp
+@@ -96,8 +96,10 @@ bool CEffectorBobbing::ProcessCam(SCamEffectorInfo& info)
+ 
+         SelectBobbingParams(m_bZoomMode, is_limping, fOldPhase, fOldFreq, fOldAmp, dwMState, fTime, A, ST);
+ 
+-        float _sinA = std::abs(std::sin(ST) * A) * fReminderFactor * g_bobbing_factor;
+-        float _cosA = std::cos(ST) * A * fReminderFactor * g_bobbing_factor;
++        extern bool g_la_head_bobbing;
++        const float bobbing_mult = g_la_head_bobbing ? g_bobbing_factor : 0.0f;
++        float _sinA = std::abs(std::sin(ST) * A) * fReminderFactor * bobbing_mult;
++        float _cosA = std::cos(ST) * A * fReminderFactor * bobbing_mult;
+ 
+         // apply footstep bobbing effect
+         Fvector dangle;
+diff --git a/src/xrGame/EffectorNightVision.cpp b/src/xrGame/EffectorNightVision.cpp
+index 77f69ef938..6e7109e4be 100644
+--- a/src/xrGame/EffectorNightVision.cpp
++++ b/src/xrGame/EffectorNightVision.cpp
+@@ -27,6 +27,28 @@ void CNightVisionEffector::SwitchNightVision()
+ 	SwitchNightVision(!m_bNightVisionOn);	
+ }
+ 
++shared_str CNightVisionEffector::GetLegacySlotNVSection() const
++{
++	if (!m_pActor || !EngineExternal()[EEngineExternalGame::EnableLostAlphaMode])
++	{
++		return nullptr;
++	}
++
++	PIItem pnv_item = m_pActor->inventory().ItemFromSlot(BACKPACK_SLOT);
++	if (!pnv_item)
++	{
++		return nullptr;
++	}
++
++	const shared_str& item_sect = pnv_item->object().cNameSect();
++	if (item_sect.size() && pSettings->line_exist(item_sect, "nightvision_sect"))
++	{
++		return pSettings->r_string(item_sect, "nightvision_sect");
++	}
++
++	return nullptr;
++}
++
+ void CNightVisionEffector::SwitchNightVision(bool vision_on, bool use_sounds)
+ {
+ 	PIItem item_nvg_slot = Actor()->inventory().ItemFromSlot(NVG_SLOT);
+@@ -50,8 +72,9 @@ void CNightVisionEffector::SwitchNightVision(bool vision_on, bool use_sounds)
+ 
+ 	CCustomOutfit* outfit = m_pActor->GetOutfit();
+ 	CHelmet* helmet = m_pActor->GetHelmet();
++	const shared_str legacy_pnv_sect = GetLegacySlotNVSection();
+ 
+-	bool has_nvs = helmet && helmet->GetNV_Sect().size() || outfit && outfit->GetNV_Sect().size() || oCNVG;
++	bool has_nvs = (helmet && helmet->GetNV_Sect().size()) || (outfit && outfit->GetNV_Sect().size()) || oCNVG || legacy_pnv_sect.size();
+ 
+ 	if (!has_nvs)
+ 	{
+@@ -76,7 +99,13 @@ void CNightVisionEffector::SwitchNightVision(bool vision_on, bool use_sounds)
+ 		return;
+ 	}
+ 
+-	if (helmet && helmet->GetNV_Sect().size())
++	if (legacy_pnv_sect.size())
++	{
++		const Fcolor color = READ_IF_EXISTS(pSettings, r_fcolor, legacy_pnv_sect, "shader_nvg_color", Fcolor(0.3f, 1.0f, 0.2f));
++		Start(legacy_pnv_sect, use_sounds, color);
++		m_bNightVisionOn = true;
++	}
++	else if (helmet && helmet->GetNV_Sect().size())
+ 	{
+ 		Start(helmet->GetNV_Sect(), use_sounds, helmet->GetNV_Color());
+ 		m_bNightVisionOn = true;
+@@ -158,7 +187,8 @@ CNightVisionEffector::~CNightVisionEffector()
+ void CNightVisionEffector::Start(const shared_str& sect, bool play_sound, const Fcolor& color)
+ {
+ 	nvg_color = color;
+-	const u32 Generation = std::min(READ_IF_EXISTS(pSettings, r_u32, sect, "shader_effect_range", 1u), 3u);
++	const u32 DefaultGeneration = EngineExternal()[EEngineExternalGame::EnableLostAlphaMode] ? 0u : 1u;
++	const u32 Generation = std::min(READ_IF_EXISTS(pSettings, r_u32, sect, "shader_effect_range", DefaultGeneration), 3u);
+ 	ShaderNightVision = Generation != 0;
+ 	m_bNightVisionOn = true;
+ 
+@@ -215,7 +245,10 @@ void CNightVisionEffector::Stop(const float factor, bool play_sound)
+ 				PlaySounds(eStopSound);
+ 			}
+ 
+-			m_sounds.StopSound("NightVisionIdleSnd");
++			if (m_sounds.FindSoundItem("NightVisionIdleSnd", false))
++			{
++				m_sounds.StopSound("NightVisionIdleSnd");
++			}
+ 		}
+ 		ShaderNightVision = false;
+ 	}
+@@ -231,7 +264,10 @@ void CNightVisionEffector::Stop(const float factor, bool play_sound)
+ 				PlaySounds(eStopSound);
+ 			}
+ 
+-			m_sounds.StopSound("NightVisionIdleSnd");
++			if (m_sounds.FindSoundItem("NightVisionIdleSnd", false))
++			{
++				m_sounds.StopSound("NightVisionIdleSnd");
++			}
+ 		}
+ 	}
+ }
+@@ -246,7 +282,7 @@ void CNightVisionEffector::UpdateMask(CUIGameCustom& GameUI)
+ {
+ 	// Interference suppresses the shader, while the powered device keeps its UI mask.
+ 	const bool MenuActive = g_pGamePersistent && g_pGamePersistent->m_pMainMenu && g_pGamePersistent->m_pMainMenu->IsActive();
+-	if (!MenuActive && m_bNightVisionOn && IsActive() && m_pActor->g_Alive() && m_pActor->HUDview())
++	if (ShaderNightVision && !MenuActive && m_bNightVisionOn && IsActive() && m_pActor->g_Alive() && m_pActor->HUDview() && GameUI.HasCustomStaticDef("nv_tunnel"))
+ 	{
+ 		GameUI.AddCustomStatic("nv_tunnel", true);
+ 	}
+diff --git a/src/xrGame/EffectorNightVision.h b/src/xrGame/EffectorNightVision.h
+index 7ce57b9bda..1d939e5e7d 100644
+--- a/src/xrGame/EffectorNightVision.h
++++ b/src/xrGame/EffectorNightVision.h
+@@ -32,6 +32,8 @@ public:
+ 	void	SwitchNightVision();
+ 	void	SwitchNightVision(bool vision_on, bool use_sounds = true);
+ 	bool	GetStatus() const { return m_bNightVisionOn; }
++	shared_str GetLegacySlotNVSection() const;
++	bool	HasLegacySlotNV() const { return GetLegacySlotNVSection().size() > 0; }
+ 	void RefreshNightVision();
+ 	void UpdateMask(CUIGameCustom& GameUI);
+ };
+diff --git a/src/xrGame/EffectorZoomInertion.cpp b/src/xrGame/EffectorZoomInertion.cpp
+index fce80b9196..083046af18 100644
+--- a/src/xrGame/EffectorZoomInertion.cpp
++++ b/src/xrGame/EffectorZoomInertion.cpp
+@@ -27,12 +27,19 @@ CEffectorZoomInertion::~CEffectorZoomInertion	()
+ void CEffectorZoomInertion::LoadParams			(const char* Section, const char* Prefix)
+ {
+ 	string256 full_name;
+-	m_fCameraMoveEpsilon	= READ_IF_EXISTS(pSettings, r_float, Section, xr_strconcat(full_name, Prefix, "camera_move_epsilon"),	pSettings->r_float(EFFECTOR_ZOOM_SECTION, "camera_move_epsilon"));
+-	m_fDispMin				= READ_IF_EXISTS(pSettings, r_float, Section, xr_strconcat(full_name, Prefix, "disp_min"),				pSettings->r_float(EFFECTOR_ZOOM_SECTION, "disp_min"));
+-	m_fSpeedMin				= READ_IF_EXISTS(pSettings, r_float, Section, xr_strconcat(full_name, Prefix, "speed_min"),			pSettings->r_float(EFFECTOR_ZOOM_SECTION, "speed_min"));
+-	m_fZoomAimingDispK		= READ_IF_EXISTS(pSettings, r_float, Section, xr_strconcat(full_name, Prefix, "zoom_aim_disp_k"),		pSettings->r_float(EFFECTOR_ZOOM_SECTION, "zoom_aim_disp_k"));
+-	m_fZoomAimingSpeedK		= READ_IF_EXISTS(pSettings, r_float, Section, xr_strconcat(full_name, Prefix, "zoom_aim_speed_k"),		pSettings->r_float(EFFECTOR_ZOOM_SECTION, "zoom_aim_speed_k"));
+-	m_dwDeltaTime			= READ_IF_EXISTS(pSettings, r_u32, Section, xr_strconcat(full_name, Prefix, "delta_time"),			pSettings->r_u32(EFFECTOR_ZOOM_SECTION, "delta_time"));
++	const float def_eps   = READ_IF_EXISTS(pSettings, r_float, EFFECTOR_ZOOM_SECTION, "camera_move_epsilon", 0.2f);
++	const float def_disp  = READ_IF_EXISTS(pSettings, r_float, EFFECTOR_ZOOM_SECTION, "disp_min",            0.0f);
++	const float def_spd   = READ_IF_EXISTS(pSettings, r_float, EFFECTOR_ZOOM_SECTION, "speed_min",           0.0f);
++	const float def_dispk = READ_IF_EXISTS(pSettings, r_float, EFFECTOR_ZOOM_SECTION, "zoom_aim_disp_k",     0.3f);
++	const float def_spdk  = READ_IF_EXISTS(pSettings, r_float, EFFECTOR_ZOOM_SECTION, "zoom_aim_speed_k",    0.05f);
++	const u32   def_dt    = READ_IF_EXISTS(pSettings, r_u32,   EFFECTOR_ZOOM_SECTION, "delta_time",          2000);
++
++	m_fCameraMoveEpsilon	= READ_IF_EXISTS(pSettings, r_float, Section, xr_strconcat(full_name, Prefix, "camera_move_epsilon"),	def_eps);
++	m_fDispMin				= READ_IF_EXISTS(pSettings, r_float, Section, xr_strconcat(full_name, Prefix, "disp_min"),				def_disp);
++	m_fSpeedMin				= READ_IF_EXISTS(pSettings, r_float, Section, xr_strconcat(full_name, Prefix, "speed_min"),			def_spd);
++	m_fZoomAimingDispK		= READ_IF_EXISTS(pSettings, r_float, Section, xr_strconcat(full_name, Prefix, "zoom_aim_disp_k"),		def_dispk);
++	m_fZoomAimingSpeedK		= READ_IF_EXISTS(pSettings, r_float, Section, xr_strconcat(full_name, Prefix, "zoom_aim_speed_k"),		def_spdk);
++	m_dwDeltaTime			= READ_IF_EXISTS(pSettings, r_u32, Section, xr_strconcat(full_name, Prefix, "delta_time"),			def_dt);
+ };
+ 
+ void CEffectorZoomInertion::Load		()
+diff --git a/src/xrGame/Entity.cpp b/src/xrGame/Entity.cpp
+index aef059fde4..5f412c3276 100644
+--- a/src/xrGame/Entity.cpp
++++ b/src/xrGame/Entity.cpp
+@@ -255,16 +255,21 @@ void CEntity::KillEntity(u16 whoID, bool bypass_actor_check /*AVO: added for act
+ 		if (isGodMode())
+ 		{
+ 			luabind::functor<void> functor;
+-			R_ASSERT2(ai().script_engine().functor(m_onSkipKillActor, functor), "failed to get OnSkipKillActor functor");
+-			functor(Actor(), 0);
++			if (ai().script_engine().functor(m_onSkipKillActor, functor))
++			{
++				functor(Actor(), 0);
++			}
+ 			return;
+ 		}
+ #endif // MASTER_GOLD
+ 
+ 		Actor()->RegisterPlayerDeath();
+ 		Actor()->use_HolderEx(nullptr, true);
+-		Actor()->callback(GameObject::eActorBeforeDeath)(whoID);
+-		return;
++		if (Actor()->callback(GameObject::eActorBeforeDeath))
++		{
++			Actor()->callback(GameObject::eActorBeforeDeath)(whoID);
++			return;
++		}
+ 	}
+ 
+ 	if (whoID != ID()) {
+diff --git a/src/xrGame/EntityCondition.cpp b/src/xrGame/EntityCondition.cpp
+index 2782e891bb..5a0c6e2280 100644
+--- a/src/xrGame/EntityCondition.cpp
++++ b/src/xrGame/EntityCondition.cpp
+@@ -622,6 +622,14 @@ CWound* CEntityCondition::ConditionHit(SHit* pHDS)
+ 		bAddWound = pHDS->hit_type == ALife::eHitTypeBurn && CanCatchFire();
+ 		break;
+ 	case ALife::eHitTypeChemicalBurn:
++		if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode])
++		{
++			hit_power *= GetHitImmunity(pHDS->hit_type);
++			m_fHealthLost = hit_power * m_fHealthHitPart * 0.5f;
++			m_fDeltaHealth -= CanBeHarmed() ? m_fHealthLost : 0;
++			m_fDeltaPower -= hit_power * m_fPowerHitPart;
++			break;
++		}
+ 		if (IsShadowOfChernobylBalance)
+ 		{
+ 			hit_power *= GetHitImmunity(pHDS->hit_type);
+diff --git a/src/xrGame/GameObject.cpp b/src/xrGame/GameObject.cpp
+index 26012e5aab..105735cf5d 100644
+--- a/src/xrGame/GameObject.cpp
++++ b/src/xrGame/GameObject.cpp
+@@ -280,7 +280,14 @@ bool CGameObject::net_Spawn		(CSE_Abstract*	DC)
+ 		Msg("* Spawning demo spectator ...");
+ 		demo_spectator = true;
+ 	} else {
+-		R_ASSERT(Level().Objects.net_Find(E->ID) == nullptr);
++		// LA DC: object teleported offline->online in the same frame; old instance is still in destroy_queue
++		CObject* existing = Level().Objects.net_Find(E->ID);
++		if (existing && existing->getDestroy())
++		{
++			Level().Objects.net_Unregister(existing);
++			existing = nullptr;
++		}
++		R_ASSERT(existing == nullptr);
+ 	}
+ 
+ 	setID							(E->ID);
+diff --git a/src/xrGame/GameTask.cpp b/src/xrGame/GameTask.cpp
+index e0d75a4c3c..a9a6796d4b 100644
+--- a/src/xrGame/GameTask.cpp
++++ b/src/xrGame/GameTask.cpp
+@@ -7,6 +7,8 @@
+ #include "map_spot.h"
+ #include "map_manager.h"
+ #include "GametaskManager.h"
++#include "UIGameCustom.h"
++#include "ui/UIPdaWnd.h"
+ #include "ui/UIInventoryUtilities.h"
+ 
+ #include "Level.h"
+@@ -123,6 +125,8 @@ void CGameTask::Load(const shared_str& id)
+ 	{
+  		g_gameTaskXml = new CUIXml();
+ 		successfulLoading = g_gameTaskXml->Load(CONFIG_PATH, "gameplay", "game_tasks.xml");
++		if (!successfulLoading)
++			successfulLoading = g_gameTaskXml->Load(CONFIG_PATH, "gameplay\\tasks", "game_tasks.xml");
+ 	}
+ 	if (!successfulLoading)
+ 	{
+@@ -195,6 +199,9 @@ void CGameTask::Load(const shared_str& id)
+ 
+ 		//*
+ 		objective.m_def_location_enabled = !g_gameTaskXml->ReadInt(l_root, "map_location_hidden", 0, false);
++		objective.m_default_show = !!g_gameTaskXml->ReadInt(l_root, "default_show", 0, 1);
++		objective.m_show_subtask = objective.m_default_show;
++		objective.m_calls_show_next = false;
+ 
+ 		const bool b1 = (0 == objective.m_map_location.size());
+ 		const bool b2 = (nullptr == object_story_id);
+@@ -235,6 +242,17 @@ void CGameTask::Load(const shared_str& id)
+ 			}
+ 		}
+ 
++		//------infoportion_skipped (Lost Alpha DC)
++		{
++			const int info_num = g_gameTaskXml->GetNodesNum(l_root, "infoportion_skipped");
++			objective.m_skippedInfos.resize(info_num);
++
++			for (int j = 0; j < info_num; ++j)
++			{
++				objective.m_skippedInfos[j] = g_gameTaskXml->Read(l_root, "infoportion_skipped", j, nullptr);
++			}
++		}
++
+ 		//------infoportion_set_complete
+ 		{
+ 			const int info_num = g_gameTaskXml->GetNodesNum(l_root, "infoportion_set_complete");
+@@ -255,6 +273,16 @@ void CGameTask::Load(const shared_str& id)
+ 			}
+ 		}
+ 
++		//------infoportion_set_skipped (Lost Alpha DC)
++		{
++			const int info_num = g_gameTaskXml->GetNodesNum(l_root, "infoportion_set_skipped");
++			objective.m_infos_on_skipped.resize(info_num);
++			for (int j = 0; j < info_num; ++j)
++			{
++				objective.m_infos_on_skipped[j] = g_gameTaskXml->Read(l_root, "infoportion_set_skipped", j, nullptr);
++			}
++		}
++
+ 		//------function_complete
+ 		{
+ 			const int info_num = g_gameTaskXml->GetNodesNum(l_root, "function_complete");
+@@ -279,14 +307,28 @@ void CGameTask::Load(const shared_str& id)
+ 			}
+ 		}
+ 
++		//------function_skipped (Lost Alpha DC)
++		{
++			const int info_num = g_gameTaskXml->GetNodesNum(l_root, "function_skipped");
++			objective.m_skipped_lua_functions.resize(info_num);
++			for (int j = 0; j < info_num; ++j)
++			{
++				const char* str = g_gameTaskXml->Read(l_root, "function_skipped", j, nullptr);
++				const bool functor_exists = ai().script_engine().functor(str, objective.m_skipped_lua_functions[j]);
++				THROW3(functor_exists, "Cannot find script function described in task objective  ", str);
++			}
++		}
++
+ 		//------function_on_complete
+ 		{
+ 			const int info_num = g_gameTaskXml->GetNodesNum(l_root, "function_call_complete");
+ 			objective.m_lua_functions_on_complete.resize(info_num);
+-			for (int i = 0; i < info_num; ++i)
++			for (int j = 0; j < info_num; ++j)
+ 			{
+-				const char* str = g_gameTaskXml->Read(l_root, "function_call_complete", i, nullptr);
+-				const bool functor_exists = ai().script_engine().functor(str, objective.m_lua_functions_on_complete[i]);
++				const char* str = g_gameTaskXml->Read(l_root, "function_call_complete", j, nullptr);
++				if (str && strstr(str, "show_next_podzadanie"))
++					objective.m_calls_show_next = true;
++				const bool functor_exists = ai().script_engine().functor(str, objective.m_lua_functions_on_complete[j]);
+ 				THROW3(functor_exists, "Cannot find script function described in task objective  ", str);
+ 			}
+ 		}
+@@ -303,6 +345,18 @@ void CGameTask::Load(const shared_str& id)
+ 			}
+ 		}
+ 
++		//------function_on_skipped (Lost Alpha DC)
++		{
++			const int info_num = g_gameTaskXml->GetNodesNum(l_root, "function_call_skipped");
++			objective.m_lua_functions_on_skipped.resize(info_num);
++			for (int j = 0; j < info_num; ++j)
++			{
++				const char* str = g_gameTaskXml->Read(l_root, "function_call_skipped", j, nullptr);
++				const bool functor_exists = ai().script_engine().functor(str, objective.m_lua_functions_on_skipped[j]);
++				THROW3(functor_exists, "Cannot find script function described in task objective  ", str);
++			}
++		}
++
+ 		g_gameTaskXml->SetLocalRoot(task_node);
+ 	}
+ 	g_gameTaskXml->SetLocalRoot(g_gameTaskXml->GetRoot());
+@@ -311,7 +365,7 @@ void CGameTask::Load(const shared_str& id)
+ void SGameTaskObjective::SetTaskState(ETaskState state)
+ {
+ 	m_task_state = state;
+-	if( (m_task_state == eTaskStateFail) || (m_task_state == eTaskStateCompleted) )
++	if( (m_task_state == eTaskStateFail) || (m_task_state == eTaskStateCompleted) || (m_task_state == eTaskStateSkipped) )
+ 	{
+ 		RemoveMapLocations	(false);
+ 		m_FinishTime = Level().GetGameTime();
+@@ -321,6 +375,11 @@ void SGameTaskObjective::SetTaskState(ETaskState state)
+ 			SendInfo		(m_infos_on_fail);
+ 			CallAllFuncs	(m_lua_functions_on_fail);
+ 		}
++		else if ( m_task_state == eTaskStateSkipped )
++		{
++			SendInfo		(m_infos_on_skipped);
++			CallAllFuncs	(m_lua_functions_on_skipped);
++		}
+ 		else
+ 		{
+ 			SendInfo		(m_infos_on_complete);
+@@ -357,7 +416,17 @@ ETaskState CGameTask::ObjectiveState(u16 idx) const
+ void CGameTask::SetActiveObjective(u16 idx)
+ {
+ 	if (idx == ROOT_TASK_OBJECTIVE && !m_Objectives.empty())
++	{
+ 		idx = 1;
++		for (u16 i = 1; i <= m_Objectives.size(); ++i)
++		{
++			if (Objective(i).m_show_subtask && Objective(i).GetTaskState() == eTaskStateInProgress)
++			{
++				idx = i;
++				break;
++			}
++		}
++	}
+ 	m_active_objective = idx;
+ }
+ 
+@@ -587,6 +656,18 @@ ETaskState SGameTaskObjective::UpdateState()
+ 		if( CheckFunctions(m_complete_lua_functions) )
+ 			return		eTaskStateCompleted;
+ 	}
++
++	{
++		PROF_EVENT("check skipped infos");
++		if( CheckInfo(m_skippedInfos) )
++			return		eTaskStateSkipped;
++	}
++
++	{
++		PROF_EVENT("check skipped functor");
++		if( CheckFunctions(m_skipped_lua_functions) )
++			return		eTaskStateSkipped;
++	}
+ 	
+ 	return GetTaskState();
+ }
+@@ -636,7 +717,13 @@ void SGameTaskObjective::CallAllFuncs(const task_state_functors& v)
+ 	{
+ 		for (const luabind::functor<bool>& functor : v)
+ 		{
+-			if (functor.is_valid()) functor(m_parent->m_ID.c_str());
++			if (functor.is_valid())
++			{
++				if (EngineExternal().ShadowOfChernobylMode())
++					functor(m_parent->m_ID.c_str(), m_idx, m_parent);
++				else
++					functor(m_parent->m_ID.c_str());
++			}
+ 		}
+ 	}catch(...){}
+ }
+@@ -705,12 +792,6 @@ void SGameTaskObjective::load(IReader& stream)
+ 	load_data				(m_failInfos,		stream);
+ 	load_data				(m_infos_on_complete, stream);
+ 	load_data				(m_infos_on_fail,	stream);
+-
+-	if (m_idx != ROOT_TASK_OBJECTIVE && m_map_location.size() && m_map_object_id != u16(-1) && m_def_location_enabled)
+-	{
+-		Level().MapManager().AddMapLocation(m_map_location, m_map_object_id);
+-		LinkedMapLocation()->SetHint(m_map_hint);
+-	}
+ }
+ 
+ void CGameTask::save(IWriter& stream)
+@@ -752,9 +833,31 @@ void CGameTask::load(IReader& stream)
+ 
+ 	CommitScriptHelperContents();
+ 
+-	for (SGameTaskObjective& obj : m_Objectives)
++	for (u32 i = 0; i < m_Objectives.size(); ++i)
+ 	{
++		SGameTaskObjective& obj = m_Objectives[i];
+ 		obj.CommitScriptHelperContents();
++
++		if (!obj.m_default_show)
++		{
++			const SGameTaskObjective& prev = (i == 0) ? static_cast<const SGameTaskObjective&>(*this) : m_Objectives[i - 1];
++			obj.m_show_subtask = (prev.m_calls_show_next && prev.GetTaskState() == eTaskStateCompleted);
++		}
++
++		if (obj.m_show_subtask && obj.GetTaskState() == eTaskStateInProgress &&
++			obj.m_map_location.size() && obj.m_map_object_id != u16(-1) && obj.m_def_location_enabled)
++		{
++			if (!obj.LinkedMapLocation())
++				Level().MapManager().AddMapLocation(obj.m_map_location, obj.m_map_object_id);
++			if (CMapLocation* ml = obj.LinkedMapLocation())
++				ml->SetHint(obj.m_map_hint);
++		}
++	}
++
++	if (m_active_objective != ROOT_TASK_OBJECTIVE && m_active_objective <= m_Objectives.size() &&
++		(!Objective(m_active_objective).m_show_subtask || Objective(m_active_objective).GetTaskState() != eTaskStateInProgress))
++	{
++		SetActiveObjective(ROOT_TASK_OBJECTIVE);
+ 	}
+ 
+ 	CreateMapLocation		(true);
+@@ -781,6 +884,12 @@ void SGameTaskObjective::CommitScriptHelperContents()
+ 
+ 	if (!m_pScriptHelper.m_s_lua_functions_on_fail.empty())
+ 		m_pScriptHelper.init_functors	(m_pScriptHelper.m_s_lua_functions_on_fail,		m_lua_functions_on_fail);
++
++	if (!m_s_skipped_lua_functions.empty())
++		m_pScriptHelper.init_functors	(m_s_skipped_lua_functions,						m_skipped_lua_functions);
++
++	if (!m_s_lua_functions_on_skipped.empty())
++		m_pScriptHelper.init_functors	(m_s_lua_functions_on_skipped,					m_lua_functions_on_skipped);
+ }
+ 
+ 
+@@ -824,6 +933,63 @@ void SGameTaskObjective::AddOnFailFunc_script(const char* str)
+ 	m_pScriptHelper.m_s_lua_functions_on_fail.emplace_back(str); 
+ }
+ 
++void SGameTaskObjective::AddSkippedInfo_script(const char* str)
++{
++	m_skippedInfos.emplace_back(str);
++}
++
++void SGameTaskObjective::AddSkippedFunc_script(const char* str)
++{
++	m_s_skipped_lua_functions.emplace_back(str);
++}
++
++void SGameTaskObjective::AddOnSkippedInfo_script(const char* str)
++{
++	m_infos_on_skipped.emplace_back(str);
++}
++
++void SGameTaskObjective::AddOnSkippedFunc_script(const char* str)
++{
++	m_s_lua_functions_on_skipped.emplace_back(str);
++}
++
++void SGameTaskObjective::ShowSubtask_script(bool show)
++{
++	m_show_subtask = show;
++	if (show)
++	{
++		if (m_task_state == eTaskStateInProgress && m_map_location.size() && m_map_object_id != u16(-1) && m_def_location_enabled)
++		{
++			if (!LinkedMapLocation())
++			{
++				CMapLocation* ml = Level().MapManager().AddMapLocation(m_map_location, m_map_object_id);
++				if (ml)
++				{
++					if (m_map_hint.size())
++						ml->SetHint(m_map_hint);
++					ml->DisablePointer();
++					ml->SetSerializable(true);
++				}
++			}
++		}
++	}
++	else
++	{
++		if (CMapLocation* ml = LinkedMapLocation())
++		{
++			if (!Level().GameTaskManager()->FindMapLocationUser(ml, m_parent))
++				Level().MapManager().RemoveMapLocation(ml);
++			m_linked_map_location = nullptr;
++		}
++	}
++
++	if (CurrentGameUI())
++	{
++		CurrentGameUI()->UpdatePda();
++		CurrentGameUI()->PdaMenu()->PdaContentsChanged(pda_section::quests);
++	}
++}
++
+ 
+ void SScriptTaskHelper::init_functors(xr_vector<shared_str>& v_src, task_state_functors& v_dest)
+ {
+diff --git a/src/xrGame/GameTask.h b/src/xrGame/GameTask.h
+index 653a609699..4ef534e8f3 100644
+--- a/src/xrGame/GameTask.h
++++ b/src/xrGame/GameTask.h
+@@ -63,6 +63,11 @@ public:
+     bool m_def_location_enabled;
+     CMapLocation* m_linked_map_location;
+ 
++    // visibility (Lost Alpha DC <default_show> / show_subtask)
++    bool m_default_show{ true };
++    bool m_show_subtask{ true };
++    bool m_calls_show_next{ false };
++
+     // timing
+     ALife::_TIME_ID m_ReceiveTime;
+     ALife::_TIME_ID m_FinishTime;
+@@ -73,15 +78,22 @@ private:
+     // infos
+     xr_vector<shared_str> m_completeInfos;
+     xr_vector<shared_str> m_failInfos;
++    xr_vector<shared_str> m_skippedInfos;
+     xr_vector<shared_str> m_infos_on_complete;
+     xr_vector<shared_str> m_infos_on_fail;
++    xr_vector<shared_str> m_infos_on_skipped;
+ 
+     // functions
+     task_state_functors m_fail_lua_functions;
+     task_state_functors m_complete_lua_functions;
++    task_state_functors m_skipped_lua_functions;
+ 
+     task_state_functors m_lua_functions_on_complete;
+     task_state_functors m_lua_functions_on_fail;
++    task_state_functors m_lua_functions_on_skipped;
++
++    xr_vector<shared_str> m_s_skipped_lua_functions;
++    xr_vector<shared_str> m_s_lua_functions_on_skipped;
+ 
+ public:
+     SGameTaskObjective();
+@@ -151,6 +163,14 @@ public:
+     void AddOnFailInfo_script(const char* str);
+     void AddOnFailFunc_script(const char* str);
+ 
++    void AddSkippedInfo_script(const char* str);
++    void AddSkippedFunc_script(const char* str);
++
++    void AddOnSkippedInfo_script(const char* str);
++    void AddOnSkippedFunc_script(const char* str);
++
++    void ShowSubtask_script(bool show);
++
+     void CommitScriptHelperContents();
+ };
+ 
+diff --git a/src/xrGame/GameTaskDefs.h b/src/xrGame/GameTaskDefs.h
+index 35a8f3ff7d..ae383649be 100644
+--- a/src/xrGame/GameTaskDefs.h
++++ b/src/xrGame/GameTaskDefs.h
+@@ -5,6 +5,7 @@ enum ETaskState{
+ 	eTaskStateFail			= 0,
+ 	eTaskStateInProgress,
+ 	eTaskStateCompleted,
++	eTaskStateSkipped,
+ 	eTaskStateDummy			= u16(-1)
+ };
+ 
+diff --git a/src/xrGame/GametaskManager.cpp b/src/xrGame/GametaskManager.cpp
+index ad35606219..bb36b64286 100644
+--- a/src/xrGame/GametaskManager.cpp
++++ b/src/xrGame/GametaskManager.cpp
+@@ -135,7 +135,7 @@ CGameTask*	CGameTaskManager::GiveGameTaskToActor(CGameTask* t, u32 timeToComplet
+ 			}
+ 		}
+ 
+-		if(obj->m_map_object_id!=u16(-1) && obj->m_map_location.size() && obj->m_def_location_enabled)
++		if(obj->m_map_object_id!=u16(-1) && obj->m_map_location.size() && obj->m_def_location_enabled && obj->m_show_subtask)
+ 		{
+ 			CMapLocation* ml =	Level().MapManager().AddMapLocation(obj->m_map_location, obj->m_map_object_id);
+ 			if(obj->m_map_hint.size())	
+@@ -188,7 +188,7 @@ void CGameTaskManager::SetTaskState(CGameTask* t, ETaskState state, u16 objectiv
+ 	
+ 	auto releaseMapLocation = [this, t, state](SGameTaskObjective& o)
+ 	{
+-		if ((state != eTaskStateFail) && (state != eTaskStateCompleted))
++		if ((state != eTaskStateFail) && (state != eTaskStateCompleted) && (state != eTaskStateSkipped))
+ 			return;
+ 
+ 		CMapLocation* ml = o.SGameTaskObjective::LinkedMapLocation();
+@@ -262,7 +262,11 @@ void CGameTaskManager::SetTaskState(CGameTask* t, ETaskState state, u16 objectiv
+ 	}
+     else if (!isRoot && isActiveObj && objective_id != t->GetObjectivesCount(true))
+     { // not last objective
+-        t->SetActiveObjective(objective_id + 1);
++        u16 next_obj = objective_id + 1;
++        const u16 max_obj = t->GetObjectivesCount(true);
++        while (next_obj < max_obj && (t->Objective(next_obj).GetTaskState() != eTaskStateInProgress || !t->Objective(next_obj).m_show_subtask))
++            ++next_obj;
++        t->SetActiveObjective(next_obj);
+     }
+ 
+ 	if (CurrentGameUI())
+@@ -317,7 +321,7 @@ void CGameTaskManager::UpdateTasks						()
+ 
+                 ETaskState const state = obj.UpdateState();
+ 
+-                if ((state == eTaskStateFail) || (state == eTaskStateCompleted))
++                if ((state == eTaskStateFail) || (state == eTaskStateCompleted) || (state == eTaskStateSkipped))
+                     SetTaskState(t, state, i);
+             }
+         }
+@@ -377,8 +381,10 @@ void CGameTaskManager::UpdateActiveTask()
+ 
+ 				//1-st enable hidden locations
+ 				if ((!obj.m_def_location_enabled) &&
++					obj.m_show_subtask &&
+ 					(obj.GetTaskState() == eTaskStateInProgress) &&
+-					(activeTask->Objective(i - 1).GetTaskState() == eTaskStateCompleted))
++					(activeTask->Objective(i - 1).GetTaskState() == eTaskStateCompleted ||
++					 activeTask->Objective(i - 1).GetTaskState() == eTaskStateSkipped))
+ 				{
+ 					if (obj.m_map_object_id != u16(-1) && *obj.m_map_location)
+ 					{
+@@ -389,7 +395,7 @@ void CGameTaskManager::UpdateActiveTask()
+ 						ml->SetSerializable(true);
+ 					}
+ 				}
+-				bHasSpotPointer = bHasSpotPointer || (ActiveObjective() == &activeTask->Objective(i));
++				bHasSpotPointer = bHasSpotPointer || (ActiveObjective() == &activeTask->Objective(i) && obj.m_show_subtask && obj.GetTaskState() == eTaskStateInProgress);
+ 			}
+ 		}
+ 	}
+@@ -406,7 +412,7 @@ void CGameTaskManager::UpdateActiveTask()
+ 			
+ 			for(u16 i = 0; (i < activeTask->GetObjectivesCount())&&(!bDone) ;++i)
+ 			{
+-				if( (i == 0) || (activeTask->Objective(i).GetTaskState() != eTaskStateInProgress) )
++				if( (i == 0) || (activeTask->Objective(i).GetTaskState() != eTaskStateInProgress) || !activeTask->Objective(i).m_show_subtask )
+ 					continue;
+ 				
+ 				SetActiveTask					(activeTask);
+diff --git a/src/xrGame/GraviZone.cpp b/src/xrGame/GraviZone.cpp
+index d438109b4a..ae3e65cd9b 100644
+--- a/src/xrGame/GraviZone.cpp
++++ b/src/xrGame/GraviZone.cpp
+@@ -26,6 +26,7 @@ void CBaseGraviZone ::Load(const char* section)
+ 	m_fThrowInImpulse		= pSettings->r_float(section,	"throw_in_impulse");//800.f;
+ 	m_fThrowInImpulseAlive	= pSettings->r_float(section,	"throw_in_impulse_alive");//800.f;
+ 	m_fThrowInAtten			= pSettings->r_float(section,	"throw_in_atten");
++	m_fThrowInHitKoefAlive	= READ_IF_EXISTS(pSettings, r_float, section, "throw_in_hit_koef_alive", 1.0f);
+ 	m_fBlowoutRadiusPercent = pSettings->r_float(section,	"blowout_radius_percent");//0.3f;
+ 
+ 	m_fTeleHeight			= pSettings->r_float(section,	"tele_height");//1.5f;
+@@ -200,10 +201,23 @@ void CBaseGraviZone::AffectPull(CPhysicsShellHolder* GO,const Fvector& throw_in_
+ 	}
+ }
+ 
++float CBaseGraviZone::GraviRelativePower(float dist) const
++{
++	const float radius = Radius() * m_fThrowInAtten;
++	const float power = (radius < dist || fis_zero(radius)) ? 0.0f : (1.0f - m_fAttenuation * (dist / radius) * (dist / radius));
++	return (power < 0.0f) ? 0.0f : power;
++}
++
+ void CBaseGraviZone::AffectPullAlife(CEntityAlive* EA,const Fvector& throw_in_dir,float dist)
+ {
+ 	float rel_power = RelativePower(dist, Radius());
+-	float throw_power = m_fThrowInImpulseAlive*rel_power*rel_power*rel_power*rel_power*rel_power;
++	float dt_scale = 1.0f;
++	if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode])
++	{
++		const float dt_sec = float(m_iStateTime - m_iPreviousStateTime) * 0.001f;
++		dt_scale = std::clamp(dt_sec * 60.0f, 0.0f, 2.0f);
++	}
++	float throw_power = m_fThrowInImpulseAlive*dt_scale*rel_power*rel_power*rel_power*rel_power*rel_power;
+ 
+ 	Fvector vel;
+ 	vel.set(throw_in_dir);
+diff --git a/src/xrGame/GraviZone.h b/src/xrGame/GraviZone.h
+index dd07cb37cc..3ace02c8f4 100644
+--- a/src/xrGame/GraviZone.h
++++ b/src/xrGame/GraviZone.h
+@@ -39,6 +39,7 @@ public:
+ 	virtual void shedule_Update(u32 dt);
+ 	virtual bool BlowoutState();
+ 	virtual bool IdleState();
++	float GraviRelativePower(float dist) const;
+ 
+ 	virtual float BlowoutRadiusPercent(CPhysicsShellHolder* /*GO*/) { return m_fBlowoutRadiusPercent; }
+ 
+@@ -51,6 +52,8 @@ protected:
+ 	float m_fThrowInImpulseAlive;
+ 	//коэфф. зат€гивани€ (чем меньше, тем плавнее зат€гивает)
+ 	float m_fThrowInAtten;
++	//коэфф. силы хита при затягивании живых существ (LA DC)
++	float m_fThrowInHitKoefAlive = 1.0f;
+ 	//радиус действи€ выброса (в процентах от всего)
+ 	float m_fBlowoutRadiusPercent;
+ 
+diff --git a/src/xrGame/Inventory.cpp b/src/xrGame/Inventory.cpp
+index 6198f0db64..28826e4747 100644
+--- a/src/xrGame/Inventory.cpp
++++ b/src/xrGame/Inventory.cpp
+@@ -9,6 +9,8 @@
+ #include "WeaponMagazined.h"
+ #include "Grenade.h"
+ #include "Actor.h"
++#include "../xrCore/EngineExternal.h"
++#include "ScriptsSubsystems/Compability/LostAlphaLuaLayer.h"
+ #include "InventoryVolumeSystem.h"
+ #include "../xrScripts/script_callback_ex.h"
+ #include "ui/UICarBodyWnd.h"
+@@ -98,8 +100,15 @@ CInventory::CInventory()
+ 		xr_sprintf(slot_active, "%s%d", "slot_active_", k);
+ 		m_last_slot = k;
+ 
+-		m_slots[k].m_bPersistent = !!READ_IF_EXISTS(pSettings, r_bool, "inventory", slot_persistent, defaultSlotPersistent[k - 1]);
+-		m_slots[k].m_bAct = !!READ_IF_EXISTS(pSettings, r_bool, "inventory", slot_active, defaultSlotActive[k - 1]);
++		bool defPersistent = defaultSlotPersistent[k - 1];
++		bool defActive = defaultSlotActive[k - 1];
++		if (k == PISTOL_SLOT_NEW && EngineExternal().LostAlphaMode())
++		{
++			defPersistent = false;
++			defActive = true;
++		}
++		m_slots[k].m_bPersistent = !!READ_IF_EXISTS(pSettings, r_bool, "inventory", slot_persistent, defPersistent);
++		m_slots[k].m_bAct = !!READ_IF_EXISTS(pSettings, r_bool, "inventory", slot_active, defActive);
+ 	}
+ 
+ 	m_blocked_slots.resize(k + 1);
+@@ -334,7 +343,16 @@ void CInventory::Take(CGameObject* pObj, bool bNotActivate, bool strict_placemen
+ 		}
+ 		case eItemPlaceSlot:
+ 		{
+-			result = Slot(pIItem->m_ItemCurrPlace.slot_id, pIItem, bNotActivate, strict_placement);
++			u16 targetSlot = pIItem->m_ItemCurrPlace.slot_id;
++			if (targetSlot == INV_SLOT_2 &&
++				InventoryHolsterPistolSlotActiveInSettings() &&
++				InventoryHolsterExclusivePistolFootprint(pIItem) &&
++				ItemFromSlot(PISTOL_SLOT_NEW) == nullptr &&
++				GetOwner() && GetOwner()->cast_actor() != nullptr)
++			{
++				targetSlot = PISTOL_SLOT_NEW;
++			}
++			result = Slot(targetSlot, pIItem, bNotActivate, strict_placement);
+ 			if (!result)
+ 				pIItem->m_ItemCurrPlace.type = eItemPlaceUndefined;
+ #ifdef DEBUG
+@@ -982,6 +1000,10 @@ bool CInventory::Action(u16 cmd, u32 flags)
+ 	case kWPN_5:
+ 	case kWPN_6:
+ 	{
++		if (EngineExternal().LostAlphaMode() && pActor && LA_IsSlotsAndInvBlocked(pActor))
++		{
++			return true;
++		}
+ 		b_send_event = true;
+ 		if (cmd == kWPN_6 && !IsGameTypeSingleCompatible())
+ 		{
+@@ -989,6 +1011,21 @@ bool CInventory::Action(u16 cmd, u32 flags)
+ 		}
+ 
+ 		u16 slot = u16(cmd - kWPN_1 + 1);
++		if (cmd == kWPN_2 && InventoryHolsterPistolSlotActiveInSettings())
++		{
++			if (EngineExternal().LostAlphaMode())
++			{
++				if (ItemFromSlot(PISTOL_SLOT_NEW) != nullptr || get_action_dik(kWPN_7) != 0)
++				{
++					slot = PISTOL_SLOT_NEW;
++				}
++			}
++			else if (ItemFromSlot(INV_SLOT_2) == nullptr &&
++				ItemFromSlot(PISTOL_SLOT_NEW) != nullptr)
++			{
++				slot = PISTOL_SLOT_NEW;
++			}
++		}
+ 		if (flags & CMD_START)
+ 		{
+ 			ActiveWeapon(slot);
+@@ -996,6 +1033,10 @@ bool CInventory::Action(u16 cmd, u32 flags)
+ 	}break;
+ 	case kARTEFACT:
+ 	{
++		if (EngineExternal().LostAlphaMode() && pActor && LA_IsSlotsAndInvBlocked(pActor))
++		{
++			return true;
++		}
+ 		b_send_event = true;
+ 		if (flags & CMD_START)
+ 		{
+@@ -1011,16 +1052,23 @@ bool CInventory::Action(u16 cmd, u32 flags)
+ 	}break;
+ 	case kWPN_7:
+ 	{
++		if (EngineExternal().LostAlphaMode() && pActor && LA_IsSlotsAndInvBlocked(pActor))
++		{
++			return true;
++		}
+ 		b_send_event = true;
+ 		if (flags & CMD_START)
+ 		{
+-			if (GetActiveSlot() == PISTOL_SLOT_NEW && ActiveItem() != nullptr)
++			const u16 slot = (EngineExternal().LostAlphaMode() && InventoryHolsterPistolSlotActiveInSettings())
++				? INV_SLOT_2
++				: PISTOL_SLOT_NEW;
++			if (GetActiveSlot() == slot && ActiveItem() != nullptr)
+ 			{
+ 				Activate(NO_ACTIVE_SLOT);
+ 			}
+ 			else
+ 			{
+-				Activate(PISTOL_SLOT_NEW);
++				Activate(slot);
+ 			}
+ 		}
+ 	}break;
+@@ -1903,7 +1951,10 @@ void CInventory::SetSlotsBlocked(u16 mask, bool bBlock)
+ 
+ 	for (u16 i = FirstSlot(), ie = LastSlot(); i <= ie; ++i)
+ 	{
+-		if (mask & (1 << i))
++		const bool match = (i < 16)
++			? ((mask & (1u << i)) != 0)
++			: (EngineExternal().LostAlphaMode() && i == PISTOL_SLOT_NEW && (mask == INV_STATE_BLOCK_ALL || (mask & (1u << INV_SLOT_2)) != 0));
++		if (match)
+ 		{
+ 			if (bBlock)
+ 			{
+@@ -1992,6 +2043,9 @@ void CInventory::TryDeactivateActiveSlot(bool Force)
+ 
+ void CInventory::BlockSlot(u16 slot_id)
+ {
++	if (slot_id >= m_blocked_slots.size())
++		return;
++
+ 	++m_blocked_slots[slot_id];
+ 
+ 	VERIFY2(m_blocked_slots[slot_id] < 5, make_string<const char*>("blocked slot [%d] overflow"));
+@@ -1999,13 +2053,25 @@ void CInventory::BlockSlot(u16 slot_id)
+ 
+ void CInventory::UnblockSlot(u16 slot_id)
+ {
+-	VERIFY2(m_blocked_slots[slot_id] > 0, make_string<const char*>("blocked slot [%d] underflow"));
++	if (slot_id >= m_blocked_slots.size() || m_blocked_slots[slot_id] == 0)
++		return;
+ 
+ 	--m_blocked_slots[slot_id];
+ }
+ 
+ bool CInventory::IsSlotBlocked(u16 slot_id) const
+ {
++	if (EngineExternal().LostAlphaMode() && slot_id != BOLT_SLOT)
++	{
++		if (const CActor* actor = m_pOwner ? m_pOwner->cast_actor() : nullptr)
++		{
++			if (LA_IsSlotsAndInvBlocked(actor))
++			{
++				return true;
++			}
++		}
++	}
++
+ 	if (m_blocked_slots.size() <= slot_id)
+ 	{
+ 		return false;
+diff --git a/src/xrGame/Inventory.h b/src/xrGame/Inventory.h
+index a70a67220d..cd935864fd 100644
+--- a/src/xrGame/Inventory.h
++++ b/src/xrGame/Inventory.h
+@@ -157,6 +157,7 @@ public:
+ 	void InvalidateState() { m_dwModifyFrame = Device.dwFrame; }
+ 	void Items_SetCurrentEntityHud(bool current_entity);
+ 	bool isBeautifulForActiveSlot(CInventoryItem* pIItem);
++	bool IsSlotBlocked(u16 slot_id) const;
+ 
+ 	// Максимальное кол-во объектов на поясе
+ 	u32 m_iMaxBelt = 0;
+@@ -206,7 +207,6 @@ private:
+ 
+ 	U8Vec m_blocked_slots = {};
+ 
+-	bool IsSlotBlocked(u16 slot_id) const;
+ 	void TryActivatePrevSlot();
+ 	void TryDeactivateActiveSlot(bool Force = false);
+ 
+diff --git a/src/xrGame/InventoryOwner.cpp b/src/xrGame/InventoryOwner.cpp
+index 718e677c0f..978f06004a 100644
+--- a/src/xrGame/InventoryOwner.cpp
++++ b/src/xrGame/InventoryOwner.cpp
+@@ -173,7 +173,10 @@ void CInventoryOwner::net_Destroy()
+ 	inventory().Clear();
+ 	inventory().SetActiveSlot(NO_ACTIVE_SLOT);
+ 
+-	Level().MapManager().RemoveRelationLocation(this);
++	CGameObject* obj = cast_game_object();
++	CObject* active = obj ? Level().Objects.net_Find(obj->ID()) : nullptr;
++	if (!active || active == obj)
++		Level().MapManager().RemoveRelationLocation(this);
+ }
+ 
+ void CInventoryOwner::save(NET_Packet& output_packet)
+@@ -575,6 +578,16 @@ void CInventoryOwner::OnItemDrop(CInventoryItem* inventory_item, bool just_befor
+ 	{
+ 		nvg->OnItemDrop();
+ 	}
++	else if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode] &&
++		inventory_item &&
++		inventory_item->m_ItemCurrPlace.type == eItemPlaceSlot &&
++		inventory_item->m_ItemCurrPlace.slot_id == BACKPACK_SLOT)
++	{
++		if (CActor* actor = smart_cast<CActor*>(this); actor && actor->GetNightVisionEffector() && actor->GetNightVisionEffector()->GetStatus())
++		{
++			actor->GetNightVisionEffector()->SwitchNightVision(false);
++		}
++	}
+ 
+ 	CGameObject* object = cast_game_object();
+ 	VERIFY(object);
+@@ -596,6 +609,15 @@ void CInventoryOwner::OnItemRuck(CInventoryItem* inventory_item, const SInvItemP
+ 	{
+ 		nvg->OnItemRuck();
+ 	}
++	else if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode] &&
++		previous_place.type == eItemPlaceSlot &&
++		previous_place.slot_id == BACKPACK_SLOT)
++	{
++		if (CActor* actor = smart_cast<CActor*>(this); actor && actor->GetNightVisionEffector() && actor->GetNightVisionEffector()->GetStatus())
++		{
++			actor->GetNightVisionEffector()->SwitchNightVision(false);
++		}
++	}
+ 
+ 	CGameObject* object = cast_game_object();
+ 	VERIFY(object);
+@@ -610,6 +632,15 @@ void CInventoryOwner::OnItemSlot(CInventoryItem* inventory_item, const SInvItemP
+ 	{
+ 		nvg->OnItemToSlot();
+ 	}
++	else if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode] &&
++		inventory_item &&
++		inventory_item->CurrSlot() == BACKPACK_SLOT)
++	{
++		if (CActor* actor = smart_cast<CActor*>(this); actor && actor->GetNightVisionEffector() && actor->GetNightVisionEffector()->GetStatus())
++		{
++			actor->GetNightVisionEffector()->RefreshNightVision();
++		}
++	}
+ 
+ 	CGameObject* object = cast_game_object();
+ 	VERIFY(object);
+diff --git a/src/xrGame/InventoryWeaponSlotLayout.cpp b/src/xrGame/InventoryWeaponSlotLayout.cpp
+index 2868c587ac..e396743cb3 100644
+--- a/src/xrGame/InventoryWeaponSlotLayout.cpp
++++ b/src/xrGame/InventoryWeaponSlotLayout.cpp
+@@ -2,6 +2,7 @@
+ #include "InventoryWeaponSlotLayout.h"
+ #include "Inventory.h"
+ #include "inventory_item.h"
++#include "../xrCore/EngineExternal.h"
+ #include "../xrEngine/xr_level_controller.h"
+ 
+ bool InventorySecondarySlotPairingStrict()
+@@ -40,7 +41,7 @@ bool InventoryHolsterPistolSlotActiveInSettings()
+ 			r_bool,
+ 			"inventory",
+ 			"slot_active_16",
+-			false);
++			EngineExternal().LostAlphaMode());
+ 		isInitialized = true;
+ 	}
+ 	return cachedValue;
+@@ -86,6 +87,17 @@ u16 InventoryResolveSidearmEquipSlot(CInventoryItem* item)
+ 
+ u16 InventoryWeaponHotkeyToInventorySlot(u16 gameActionCmd)
+ {
++	if (EngineExternal().LostAlphaMode() && InventoryHolsterPistolSlotActiveInSettings())
++	{
++		if (gameActionCmd == kWPN_2)
++		{
++			return PISTOL_SLOT_NEW;
++		}
++		if (gameActionCmd == kWPN_7)
++		{
++			return INV_SLOT_2;
++		}
++	}
+ 	if (gameActionCmd == kWPN_7)
+ 	{
+ 		return PISTOL_SLOT_NEW;
+@@ -166,6 +178,17 @@ xr_span<const u16> InventoryWeaponCycleSlots()
+ 
+ u16 InventoryWeaponSlotToGameAction(u16 slotId)
+ {
++	if (EngineExternal().LostAlphaMode() && InventoryHolsterPistolSlotActiveInSettings())
++	{
++		if (slotId == PISTOL_SLOT_NEW)
++		{
++			return kWPN_2;
++		}
++		if (slotId == INV_SLOT_2)
++		{
++			return kWPN_7;
++		}
++	}
+ 	if (slotId == PISTOL_SLOT_NEW)
+ 	{
+ 		return kWPN_7;
+diff --git a/src/xrGame/Level_input.cpp b/src/xrGame/Level_input.cpp
+index b458e90d75..a1c6a41784 100644
+--- a/src/xrGame/Level_input.cpp
++++ b/src/xrGame/Level_input.cpp
+@@ -352,6 +352,7 @@ void CLevel::IR_OnKeyboardPress	(int key)
+ 
+ #ifndef MASTER_GOLD
+ 	switch (key) {
++#ifdef DEBUG
+ 	case SDL_SCANCODE_F7: {
+ 		if (!IsGameTypeSingle()) return;
+ 		FS.get_path					(_game_config_)->m_Flags.set(FS_Path::flNeedRescan, true);
+@@ -362,6 +363,7 @@ void CLevel::IR_OnKeyboardPress	(int key)
+ 		Send						(net_packet,net_flags(true));
+ 		return;
+ 	}
++#endif // DEBUG
+ 	case SDL_SCANCODE_KP_DIVIDE: {
+ 		if (!Server)
+ 			break;
+diff --git a/src/xrGame/Mincer.cpp b/src/xrGame/Mincer.cpp
+index b43e8e8c3b..8a2b4586ec 100644
+--- a/src/xrGame/Mincer.cpp
++++ b/src/xrGame/Mincer.cpp
+@@ -159,9 +159,14 @@ void CMincer::NotificateDestroy(CPHDestroyableNotificate* dn)
+ void CMincer::AffectPullAlife(CEntityAlive* EA,const Fvector& throw_in_dir,float dist)
+ {
+ 	float power = Power(dist, Radius());
++	if (EngineExternal()[EEngineExternalGame::EnableLostAlphaMode])
++	{
++		const float dt_sec = float(m_iStateTime - m_iPreviousStateTime) * 0.001f;
++		power *= dt_sec * m_fThrowInHitKoefAlive;
++	}
+ 	//Fvector dir;
+ 	//dir.random_dir(throw_in_dir,2.f*M_PI);
+-	if (EA != nullptr && EA->cast_actor() == nullptr)
++	if (EA != nullptr && EA->cast_actor() == nullptr && power > EPS_S)
+ 	{
+ 		Fvector pos_in_bone_space;
+ 		pos_in_bone_space.set(0,0,0);
+diff --git a/src/xrGame/PickupManager.cpp b/src/xrGame/PickupManager.cpp
+index be3dd12da7..3c0c9f4d11 100644
+--- a/src/xrGame/PickupManager.cpp
++++ b/src/xrGame/PickupManager.cpp
+@@ -12,9 +12,29 @@ CPickUpManager::CPickUpManager(CActor* NewOwner) :
+ 	Owner(NewOwner)
+ {
+ 	PickupMode = false;
++	PickupTrigger = false;
++	LastActiveFrame = u32(-2);
+ 	PickupInfoRadius = 100;
+ }
+ 
++void CPickUpManager::SetPickupMode(bool State)
++{
++	PickupMode = State;
++	if (State)
++	{
++		const u32 CurrentFrame = Device.dwFrame;
++		if (LastActiveFrame != CurrentFrame && LastActiveFrame + 1 != CurrentFrame)
++		{
++			PickupTrigger = true;
++		}
++		LastActiveFrame = CurrentFrame;
++	}
++	else
++	{
++		PickupTrigger = false;
++	}
++}
++
+ void CPickUpManager::RenderInfo()
+ {
+ 	Owner->feel_touch_update(Owner->CamPivot, PickupInfoRadius);
+diff --git a/src/xrGame/PickupManager.h b/src/xrGame/PickupManager.h
+index 5c9c82d2d9..8e2765e2f9 100644
+--- a/src/xrGame/PickupManager.h
++++ b/src/xrGame/PickupManager.h
+@@ -10,6 +10,8 @@ class CPickUpManager
+ 
+ 	//режим подбирания предметов
+ 	bool PickupMode;
++	bool PickupTrigger;
++	u32 LastActiveFrame;
+ 	collide::rq_results RQR;
+ public:
+ 	CPickUpManager(CActor* Owner);
+@@ -18,8 +20,10 @@ public:
+ 	bool CanPickItem(const Fvector& from, CObject* item);
+ 
+ 	IC void SetPickupRadius(float Radius) { PickupInfoRadius = Radius; }
+-	IC void SetPickupMode(bool State) { PickupMode = State; }
++	void SetPickupMode(bool State);
+ 	IC bool GetPickupMode() const { return PickupMode; }
++	IC bool GetPickupTrigger() const { return PickupTrigger; }
++	IC void ConsumePickupTrigger() { PickupTrigger = false; }
+ 
+ private:
+ 	void PickupInfoDraw(CObject* object);
+diff --git a/src/xrGame/SimpleDetector.cpp b/src/xrGame/SimpleDetector.cpp
+index 8269640982..470543ae0d 100644
+--- a/src/xrGame/SimpleDetector.cpp
++++ b/src/xrGame/SimpleDetector.cpp
+@@ -78,8 +78,8 @@ void CUIArtefactDetectorSimple::construct(CSimpleDetector* p)
+ {
+ 	m_parent = p;
+ 	const shared_str& hud_section = p->HudSection();
+-	m_fFlash_light_range = pSettings->r_float(hud_section, "flash_light_range");
+-	m_fOnOff_light_range = pSettings->r_float(hud_section, "onoff_light_range");
++	m_fFlash_light_range = READ_IF_EXISTS(pSettings, r_float, hud_section, "flash_light_range", 0.1f);
++	m_fOnOff_light_range = READ_IF_EXISTS(pSettings, r_float, hud_section, "onoff_light_range", 0.05f);
+ 	Flash(false, 0.0f);
+ }
+ 
+@@ -151,8 +151,10 @@ void CUIArtefactDetectorSimple::setup_internals()
+ 	m_flash_bone = K->LL_BoneID("light_bone_2");
+ 	m_on_off_bone = K->LL_BoneID("light_bone_1");
+ 
+-	K->LL_SetBoneVisible(m_flash_bone, false, true);
+-	K->LL_SetBoneVisible(m_on_off_bone, true, true);
++	if (m_flash_bone != BI_NONE)
++		K->LL_SetBoneVisible(m_flash_bone, false, true);
++	if (m_on_off_bone != BI_NONE)
++		K->LL_SetBoneVisible(m_on_off_bone, true, true);
+ 
+ 	m_pOnOfLAnim = LALib.FindItem("det_on_off");
+ 	m_pFlashLAnim = LALib.FindItem("det_flash");
+@@ -169,7 +171,7 @@ void CUIArtefactDetectorSimple::update()
+ 		return;
+ 	}
+ 
+-	if (m_flash_bone == BI_NONE)
++	if (!m_flash_light)
+ 	{
+ 		setup_internals();
+ 	}
+@@ -181,20 +183,23 @@ void CUIArtefactDetectorSimple::update()
+ 
+ 	firedeps fd;
+ 	hid->setup_firedeps(fd);
+-	if (m_flash_light->get_active())
++	if (m_flash_light && m_flash_light->get_active())
+ 	{
+ 		m_flash_light->set_position(fd.vLastFP);
+ 	}
+ 
+-	m_on_off_light->set_position(fd.vLastFP2);
+-	if (!m_on_off_light->get_active())
++	if (m_on_off_light)
+ 	{
+-		m_on_off_light->set_active(true);
+-	}
++		m_on_off_light->set_position(fd.vLastFP2);
++		if (!m_on_off_light->get_active())
++		{
++			m_on_off_light->set_active(true);
++		}
+ 
+-	int frame = 0;
+-	u32 clr = m_pOnOfLAnim->CalculateRGB(Device.fTimeGlobal, frame);
+-	Fcolor fclr;
+-	fclr.set(clr);
+-	m_on_off_light->set_color(fclr);
++		int frame = 0;
++		u32 clr = m_pOnOfLAnim ? m_pOnOfLAnim->CalculateRGB(Device.fTimeGlobal, frame) : 0xff00ff00;
++		Fcolor fclr;
++		fclr.set(clr);
++		m_on_off_light->set_color(fclr);
++	}
+ }
+diff --git a/src/xrGame/Torch.cpp b/src/xrGame/Torch.cpp
+index 847d4aba25..be4b4942b0 100644
+--- a/src/xrGame/Torch.cpp
++++ b/src/xrGame/Torch.cpp
+@@ -182,14 +182,31 @@ bool CTorch::net_Spawn(CSE_Abstract* DC)
+ 		lanim = LALib.FindItem(pUserData->r_string("torch_definition", "color_animator"));
+ 		guid_bone = K->LL_BoneID(pUserData->r_string("torch_definition", "guide_bone"));	VERIFY(guid_bone != BI_NONE);
+ 
+-		Fcolor clr = pUserData->r_fcolor("torch_definition", (b_r2) ? "color_r2" : "color");
++		auto read_torch_float = [&](const char* k1, const char* k2, const char* k3, float fallback) -> float
++		{
++			if (k1 && pUserData->line_exist("torch_definition", k1))
++				return pUserData->r_float("torch_definition", k1);
++			if (k2 && pUserData->line_exist("torch_definition", k2))
++				return pUserData->r_float("torch_definition", k2);
++			if (k3 && pUserData->line_exist("torch_definition", k3))
++				return pUserData->r_float("torch_definition", k3);
++			return fallback;
++		};
++
++		const char* colorKey = (b_r2 && pUserData->line_exist("torch_definition", "color_r2")) ? "color_r2" : "color";
++		Fcolor clr = pUserData->r_fcolor("torch_definition", colorKey);
+ 		fBrightness = clr.intensity();
+-		float range = pUserData->r_float("torch_definition", (b_r2) ? "range_r2" : "range");
++		float range = b_r2
++			? read_torch_float("range_r2", "range_max_r2", "range", read_torch_float("range_max", nullptr, nullptr, 24.0f))
++			: read_torch_float("range", "range_max", nullptr, 30.0f);
+ 		light_render->set_color(clr);
+ 		light_render->set_range(range);
+ 
+-		Fcolor clr_o = pUserData->r_fcolor("torch_definition", (b_r2) ? "omni_color_r2" : "omni_color");
+-		float range_o = pUserData->r_float("torch_definition", (b_r2) ? "omni_range_r2" : "omni_range");
++		const char* omniColorKey = (b_r2 && pUserData->line_exist("torch_definition", "omni_color_r2")) ? "omni_color_r2" : "omni_color";
++		Fcolor clr_o = pUserData->r_fcolor("torch_definition", omniColorKey);
++		float range_o = b_r2
++			? read_torch_float("omni_range_r2", "omni_range", nullptr, 1.0f)
++			: read_torch_float("omni_range", nullptr, nullptr, 1.0f);
+ 		light_omni->set_color(clr_o);
+ 		light_omni->set_range(range_o);
+ 
+diff --git a/src/xrGame/Weapon.cpp b/src/xrGame/Weapon.cpp
+index 486fca2716..692bd4e852 100644
+--- a/src/xrGame/Weapon.cpp
++++ b/src/xrGame/Weapon.cpp
+@@ -3265,7 +3265,7 @@ void CWeapon::reload(const char* section)
+ 
+ 	bUseAltScope = !!bReloadSectionScope(section);
+ 
+-	if (m_eScopeStatus == ALife::eAddonAttachable) {
++	if (m_eScopeStatus == ALife::eAddonAttachable && !m_scopes.empty()) {
+ 		m_addon_holder_range_modifier = READ_IF_EXISTS(
+ 			pSettings, r_float, GetScopeName(), "holder_range_modifier", m_holder_range_modifier);
+ 		m_addon_holder_fov_modifier = READ_IF_EXISTS(pSettings, r_float, GetScopeName(),
+diff --git a/src/xrGame/WeaponBinoculars.cpp b/src/xrGame/WeaponBinoculars.cpp
+index 309adb112c..f3869f0cff 100644
+--- a/src/xrGame/WeaponBinoculars.cpp
++++ b/src/xrGame/WeaponBinoculars.cpp
+@@ -14,7 +14,7 @@ void CWeaponBinoculars::Load(const char* section)
+ 	inherited::Load(section);
+ 
+ 	// Sounds
+-	m_bVision = !!pSettings->r_bool(section, "vision_present");
++	m_bVision = !!READ_IF_EXISTS(pSettings, r_bool, section, "vision_present", false);
+ 
+ 	if (m_bVision)
+ 	{
+diff --git a/src/xrGame/WeaponStatMgun.cpp b/src/xrGame/WeaponStatMgun.cpp
+index a7943f7584..e2f1676482 100644
+--- a/src/xrGame/WeaponStatMgun.cpp
++++ b/src/xrGame/WeaponStatMgun.cpp
+@@ -44,26 +44,52 @@ CWeaponStatMgun::~CWeaponStatMgun()
+ 
+ void CWeaponStatMgun::SetBoneCallbacks()
+ {
+-	m_pPhysicsShell->EnabledCallbacks(false);
++	if (m_bone_callbacks_set)
++		return;
+ 
+-	IKinematics* pK = PKinematics(Visual());
++	if (m_pPhysicsShell)
++		m_pPhysicsShell->EnabledCallbacks(false);
+ 
+-	CBoneInstance& biX = pK->LL_GetBoneInstance(m_rotate_x_bone);
+-	biX.set_callback(bctCustom, BoneCallbackX, this);
+-	CBoneInstance& biY = pK->LL_GetBoneInstance(m_rotate_y_bone);
+-	biY.set_callback(bctCustom, BoneCallbackY, this);
++	IKinematics* pK = Visual() ? PKinematics(Visual()) : nullptr;
++	if (pK)
++	{
++		if (m_rotate_x_bone != BI_NONE)
++		{
++			CBoneInstance& biX = pK->LL_GetBoneInstance(m_rotate_x_bone);
++			biX.set_callback(bctCustom, BoneCallbackX, this);
++		}
++		if (m_rotate_y_bone != BI_NONE)
++		{
++			CBoneInstance& biY = pK->LL_GetBoneInstance(m_rotate_y_bone);
++			biY.set_callback(bctCustom, BoneCallbackY, this);
++		}
++	}
++	m_bone_callbacks_set = true;
+ }
+ 
+ void CWeaponStatMgun::ResetBoneCallbacks()
+ {
+-	IKinematics* pK = PKinematics(Visual());
++	if (!m_bone_callbacks_set)
++		return;
+ 
+-	CBoneInstance& biX = pK->LL_GetBoneInstance(m_rotate_x_bone);
+-	biX.reset_callback();
+-	CBoneInstance& biY = pK->LL_GetBoneInstance(m_rotate_y_bone);
+-	biY.reset_callback();
++	IKinematics* pK = Visual() ? PKinematics(Visual()) : nullptr;
++	if (pK)
++	{
++		if (m_rotate_x_bone != BI_NONE)
++		{
++			CBoneInstance& biX = pK->LL_GetBoneInstance(m_rotate_x_bone);
++			biX.reset_callback();
++		}
++		if (m_rotate_y_bone != BI_NONE)
++		{
++			CBoneInstance& biY = pK->LL_GetBoneInstance(m_rotate_y_bone);
++			biY.reset_callback();
++		}
++	}
+ 
+-	m_pPhysicsShell->EnabledCallbacks(true);
++	if (m_pPhysicsShell)
++		m_pPhysicsShell->EnabledCallbacks(true);
++	m_bone_callbacks_set = false;
+ }
+ 
+ void CWeaponStatMgun::Load(const char* section)
+@@ -107,29 +133,76 @@ bool CWeaponStatMgun::net_Spawn(CSE_Abstract* DC)
+ 
+ 	R_ASSERT2(pUserData, "Empty WeaponStatMgun user data!");
+ 
+-	m_rotate_x_bone = K->LL_BoneID(pUserData->r_string("mounted_weapon_definition", "rotate_x_bone"));
+-	m_rotate_y_bone = K->LL_BoneID(pUserData->r_string("mounted_weapon_definition", "rotate_y_bone"));
+-	m_fire_bone = K->LL_BoneID(pUserData->r_string("mounted_weapon_definition", "fire_bone"));
+-	m_camera_bone = K->LL_BoneID(pUserData->r_string("mounted_weapon_definition", "camera_bone"));
++	auto getBoneName = [&](const char* primary, const char* fallback) -> const char*
++	{
++		if (pUserData->line_exist("mounted_weapon_definition", primary))
++			return pUserData->r_string("mounted_weapon_definition", primary);
++		if (fallback && pUserData->line_exist("mounted_weapon_definition", fallback))
++			return pUserData->r_string("mounted_weapon_definition", fallback);
++		return nullptr;
++	};
++
++	const char* rotX = getBoneName("rotate_x_bone", "wpn_rotate_x_bone");
++	const char* rotY = getBoneName("rotate_y_bone", "wpn_rotate_y_bone");
++	const char* fireB = getBoneName("fire_bone", "wpn_fire_bone");
++	const char* camB = getBoneName("camera_bone", nullptr);
++
++	m_rotate_x_bone = rotX ? K->LL_BoneID(rotX) : BI_NONE;
++	m_rotate_y_bone = rotY ? K->LL_BoneID(rotY) : BI_NONE;
++	m_fire_bone = fireB ? K->LL_BoneID(fireB) : BI_NONE;
++	m_camera_bone = camB ? K->LL_BoneID(camB) : BI_NONE;
+ 
+ 	U16Vec fixed_bones;
+ 	fixed_bones.push_back(K->LL_GetBoneRoot());
+ 	PPhysicsShell() = P_build_Shell(this, false, fixed_bones);
+ 
+-	CBoneData& bdX = K->LL_GetData(m_rotate_x_bone); VERIFY(bdX.IK_data.type == jtJoint);
+-	m_lim_x_rot.set(bdX.IK_data.limits[0].limit.x, bdX.IK_data.limits[0].limit.y);
+-	CBoneData& bdY = K->LL_GetData(m_rotate_y_bone); VERIFY(bdY.IK_data.type == jtJoint);
+-	m_lim_y_rot.set(bdY.IK_data.limits[1].limit.x, bdY.IK_data.limits[1].limit.y);
++	if (m_rotate_x_bone != BI_NONE)
++	{
++		CBoneData& bdX = K->LL_GetData(m_rotate_x_bone);
++		m_lim_x_rot.set(bdX.IK_data.limits[0].limit.x, bdX.IK_data.limits[0].limit.y);
++	}
++	else
++	{
++		m_lim_x_rot.set(-PI_DIV_4, PI_DIV_4);
++	}
+ 
++	if (m_rotate_y_bone != BI_NONE)
++	{
++		CBoneData& bdY = K->LL_GetData(m_rotate_y_bone);
++		m_lim_y_rot.set(bdY.IK_data.limits[1].limit.x, bdY.IK_data.limits[1].limit.y);
++	}
++	else
++	{
++		m_lim_y_rot.set(-PI_DIV_2, PI_DIV_2);
++	}
+ 
+ 	xr_vector<Fmatrix> matrices;
+ 	K->LL_GetBindTransform(matrices);
+-	m_i_bind_x_xform.invert(matrices[m_rotate_x_bone]);
+-	m_i_bind_y_xform.invert(matrices[m_rotate_y_bone]);
+-	m_bind_x_rot = matrices[m_rotate_x_bone].k.getP();
+-	m_bind_y_rot = matrices[m_rotate_y_bone].k.getH();
+-	m_bind_x.set(matrices[m_rotate_x_bone].c);
+-	m_bind_y.set(matrices[m_rotate_y_bone].c);
++	if (m_rotate_x_bone != BI_NONE && m_rotate_x_bone < matrices.size())
++	{
++		m_i_bind_x_xform.invert(matrices[m_rotate_x_bone]);
++		m_bind_x_rot = matrices[m_rotate_x_bone].k.getP();
++		m_bind_x.set(matrices[m_rotate_x_bone].c);
++	}
++	else
++	{
++		m_i_bind_x_xform.identity();
++		m_bind_x_rot = 0.f;
++		m_bind_x.set(0.f, 0.f, 0.f);
++	}
++
++	if (m_rotate_y_bone != BI_NONE && m_rotate_y_bone < matrices.size())
++	{
++		m_i_bind_y_xform.invert(matrices[m_rotate_y_bone]);
++		m_bind_y_rot = matrices[m_rotate_y_bone].k.getH();
++		m_bind_y.set(matrices[m_rotate_y_bone].c);
++	}
++	else
++	{
++		m_i_bind_y_xform.identity();
++		m_bind_y_rot = 0.f;
++		m_bind_y.set(0.f, 0.f, 0.f);
++	}
+ 
+ 	m_cur_x_rot = m_bind_x_rot;
+ 	m_cur_y_rot = m_bind_y_rot;
+@@ -176,6 +249,18 @@ void CWeaponStatMgun::net_Import(NET_Packet& P)	// import from server
+ void CWeaponStatMgun::UpdateCL()
+ {
+ 	inheritedPH::UpdateCL			();
++
++	if (m_npc_owner_id != u16(-1))
++	{
++		CObject* npc = Level().Objects.net_Find(m_npc_owner_id);
++		if (!npc || npc->getDestroy())
++		{
++			FireEnd();
++			ResetBoneCallbacks();
++			SetNpcOwner(nullptr);
++		}
++	}
++
+ 	UpdateBarrelDir					();
+ 	UpdateFire						();
+ 
+@@ -200,6 +285,9 @@ void	CWeaponStatMgun::Hit(SHit* pHDS)
+ 
+ void CWeaponStatMgun::UpdateBarrelDir()
+ {
++	if (!Visual() || m_fire_bone == BI_NONE || m_rotate_x_bone == BI_NONE || m_rotate_y_bone == BI_NONE)
++		return;
++
+ 	IKinematics* K		= Visual()->dcast_PKinematics();
+ 	m_fire_bone_xform	= K->LL_GetTransform(m_fire_bone);
+ 
+@@ -292,6 +380,20 @@ void CWeaponStatMgun::Action				(u16 id, u32 flags)
+ 			if(flags==CMD_START)	FireStart	();
+ 			else					FireEnd		();
+ 		}break;
++		case eActivate:{
++			SetBoneCallbacks();
++		}break;
++		case eDeactivate:{
++			FireEnd();
++			ResetBoneCallbacks();
++			SetNpcOwner(nullptr);
++		}break;
++		case eFireStart:{
++			FireStart();
++		}break;
++		case eFireStop:{
++			FireEnd();
++		}break;
+ 	}
+ }
+ 
+@@ -300,11 +402,44 @@ void CWeaponStatMgun::SetParam			(int id, Fvector2 val)
+ 	inheritedHolder::SetParam(id, val);
+ 	switch (id){
+ 		case DESIRED_DIR:
++		case eDesiredDir:
+ 			SetDesiredDir(val.x,val.y);
+ 			break;
+ 	}
+ }
+ 
++void CWeaponStatMgun::SetParam			(int id, Fvector val)
++{
++	inheritedHolder::SetParam(id, val);
++	switch (id)
++	{
++		case eDesiredEnemyDir:
++			m_destEnemyDir.set(val);
++			m_destEnemyDir.normalize_safe();
++			break;
++		case eDesiredEnemyPos:
++			SetDesiredEnemyPos(val);
++			break;
++	}
++}
++
++void CWeaponStatMgun::SetNpcOwner		(CGameObject* obj)
++{
++	m_npc_owner_id = obj ? obj->ID() : u16(-1);
++	inheritedHolder::SetNpcOwner(obj);
++}
++
++void CWeaponStatMgun::SetDesiredEnemyPos(Fvector pos)
++{
++	Fvector dir;
++	dir.sub(pos, m_fire_pos);
++	if (dir.magnitude() > EPS_L)
++	{
++		dir.normalize();
++		m_destEnemyDir.set(dir);
++	}
++}
++
+ bool CWeaponStatMgun::attach_Actor		(CGameObject* actor)
+ {
+ 	if (Owner())
+diff --git a/src/xrGame/WeaponStatMgun.h b/src/xrGame/WeaponStatMgun.h
+index 94fa43af85..09b4e8eb02 100644
+--- a/src/xrGame/WeaponStatMgun.h
++++ b/src/xrGame/WeaponStatMgun.h
+@@ -80,6 +80,8 @@ private:
+ 	float					m_vibration_time = 0.1f;
+ 	float					m_vibration_factor_left = 1.0f;
+ 	float					m_vibration_factor_right = 1.0f;
++	u16						m_npc_owner_id = u16(-1);
++	bool					m_bone_callbacks_set = false;
+ protected:
+ 	void					UpdateBarrelDir		();
+ 	virtual const Fvector&	get_CurrentFirePoint();
+@@ -120,4 +122,21 @@ public:
+ 
+ 	virtual void			Action				(u16 id, u32 flags);
+ 	virtual void			SetParam			(int id, Fvector2 val);
++	virtual void			SetParam			(int id, Fvector val);
++
++	// Lost Alpha DC CMountedTurret compatibility
++	enum ETurretAction
++	{
++		eActivate = 1,
++		eDeactivate = 2,
++		eDesiredDir = 3,
++		eDesiredEnemyDir = 4,
++		eDesiredEnemyPos = 5,
++		eFireStart = 6,
++		eFireStop = 7,
++	};
++	virtual void			SetNpcOwner			(CGameObject* obj) override;
++			void			SetDesiredEnemyPos	(Fvector pos);
++			Fvector			GetFirePoint		() const { return m_fire_pos; }
++			Fvector			GetFireDir			() const { return m_destEnemyDir; }
+ };
+\ No newline at end of file
+diff --git a/src/xrGame/WeaponStatMgunFire.cpp b/src/xrGame/WeaponStatMgunFire.cpp
+index fd795582dc..bdf5fa9f02 100644
+--- a/src/xrGame/WeaponStatMgunFire.cpp
++++ b/src/xrGame/WeaponStatMgunFire.cpp
+@@ -113,9 +113,9 @@ void CWeaponStatMgun::UpdateFire()
+ 
+ void CWeaponStatMgun::OnShot()
+ {
+-	VERIFY(Owner());
++	CGameObject* shooter = Owner() ? Owner() : static_cast<CGameObject*>(this);
+ 
+-	FireBullet(m_fire_pos, m_fire_dir, fireDispersionBase, *m_Ammo, Owner()->ID(), ID(), SendHitAllowed(Owner()));
++	FireBullet(m_fire_pos, m_fire_dir, fireDispersionBase, *m_Ammo, shooter->ID(), ID(), SendHitAllowed(shooter));
+ 
+ 	if (m_bLightShotEnabled)
+ 	{
+@@ -126,8 +126,8 @@ void CWeaponStatMgun::OnShot()
+ 	StartSmokeParticle(zero_vel);
+ 	StartShellParticle(zero_vel);
+ 
+-	bool b_hud_mode = (Level().CurrentEntity() == Owner()->dcast_CObject());
+-	m_sounds_layered.PlaySound("sndShot", m_fire_pos, Owner(), b_hud_mode);
++	bool b_hud_mode = (Level().CurrentEntity() == shooter->dcast_CObject());
++	m_sounds_layered.PlaySound("sndShot", m_fire_pos, shooter, b_hud_mode);
+ 
+ 	if (Owner() && Owner() == Level().CurrentControlEntity())
+ 	{
+diff --git a/src/xrGame/WeaponUpgrade.cpp b/src/xrGame/WeaponUpgrade.cpp
+index 473e9ac742..840e2c922d 100644
+--- a/src/xrGame/WeaponUpgrade.cpp
++++ b/src/xrGame/WeaponUpgrade.cpp
+@@ -260,7 +260,7 @@ bool CWeapon::install_upgrade_hit(const char* section, bool test)
+ bool CWeapon::install_upgrade_addon(const char* section, bool test)
+ {
+ 	bool result = false;
+-	//const char* weapon_section = cNameSect().c_str(); 
++	const char* weapon_section = cNameSect().c_str();
+ 
+ 	// 0 - no addon // 1 - permanent // 2 - attachable
+ 	int temp_int = (int)m_eScopeStatus;
+@@ -272,11 +272,18 @@ bool CWeapon::install_upgrade_addon(const char* section, bool test)
+ 		{
+ 			result |= process_if_exists(section, "holder_range_modifier", m_addon_holder_range_modifier, test);
+ 			result |= process_if_exists(section, "holder_fov_modifier", m_addon_holder_fov_modifier, test);
+-			bUseAltScope = pSettings->line_exist(section, "scopes");
++
++			const char* alt_scopes_source = nullptr;
++			if (bReloadSectionScope(section))
++				alt_scopes_source = section;
++			else if (bReloadSectionScope(weapon_section))
++				alt_scopes_source = weapon_section;
++
++			bUseAltScope = (alt_scopes_source != nullptr);
+ 
+ 			if (bUseAltScope)
+ 			{
+-				const char* str = pSettings->r_string(section, "scopes");
++				const char* str = pSettings->r_string(alt_scopes_source, "scopes");
+ 				for (int i = 0, count = _GetItemCount(str); i < count; ++i)
+ 				{
+ 					string128 scope_section;
+@@ -306,14 +313,35 @@ bool CWeapon::install_upgrade_addon(const char* section, bool test)
+ 							m_scopes.push_back(scope_section);
+ 						}
+ 					}
+-					else
++					else if (pSettings->line_exist(section, "scope_name"))
+ 					{
+ 						m_scopes.push_back(section);
+ 					}
++					else if (m_scopes.empty())
++					{
++						if (pSettings->line_exist(weapon_section, "scopes_sect"))
++						{
++							const char* str = pSettings->r_string(weapon_section, "scopes_sect");
++							for (int i = 0, count = _GetItemCount(str); i < count; ++i)
++							{
++								string128						scope_section;
++								_GetItem(str, i, scope_section);
++								m_scopes.push_back(scope_section);
++							}
++						}
++						else if (pSettings->line_exist(weapon_section, "scope_name"))
++						{
++							m_scopes.push_back(weapon_section);
++						}
++					}
+ 				}
+ 				else
+ 				{
+-					m_scopes.push_back(section);
++					if (pSettings->line_exist(section, "scope_name"))
++						m_scopes.push_back(section);
++					else if (m_scopes.empty() && pSettings->line_exist(weapon_section, "scope_name"))
++						m_scopes.push_back(weapon_section);
++
+ 					if (m_eScopeStatus == ALife::eAddonPermanent)
+ 						InitAddons();
+ 				}
+@@ -330,10 +358,17 @@ bool CWeapon::install_upgrade_addon(const char* section, bool test)
+ 		m_eSilencerStatus = (ALife::EWeaponAddonStatus)temp_int;
+ 		if (m_eSilencerStatus == ALife::eAddonAttachable || m_eSilencerStatus == ALife::eAddonPermanent)
+ 		{
+-			m_sSilencerName = pSettings->r_string(section, "silencer_name");
++			const char* sil_name_sect = pSettings->line_exist(section, "silencer_name") ? section : weapon_section;
++			if (pSettings->line_exist(sil_name_sect, "silencer_name"))
++				m_sSilencerName = pSettings->r_string(sil_name_sect, "silencer_name");
++
++			const char* sil_x_sect = pSettings->line_exist(section, "silencer_x") ? section : weapon_section;
++			if (pSettings->line_exist(sil_x_sect, "silencer_x"))
++				m_iSilencerX = pSettings->r_s32(sil_x_sect, "silencer_x") * ScaleIcon;
+ 
+-			m_iSilencerX = pSettings->r_s32(section, "silencer_x") * ScaleIcon;
+-			m_iSilencerY = pSettings->r_s32(section, "silencer_y") * ScaleIcon;
++			const char* sil_y_sect = pSettings->line_exist(section, "silencer_y") ? section : weapon_section;
++			if (pSettings->line_exist(sil_y_sect, "silencer_y"))
++				m_iSilencerY = pSettings->r_s32(sil_y_sect, "silencer_y") * ScaleIcon;
+ 
+ 			if (m_eSilencerStatus == ALife::eAddonPermanent)
+ 				InitAddons();
+@@ -348,10 +383,17 @@ bool CWeapon::install_upgrade_addon(const char* section, bool test)
+ 		m_eGrenadeLauncherStatus = (ALife::EWeaponAddonStatus)temp_int;
+ 		if (m_eGrenadeLauncherStatus == ALife::eAddonAttachable || m_eGrenadeLauncherStatus == ALife::eAddonPermanent)
+ 		{
+-			m_sGrenadeLauncherName = pSettings->r_string(section, "grenade_launcher_name");
++			const char* gl_name_sect = pSettings->line_exist(section, "grenade_launcher_name") ? section : weapon_section;
++			if (pSettings->line_exist(gl_name_sect, "grenade_launcher_name"))
++				m_sGrenadeLauncherName = pSettings->r_string(gl_name_sect, "grenade_launcher_name");
++
++			const char* gl_x_sect = pSettings->line_exist(section, "grenade_launcher_x") ? section : weapon_section;
++			if (pSettings->line_exist(gl_x_sect, "grenade_launcher_x"))
++				m_iGrenadeLauncherX = pSettings->r_s32(gl_x_sect, "grenade_launcher_x") * ScaleIcon;
+ 
+-			m_iGrenadeLauncherX = pSettings->r_s32(section, "grenade_launcher_x") * ScaleIcon;
+-			m_iGrenadeLauncherY = pSettings->r_s32(section, "grenade_launcher_y") * ScaleIcon;
++			const char* gl_y_sect = pSettings->line_exist(section, "grenade_launcher_y") ? section : weapon_section;
++			if (pSettings->line_exist(gl_y_sect, "grenade_launcher_y"))
++				m_iGrenadeLauncherY = pSettings->r_s32(gl_y_sect, "grenade_launcher_y") * ScaleIcon;
+ 
+ 			if (m_eGrenadeLauncherStatus == ALife::eAddonPermanent)
+ 				InitAddons();
+diff --git a/src/xrGame/ZoneVisual.cpp b/src/xrGame/ZoneVisual.cpp
+index 392d3103cc..031a21c52c 100644
+--- a/src/xrGame/ZoneVisual.cpp
++++ b/src/xrGame/ZoneVisual.cpp
+@@ -22,24 +22,45 @@ bool CVisualZone::	net_Spawn						(CSE_Abstract* DC)
+ 	CSE_Abstract* e = (CSE_Abstract*)(DC);
+ 	CSE_ALifeZoneVisual* Z = smart_cast<CSE_ALifeZoneVisual*>(e);
+ 	IKinematicsAnimated* SA = Visual()->dcast_PKinematicsAnimated();
+-	m_attack_animation			= SA->ID_Cycle_Safe(Z->attack_animation);
++
++	m_idle_animation.invalidate();
++	if (Z->startup_animation.size())
++		m_idle_animation = SA->ID_Cycle_Safe(Z->startup_animation);
++	if (!m_idle_animation.valid() && pSettings->line_exist(cNameSect(), "idle_anim_name"))
++		m_idle_animation = SA->ID_Cycle_Safe(pSettings->r_string(cNameSect(), "idle_anim_name"));
++	if (!m_idle_animation.valid())
++		m_idle_animation = SA->ID_Cycle_Safe("idle");
+ 	R_ASSERT2				(
+-		m_attack_animation.valid(),
++		m_idle_animation.valid(),
+ 		make_string<const char*>(
+-			"object[%s]: cannot find attack animation[%s] in model[%s]",
++			"object[%s]: cannot find startup animation[%s] in model[%s]",
+ 			cName().c_str(),
+-			Z->attack_animation.c_str(),
++			Z->startup_animation.size() ? Z->startup_animation.c_str() : "",
+ 			cNameVisual().c_str()
+ 		)
+ 	) ;
+ 
+-	m_idle_animation			= SA->ID_Cycle_Safe(Z->startup_animation);
++	m_attack_animation.invalidate();
++	if (Z->attack_animation.size())
++		m_attack_animation = SA->ID_Cycle_Safe(Z->attack_animation);
++	if (!m_attack_animation.valid() && pSettings->line_exist(cNameSect(), "attack_anim_name"))
++		m_attack_animation = SA->ID_Cycle_Safe(pSettings->r_string(cNameSect(), "attack_anim_name"));
++	if (!m_attack_animation.valid() && pSettings->line_exist(cNameSect(), "blast_animation"))
++		m_attack_animation = SA->ID_Cycle_Safe(pSettings->r_string(cNameSect(), "blast_animation"));
++	if (!m_attack_animation.valid() && m_idle_animation.valid())
++	{
++		Msg("! [CVisualZone] object[%s]: cannot find attack animation[%s] in model[%s], falling back to idle animation",
++			cName().c_str(),
++			Z->attack_animation.size() ? Z->attack_animation.c_str() : "",
++			cNameVisual().c_str());
++		m_attack_animation = m_idle_animation;
++	}
+ 	R_ASSERT2				(
+-		m_idle_animation.valid(),
++		m_attack_animation.valid(),
+ 		make_string<const char*>(
+-			"object[%s]: cannot find startup animation[%s] in model[%s]",
++			"object[%s]: cannot find attack animation[%s] in model[%s]",
+ 			cName().c_str(),
+-			Z->startup_animation.c_str(),
++			Z->attack_animation.size() ? Z->attack_animation.c_str() : "",
+ 			cNameVisual().c_str()
+ 		)
+ 	) ;
+diff --git a/src/xrGame/attachable_item_inline.h b/src/xrGame/attachable_item_inline.h
+index 747866240b..33cb68764a 100644
+--- a/src/xrGame/attachable_item_inline.h
++++ b/src/xrGame/attachable_item_inline.h
+@@ -13,6 +13,7 @@ IC CAttachableItem::CAttachableItem()
+ 	m_item = 0;
+ 	m_offset.identity();
+ 	m_bone_name = "";
++	m_bone_id = u16(-1);
+ 	m_enabled = true;
+ #ifdef DEBUG
+ 	m_valid = false;
+diff --git a/src/xrGame/attachment_owner.cpp b/src/xrGame/attachment_owner.cpp
+index 36a64a34a8..08472fd745 100644
+--- a/src/xrGame/attachment_owner.cpp
++++ b/src/xrGame/attachment_owner.cpp
+@@ -54,7 +54,10 @@ void CAttachmentOwner::renderable_Render()
+ {
+ 	for (CAttachableItem* item : m_attached_objects)
+ 	{
+-		item->renderable_Render();
++		if (item->bone_id() != BI_NONE)
++		{
++			item->renderable_Render();
++		}
+ 	}
+ }
+ 
+@@ -67,18 +70,29 @@ void AttachmentCallback(IKinematics* tpKinematics)
+ 	CAttachmentOwner* attachment_owner = game_object != nullptr ? game_object->cast_attachment_owner() : nullptr;
+ 	VERIFY(attachment_owner);
+ 
+-	if (game_object == nullptr)
++	if (game_object == nullptr || attachment_owner == nullptr)
+ 	{
+ 		R_ASSERT(game_object);
+ 		return;
+ 	}
+ 
+ 	IKinematics* kinematics = PKinematics(game_object->Visual());
++	if (kinematics == nullptr)
++	{
++		return;
++	}
+ 
++	const u16 bone_count = kinematics->LL_BoneCount();
+ 	for (const CAttachableItem* it : attachment_owner->attached_objects())
+ 	{
++		const u16 bone_id = it->bone_id();
++		if (bone_id == BI_NONE || bone_id >= bone_count)
++		{
++			continue;
++		}
++
+ 		Fmatrix bone_mtx;
+-		kinematics->Bone_GetAnimPos(bone_mtx, it->bone_id(), u8(-1), false);
++		kinematics->Bone_GetAnimPos(bone_mtx, bone_id, u8(-1), false);
+ 		it->item().object().XFORM().mul_43(bone_mtx, it->offset());
+ 		it->item().object().XFORM().mulA_43(game_object->XFORM());
+ 	}
+@@ -105,13 +119,25 @@ void CAttachmentOwner::attach(CInventoryItem* inventory_item)
+ 		CGameObject* game_object = cast_game_object();
+ 		VERIFY(game_object && game_object->Visual());
+ 
++		IKinematics* kinematics = (game_object != nullptr && game_object->Visual() != nullptr) ? PKinematics(game_object->Visual()) : nullptr;
++		if (kinematics == nullptr || !attachable_item->bone_name().size())
++		{
++			return;
++		}
++
++		const u16 bone_id = kinematics->LL_BoneID(attachable_item->bone_name());
++		if (bone_id == BI_NONE || bone_id >= kinematics->LL_BoneCount())
++		{
++			return;
++		}
++
+ 		if (m_attached_objects.empty())
+ 		{
+ 			game_object->add_visual_callback(AttachmentCallback);
+ 		}
+ 
+-		attachable_item->set_bone_id(PKinematics(game_object->Visual())->LL_BoneID(attachable_item->bone_name()));
+-		m_attached_objects.push_back(inventory_item->cast_attachable_item());
++		attachable_item->set_bone_id(bone_id);
++		m_attached_objects.push_back(attachable_item);
+ 
+ 		inventory_item->object().setVisible(true);
+ 		attachable_item->afterAttach();
+@@ -157,7 +183,7 @@ bool CAttachmentOwner::can_attach(const CInventoryItem* inventory_item) const
+ {
+ 	PIItem cast_piitem = const_cast<PIItem>(inventory_item);
+ 	const CAttachableItem* item = cast_piitem != nullptr ? cast_piitem->cast_attachable_item() : nullptr;
+-	if (item == nullptr || !item->enabled() || !item->can_be_attached())
++	if (item == nullptr || !item->enabled() || !item->can_be_attached() || !item->bone_name().size())
+ 	{
+ 		return false;
+ 	}
+@@ -182,9 +208,17 @@ void CAttachmentOwner::reattach_items()
+ 	CGameObject* game_object = cast_game_object();
+ 	VERIFY(game_object && game_object->Visual());
+ 
++	IKinematics* kinematics = (game_object != nullptr && game_object->Visual() != nullptr) ? PKinematics(game_object->Visual()) : nullptr;
+ 	for (CAttachableItem* attachable_item : m_attached_objects)
+ 	{
+-		attachable_item->set_bone_id(PKinematics(game_object->Visual())->LL_BoneID(attachable_item->bone_name()));
++		if (kinematics != nullptr && attachable_item->bone_name().size())
++		{
++			attachable_item->set_bone_id(kinematics->LL_BoneID(attachable_item->bone_name()));
++		}
++		else
++		{
++			attachable_item->set_bone_id(BI_NONE);
++		}
+ 	}
+ }
+ 
+diff --git a/src/xrGame/console_commands.cpp b/src/xrGame/console_commands.cpp
+index bb9bc7b713..3e0e673add 100644
+--- a/src/xrGame/console_commands.cpp
++++ b/src/xrGame/console_commands.cpp
+@@ -83,6 +83,28 @@ extern	bool	g_bShowHitSectors;
+ //extern	bool	g_bDebugDumpPhysicsStep	;
+ extern	ESingleGameDifficulty g_SingleGameDifficulty;
+ extern	UI_API bool	g_show_wnd_rect2;
++extern	UI_API u32	g_la_hud_type;
++bool				g_la_show_clock = true;
++bool				g_la_head_bobbing = true;
++bool				g_la_weapon_hold_zoom = true;
++u32					g_la_crosshair_type = 2;
++
++xr_token la_hud_type_token[] =
++{
++	{ "hud_2", 2 },
++	{ "hud_3", 3 },
++	{ nullptr, 0 }
++};
++
++xr_token la_crosshair_type_token[] =
++{
++	{ "st_opt_cross_0", 0 },
++	{ "st_opt_cross_1", 1 },
++	{ "st_opt_cross_2", 2 },
++	{ "st_opt_cross_3", 3 },
++	{ "st_opt_cross_4", 4 },
++	{ nullptr, 0 }
++};
+ //-----------------------------------------------------------
+ extern	float	g_fTimeFactor;
+ extern	bool	b_toggle_weapon_aim;
+@@ -612,7 +634,7 @@ public:
+ 
+ 	virtual void fill_tips(vecTips& tips, u32 mode)
+ 	{
+-			get_files_list(tips, "$game_saves$", IXRAY_DEF_SAVE_EXTENSION);
++			get_files_list(tips, "$game_saves$", CSavedGameWrapper::save_extension());
+ 	}
+ 
+ };//CCC_ALifeSave
+@@ -667,7 +689,7 @@ public:
+ 
+ 	virtual void fill_tips(vecTips& tips, u32 mode)
+ 	{
+-			get_files_list(tips, "$game_saves$", IXRAY_DEF_SAVE_EXTENSION);
++			get_files_list(tips, "$game_saves$", CSavedGameWrapper::save_extension());
+ 	}
+ 
+ };//CCC_ALifeLoadFrom
+@@ -1304,6 +1326,43 @@ public:
+ 	}
+ };
+ 
++class CCC_LaHudType : public CCC_Token
++{
++public:
++	CCC_LaHudType(const char* N) : CCC_Token(N, &g_la_hud_type, la_hud_type_token) {}
++	virtual void Execute(const char* args) override
++	{
++		const u32 prev = g_la_hud_type;
++		CCC_Token::Execute(args);
++		if (g_la_hud_type != prev)
++		{
++			execute_console_command_deferred(Console, "ui_reload");
++		}
++	}
++};
++
++class CCC_LaWeaponHoldZoom : public CCC_Boolean
++{
++public:
++	CCC_LaWeaponHoldZoom(const char* N) : CCC_Boolean(N, &g_la_weapon_hold_zoom) {}
++	virtual void Execute(const char* args) override
++	{
++		CCC_Boolean::Execute(args);
++		b_toggle_weapon_aim = !g_la_weapon_hold_zoom;
++	}
++};
++
++class CCC_WpnAimToggleSync : public CCC_Boolean
++{
++public:
++	CCC_WpnAimToggleSync(const char* N) : CCC_Boolean(N, &b_toggle_weapon_aim) {}
++	virtual void Execute(const char* args) override
++	{
++		CCC_Boolean::Execute(args);
++		g_la_weapon_hold_zoom = !b_toggle_weapon_aim;
++	}
++};
++
+ #include "GamePersistent.h"
+ 
+ 
+@@ -2907,7 +2966,12 @@ void CCC_RegisterCommands()
+ 	CMD2(CCC_Boolean, "dbg_bones_snd_player", &dbg_moving_bones_snd_player);
+ #endif
+ 	CMD4(CCC_Float, "con_sensitive", &g_console_sensitive, 0.01f, 1.0f);
+-	CMD2(CCC_Boolean, "wpn_aim_toggle", &b_toggle_weapon_aim);
++	CMD1(CCC_WpnAimToggleSync, "wpn_aim_toggle");
++	CMD1(CCC_LaWeaponHoldZoom, "weapon_hold_zoom");
++	CMD1(CCC_LaHudType, "ui_hud_type");
++	CMD3(CCC_Token, "hud_crosshair_type", &g_la_crosshair_type, la_crosshair_type_token);
++	CMD2(CCC_Boolean, "show_clock", &g_la_show_clock);
++	CMD2(CCC_Boolean, "g_head_bobbing", &g_la_head_bobbing);
+ 
+ 	CMD2(CCC_Boolean, "g_fight_fast_respawn", &g_fight_fast_respawn);
+ 
+diff --git a/src/xrGame/entity_alive.cpp b/src/xrGame/entity_alive.cpp
+index b632e8bec6..4899396f61 100644
+--- a/src/xrGame/entity_alive.cpp
++++ b/src/xrGame/entity_alive.cpp
+@@ -387,7 +387,7 @@ void CEntityAlive::Die	(CObject* who)
+ 	if (!getDestroy() && (IsGameTypeSingle())) {
+ 		NET_Packet		P;
+ 		u_EventGen		(P,GE_ASSIGN_KILLER,ID());
+-		P.w_u16			(u16(who->ID()));
++		P.w_u16			(u16(who ? who->ID() : ID()));
+ 		u_EventSend		(P);
+ 	}
+ 
+diff --git a/src/xrGame/holder_custom.h b/src/xrGame/holder_custom.h
+index 5a8a79b128..ba945c6014 100644
+--- a/src/xrGame/holder_custom.h
++++ b/src/xrGame/holder_custom.h
+@@ -49,6 +49,7 @@ public:
+ 	virtual bool			Use					(const Fvector& pos,const Fvector& dir,const Fvector& foot_pos)=0;
+ 	virtual bool			attach_Actor		(CGameObject* actor);
+ 	virtual void			detach_Actor		();
++	virtual void			SetNpcOwner			(CGameObject* obj)		{ m_owner = obj; m_ownerActor = nullptr; }
+ 	virtual bool			allowWeapon			()	const		= 0;
+ 	virtual bool			HUDView				() const		= 0;
+ 	virtual Fvector			ExitPosition		()				= 0;
+diff --git a/src/xrGame/inventory_quickswitch.cpp b/src/xrGame/inventory_quickswitch.cpp
+index 01e0e13092..6f3dfa75f8 100644
+--- a/src/xrGame/inventory_quickswitch.cpp
++++ b/src/xrGame/inventory_quickswitch.cpp
+@@ -259,6 +259,8 @@ void CInventory::InitPriorityGroupsForQSwitch()
+ 
+ void priority_group::init_group(shared_str const& game_section, shared_str const& line)
+ {
++	if (!pSettings->section_exist(game_section) || !pSettings->line_exist(game_section, line.c_str()))
++		return;
+ 	shared_str tmp_string = pSettings->r_string(game_section, line.c_str());
+ 	string256 dststr = {};
+ 	u32 count = _GetItemCount(tmp_string.c_str());
+diff --git a/src/xrGame/player_hud.cpp b/src/xrGame/player_hud.cpp
+index d1abac1562..dd72b7f0c1 100644
+--- a/src/xrGame/player_hud.cpp
++++ b/src/xrGame/player_hud.cpp
+@@ -117,7 +117,7 @@ void player_hud_motion_container::load(IKinematicsAnimated* model, const shared_
+ 		if (strstr(res.c_str(), "anim_") == res.c_str() &&
+ 			res.find_first_of("anim_") != xr_string::npos)
+ 		{
+-			if (model == g_player_hud->GetModel())
++			if (model == g_player_hud->GetModel() && !EngineExternal().LostAlphaMode())
+ 			{
+ 				// don't load this if using CoP system
+ 				continue;
+diff --git a/src/xrGame/restricted_object.cpp b/src/xrGame/restricted_object.cpp
+index 79da568763..1397081757 100644
+--- a/src/xrGame/restricted_object.cpp
++++ b/src/xrGame/restricted_object.cpp
+@@ -95,7 +95,7 @@ bool CRestrictedObject::net_Spawn			(CSE_Abstract* data)
+ 	Msg							("IN          : %s",temp1);
+ #endif
+ 
+-	Level().space_restriction_manager().restrict	(monster->ID,temp0,temp1);
++	Level().space_restriction_manager().restrict	(monster->ID,temp0,temp1,this);
+ 
+ 	actual						(true);
+ 	
+@@ -104,7 +104,7 @@ bool CRestrictedObject::net_Spawn			(CSE_Abstract* data)
+ 
+ void CRestrictedObject::net_Destroy			()
+ {
+-	Level().space_restriction_manager().unrestrict	(m_object->ID());
++	Level().space_restriction_manager().unrestrict	(m_object->ID(),this);
+ }
+ 
+ u32	CRestrictedObject::accessible_nearest	(const Fvector &position, Fvector &result) const
+@@ -385,7 +385,7 @@ void CRestrictedObject::remove_all_restrictions()
+ 	if (Level().space_restriction_manager().in_restrictions(object().ID()).size() || Level().space_restriction_manager().out_restrictions(object().ID()).size())
+ 		actual(false);
+ 
+-	Level().space_restriction_manager().restrict(object().ID(), "", "");
++	Level().space_restriction_manager().restrict(object().ID(), "", "", this);
+ }
+ 
+ void CRestrictedObject::actual(bool value)
+diff --git a/src/xrGame/sound_memory_manager.cpp b/src/xrGame/sound_memory_manager.cpp
+index 78fa6a9928..8ce4d0ca72 100644
+--- a/src/xrGame/sound_memory_manager.cpp
++++ b/src/xrGame/sound_memory_manager.cpp
+@@ -195,7 +195,7 @@ void CSoundMemoryManager::feel_sound_new(CObject* object, int sound_type, CSound
+ 		if (is_sound_type(sound_type, SOUND_TYPE_WEAPON_SHOOTING)) {
+ 			// this is fake!
+ 			CEntityAlive* _entity_alive = object ? object->cast_entity_alive() : NULL;
+-			if (_entity_alive && (self->ID() != _entity_alive->ID()) && (_entity_alive->g_Team() != entity_alive->g_Team()))
++			if (_entity_alive && (self->ID() != _entity_alive->ID()) && (_entity_alive->g_Team() != entity_alive->g_Team()) && entity_alive->is_relation_enemy(_entity_alive))
+ 				m_object->memory().hit().add(_entity_alive);
+ 		}
+ 		if (!m_stalker || !m_stalker->memory().enemy().selected())
+diff --git a/src/xrGame/space_restriction_manager.cpp b/src/xrGame/space_restriction_manager.cpp
+index 7ec075b825..7206971f6f 100644
+--- a/src/xrGame/space_restriction_manager.cpp
++++ b/src/xrGame/space_restriction_manager.cpp
+@@ -19,6 +19,7 @@ struct CSpaceRestrictionManager::CClientRestriction {
+ 	CRestrictionPtr					m_restriction;
+ 	shared_str						m_base_out_restrictions;
+ 	shared_str						m_base_in_restrictions;
++	const void*						m_owner = nullptr;
+ };
+ 
+ CSpaceRestrictionManager::CSpaceRestrictionManager			()
+@@ -83,6 +84,8 @@ shared_str	CSpaceRestrictionManager::base_in_restrictions		(ALife::_OBJECT_ID id
+ {
+ 	CLIENT_RESTRICTIONS::iterator	I = m_clients->find(id);
+ 	VERIFY							(m_clients->end() != I);
++	if (I == m_clients->end())
++		return						("");
+ 	return							((*I).second.m_base_in_restrictions);
+ }
+ 
+@@ -90,6 +93,8 @@ shared_str	CSpaceRestrictionManager::base_out_restrictions		(ALife::_OBJECT_ID i
+ {
+ 	CLIENT_RESTRICTIONS::iterator	I = m_clients->find(id);
+ 	VERIFY							(m_clients->end() != I);
++	if (I == m_clients->end())
++		return						("");
+ 	return							((*I).second.m_base_out_restrictions);
+ }
+ 
+@@ -97,6 +102,8 @@ CSpaceRestrictionManager::CRestrictionPtr CSpaceRestrictionManager::restriction
+ {
+ 	CLIENT_RESTRICTIONS::iterator	I = m_clients->find(id);
+ 	VERIFY							(m_clients->end() != I);
++	if (I == m_clients->end())
++		return						(0);
+ 	return							((*I).second.m_restriction);
+ }
+ 
+@@ -116,7 +123,7 @@ IC	void CSpaceRestrictionManager::collect_garbage				()
+ 	}
+ }
+ 
+-void CSpaceRestrictionManager::restrict							(ALife::_OBJECT_ID id, shared_str out_restrictors, shared_str in_restrictors)
++void CSpaceRestrictionManager::restrict							(ALife::_OBJECT_ID id, shared_str out_restrictors, shared_str in_restrictors, const void* owner)
+ {
+ 	shared_str									merged_out_restrictions = out_restrictors;
+ 	shared_str									merged_in_restrictions = in_restrictors;
+@@ -130,18 +137,27 @@ void CSpaceRestrictionManager::restrict							(ALife::_OBJECT_ID id, shared_str
+ 	join_restrictions							(merged_in_restrictions,_default_in_restrictions);
+ 
+ 	CLIENT_RESTRICTIONS::iterator				I = m_clients->find(id);
+-	VERIFY2										((m_clients->end() == I) || !(*I).second.m_restriction || !(*I).second.m_restriction->applied(),"Restriction cannot be changed since its border is still applied!");
+-	(*m_clients)[id].m_restriction				= restriction(merged_out_restrictions,merged_in_restrictions);
+-	(*m_clients)[id].m_base_out_restrictions	= out_restrictors;
+-	(*m_clients)[id].m_base_in_restrictions		= in_restrictors;
++	VERIFY2										((m_clients->end() == I) || !(*I).second.m_restriction || !(*I).second.m_restriction->applied() || (owner && ((*I).second.m_owner != owner)),"Restriction cannot be changed since its border is still applied!");
++	CClientRestriction& client					= (*m_clients)[id];
++	client.m_restriction						= restriction(merged_out_restrictions,merged_in_restrictions);
++	client.m_base_out_restrictions				= out_restrictors;
++	client.m_base_in_restrictions				= in_restrictors;
++	if (owner)
++		client.m_owner							= owner;
+ 	
+ 	collect_garbage								();
+ }
+ 
+-void CSpaceRestrictionManager::unrestrict						(ALife::_OBJECT_ID id)
++void CSpaceRestrictionManager::unrestrict						(ALife::_OBJECT_ID id, const void* owner)
+ {
+ 	CLIENT_RESTRICTIONS::iterator				I = m_clients->find(id);
+-	VERIFY										(I != m_clients->end());
++	if (I == m_clients->end())
++	{
++		VERIFY									(owner != nullptr);
++		return;
++	}
++	if (owner && (*I).second.m_owner && ((*I).second.m_owner != owner))
++		return;
+ 	m_clients->erase							(I);
+ 	collect_garbage								();
+ }
+@@ -188,6 +204,11 @@ u32	CSpaceRestrictionManager::accessible_nearest			(ALife::_OBJECT_ID id, const
+ {
+ 	CRestrictionPtr				client_restriction = restriction(id);
+ 	VERIFY						(client_restriction);
++	if (!client_restriction)
++	{
++		result					= position;
++		return					(u32(-1));
++	}
+ 	return						(client_restriction->accessible_nearest(position,result));
+ }
+ 
+diff --git a/src/xrGame/space_restriction_manager.h b/src/xrGame/space_restriction_manager.h
+index f6908f4edf..f30040f512 100644
+--- a/src/xrGame/space_restriction_manager.h
++++ b/src/xrGame/space_restriction_manager.h
+@@ -50,8 +50,8 @@ protected:
+ public:
+ 								CSpaceRestrictionManager		();
+ 	virtual						~CSpaceRestrictionManager		();
+-			void				restrict						(ALife::_OBJECT_ID id, shared_str out_restrictors, shared_str in_restrictors);
+-			void				unrestrict						(ALife::_OBJECT_ID id);
++			void				restrict						(ALife::_OBJECT_ID id, shared_str out_restrictors, shared_str in_restrictors, const void* owner = nullptr);
++			void				unrestrict						(ALife::_OBJECT_ID id, const void* owner = nullptr);
+ 			void				add_restrictions				(ALife::_OBJECT_ID id, shared_str out_restrictions, shared_str in_restrictions);
+ 			void				remove_restrictions				(ALife::_OBJECT_ID id, shared_str out_restrictions, shared_str in_restrictions);
+ 			void				change_restrictions				(ALife::_OBJECT_ID id, shared_str add_out_restrictions, shared_str add_in_restrictions, shared_str remove_out_restrictions, shared_str remove_in_restrictions);
+diff --git a/src/xrGame/stalker_movement_manager_obstacles.cpp b/src/xrGame/stalker_movement_manager_obstacles.cpp
+index 8983aa77eb..ee7aa0befb 100644
+--- a/src/xrGame/stalker_movement_manager_obstacles.cpp
++++ b/src/xrGame/stalker_movement_manager_obstacles.cpp
+@@ -192,14 +192,17 @@ void stalker_movement_manager_obstacles::move_along_path					(CPHMovementControl
+ 	}
+ #endif // MASTER_GOLD
+ 
+-	if (Device.dwTimeGlobal < (m_last_fail_time + fail_check_time)) {
++	if (!move_along_path()) {
+ 		ProgressCheckTime = 0;
+ 		inherited::move_along_path	( movement_control, dest_position, time_delta);
+ 		return;
+ 	}
+ 
+-	if (!move_along_path()) {
+-		ProgressCheckTime = 0;
++	if (Device.dwTimeGlobal < (m_last_fail_time + fail_check_time)) {
++		if (!wait_for_distributed_computation())
++		{
++			RecoverBlockedPath(*movement_control);
++		}
+ 		inherited::move_along_path	( movement_control, dest_position, time_delta);
+ 		return;
+ 	}
+@@ -240,8 +243,8 @@ bool stalker_movement_manager_obstacles::TryBuildDetour(const CAI_Stalker& Block
+ 
+ void stalker_movement_manager_obstacles::RecoverBlockedPath(CPHMovementControl& MovementControl)
+ {
+-	constexpr u32 StallDuration = 750;
+-	constexpr u32 PassageCooldown = 1750;
++	constexpr u32 StallDuration = 600;
++	constexpr u32 PassageCooldown = 900;
+ 	constexpr float MinProgress = 0.2f;
+ 	const u32 Now = Device.dwTimeGlobal;
+ 	const Fvector& Position = object().Position();
+@@ -267,12 +270,18 @@ void stalker_movement_manager_obstacles::RecoverBlockedPath(CPHMovementControl&
+ 		return;
+ 	}
+ 
+-	// Contacts behind the stalker do not obstruct its current route.
++	// Ignore contacts clearly trailing behind the stalker, but still recover side-by-side doorway jams.
+ 	const Fvector Direction = Fvector().sub(path_position(0.5f), Position);
+ 	const Fvector Offset = Fvector().sub(Blocker->Position(), Position);
+-	if (Direction.x * Offset.x + Direction.z * Offset.z <= 0.f)
++	const float DirLenSq = Direction.x * Direction.x + Direction.z * Direction.z;
++	const float OffLenSq = Offset.x * Offset.x + Offset.z * Offset.z;
++	if (DirLenSq > EPS_S && OffLenSq > EPS_S)
+ 	{
+-		return;
++		const float Dot = Direction.x * Offset.x + Direction.z * Offset.z;
++		if (Dot < -0.35f * _sqrt(DirLenSq * OffLenSq))
++		{
++			return;
++		}
+ 	}
+ 
+ 	if (LastDetourBlockerId != BlockerId)

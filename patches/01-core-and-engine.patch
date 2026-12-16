@@ -1,0 +1,860 @@
+diff --git a/src/xrCore/EngineExternal.h b/src/xrCore/EngineExternal.h
+index 5f1fdbde08..c99580b9d5 100644
+--- a/src/xrCore/EngineExternal.h
++++ b/src/xrCore/EngineExternal.h
+@@ -64,6 +64,7 @@ enum class EEngineExternalGame
+ 	EnableSaveOnNewGame,
+ 	EnableSuicideByController,
+ 	Enable3DIcons,
++	EnableLostAlphaMode,
+ 	None
+ };
+ 
+@@ -159,6 +160,7 @@ public:
+ 	bool ClearSkyMode() const;
+ 	bool CallOfPripyatMode() const;
+ 	bool ShadowOfChernobylMode() const;
++	bool LostAlphaMode() const { return GetFlag(GameFlags, EEngineExternalGame::EnableLostAlphaMode); }
+ 	EEngineExternalBalance GetBalanceMode() const;
+ 	EEngineExternalBalance GetEffectiveBalanceMode() const;
+ 	Fvector4 GetTalkDof() const;
+diff --git a/src/xrCore/FormatParsers/XML/xrXMLParser.cpp b/src/xrCore/FormatParsers/XML/xrXMLParser.cpp
+index b5f1ae8091..74b4fcefb5 100644
+--- a/src/xrCore/FormatParsers/XML/xrXMLParser.cpp
++++ b/src/xrCore/FormatParsers/XML/xrXMLParser.cpp
+@@ -42,7 +42,7 @@ void CXml::ClearInternal()
+ 	m_Doc.Clear();
+ }
+ 
+-void ParseFile(const char* path, CMemoryWriter& W, IReader *F, CXml* xml )
++void ParseFile(const char* path, CMemoryWriter& W, IReader *F, CXml* xml, bool is_include = false)
+ {
+ 	string4096 str = {};
+ 
+@@ -56,6 +56,11 @@ void ParseFile(const char* path, CMemoryWriter& W, IReader *F, CXml* xml )
+ 			++Directive;
+ 		}
+ 
++		if (is_include && Directive[0] == '<' && Directive[1] == '?' && _strnicmp(Directive, "<?xml", 5) == 0)
++		{
++			continue;
++		}
++
+ 		if (Directive[0] == '#' && strstr(Directive, "#include"))
+ 		{
+ 			string256 inc_name = { };
+@@ -87,7 +92,7 @@ void ParseFile(const char* path, CMemoryWriter& W, IReader *F, CXml* xml )
+ 								R_ASSERT2(false, str);
+ 							}
+ 
+-							ParseFile(path, W, I, xml);
++							ParseFile(path, W, I, xml, true);
+ 							FS.r_close(I);
+ 						}
+ 						else
+@@ -102,7 +107,7 @@ void ParseFile(const char* path, CMemoryWriter& W, IReader *F, CXml* xml )
+ 								R_ASSERT2(false, str);
+ 							}
+ 
+-							ParseFile(path, W, I, xml);
++							ParseFile(path, W, I, xml, true);
+ 							FS.r_close(I);
+ 						}
+ 					}
+@@ -127,7 +132,7 @@ void ParseFile(const char* path, CMemoryWriter& W, IReader *F, CXml* xml )
+ 						xr_sprintf(str_, "XML file[%s] parsing failed. Can't find include file:[%s]", path, inc_name);
+ 						R_ASSERT2(false, str_);
+ 					}
+-					ParseFile(path, W, I, xml);
++					ParseFile(path, W, I, xml, true);
+ 					FS.r_close(I);
+ 				}
+ 			}
+diff --git a/src/xrCore/LocatorAPI.cpp b/src/xrCore/LocatorAPI.cpp
+index 6c1f0f9ee4..f6a1fa1911 100644
+--- a/src/xrCore/LocatorAPI.cpp
++++ b/src/xrCore/LocatorAPI.cpp
+@@ -5,6 +5,7 @@
+ 
+ #include "stdafx.h"
+ #include <fstream>
++#include <filesystem>
+ 
+ 
+ #include "FS_internal.h"
+@@ -17,6 +18,7 @@
+ constexpr u32 BIG_FILE_READER_WINDOW_SIZE = 1024*1024;
+ 
+ CLocatorAPI* xr_FS = nullptr;
++static xr_string s_dceOverlayRoot;
+ 
+ #define FSLTX "fsgame.ltx"
+ 
+@@ -84,6 +86,21 @@ void CLocatorAPI::Register(const char* name, u32 vfs, u32 crc, u32 ptr, u32 size
+ 			return;
+ 		}
+ 	}
++	else if (!s_dceOverlayRoot.empty() && !IsArchivePhase)
++	{
++		if (TempPath.starts_with(s_dceOverlayRoot))
++		{
++			if (size_real == 0)
++			{
++				return;
++			}
++			const char* game_data = get_path("$game_data$")->m_Path;
++			xr_string rel = TempPath.substr(s_dceOverlayRoot.length());
++			desc.wrap = xr_strdup(TempPath.c_str());
++			TempPath = xr_string(game_data) + rel;
++			xr_strlwr(TempPath);
++		}
++	}
+ 
+ 	// Register file
+ 	desc.name			= xr_strdup(TempPath.data());
+@@ -100,6 +117,10 @@ void CLocatorAPI::Register(const char* name, u32 vfs, u32 crc, u32 ptr, u32 size
+ 
+ 	if (I != m_files.end()) 
+ 	{
++		if (vfs != 0xffffffff && I->vfs == 0xffffffff && I->size_real > 0)
++		{
++			return;
++		}
+ 		desc.name		= I->name;
+ 
+ 		// sad but true, performance option
+@@ -131,6 +152,7 @@ void CLocatorAPI::Register(const char* name, u32 vfs, u32 crc, u32 ptr, u32 size
+ 		if (!exist(path))	
+ 		{
+ 			desc.name			= xr_strdup(path);
++			desc.wrap			= nullptr;
+ 			desc.vfs			= 0xffffffff;
+ 			desc.ptr			= 0;
+ 			desc.size_real		= 0;
+@@ -281,6 +303,23 @@ void CLocatorAPI::LoadArchive(archive& A, const char* entrypoint)
+ 			xr_strcpy(fs_entry_point, sizeof fs_entry_point, root->m_Path);
+ 		}
+ 		xr_strcat(fs_entry_point, "gamedata\\");
++
++		// Lost Alpha DC mounts headerless .db archives inside gamedata\ into <archive_stem>\ (e.g. gamedata\textures.db0 -> gamedata\textures\)
++		const size_t gd_len = xr_strlen(fs_entry_point);
++		if (A.path.size() > gd_len && _strnicmp(A.path.c_str(), fs_entry_point, gd_len) == 0)
++		{
++			const char* db_ext = strstr(A.path.c_str() + gd_len, ".db");
++			if (db_ext && db_ext > A.path.c_str())
++			{
++				const size_t base_len = static_cast<size_t>(db_ext - A.path.c_str());
++				if (base_len + 2 < sizeof(fs_entry_point))
++				{
++					memcpy(fs_entry_point, A.path.c_str(), base_len);
++					fs_entry_point[base_len] = Platform::kPreferredSeparator[0];
++					fs_entry_point[base_len + 1] = 0;
++				}
++			}
++		}
+ 	}
+ 	if(entrypoint)
+ 		xr_strcpy				(fs_entry_point, sizeof(fs_entry_point), entrypoint);
+@@ -583,6 +622,14 @@ bool CLocatorAPI::Recurse(const char* path)
+ 	size_t newSize = GetScanCacheBuffer()->size();
+ 	if (newSize > oldSize)
+ 	{
++		std::sort(
++			GetScanCacheBuffer()->begin() + oldSize,
++			GetScanCacheBuffer()->begin() + newSize,
++			[](const scan_chache& a, const scan_chache& b)
++			{
++				return _stricmp(a.fileName.c_str(), b.fileName.c_str()) < 0;
++			}
++		);
+ 		for (size_t i = oldSize; i < newSize; i++)
+ 		{
+ 			auto& chache = GetScanCacheBuffer()->at(i);
+@@ -828,6 +875,38 @@ void CLocatorAPI::_initialize(u32 flags, const char* target_folder, const char*
+ 		GAddonsManager->Initialize();
+ 	}
+ 
++	// Conditional overlay for Lost Alpha DC Extended (1.4008):
++	// mount gamedata_dce\ into gamedata\ only when ladc_z_new_extended.xdb* is present
++	{
++		bool bIsDCExtended = false;
++		for (const auto& A : m_archives)
++		{
++			xr_string arch_lwr = A.path.c_str();
++			xr_strlwr(arch_lwr);
++			if (arch_lwr.find("ladc_z_new_extended") != xr_string::npos)
++			{
++				bIsDCExtended = true;
++				break;
++			}
++		}
++
++		if (bIsDCExtended && path_exist("$fs_root$") && path_exist("$game_data$"))
++		{
++			string_path dce_path = {};
++			xr_strconcat(dce_path, get_path("$fs_root$")->m_Path, "gamedata_dce\\");
++			if (std::filesystem::is_directory(dce_path))
++			{
++				Msg("--DC Extended detected: mounting conditional overlay %s", dce_path);
++				s_dceOverlayRoot = dce_path;
++				xr_strlwr(s_dceOverlayRoot);
++				GetScannedDirsBuffer()->clear();
++				bNoRecurse = false;
++				Recurse(dce_path);
++				s_dceOverlayRoot.clear();
++			}
++		}
++	}
++
+ 	// u32	M2 = Memory.mem_usage();
+ 	// Msg("FS: %d files cached %d archives, %dKb memory used.", m_files.size(), m_archives.size(), (M2 - M1) / 1024);
+ 
+diff --git a/src/xrCore/xrDebug.cpp b/src/xrCore/xrDebug.cpp
+index 959281d6f4..c21fff6a28 100644
+--- a/src/xrCore/xrDebug.cpp
++++ b/src/xrCore/xrDebug.cpp
+@@ -540,6 +540,24 @@ void ProcessStackTrace(_EXCEPTION_POINTERS *pExceptionInfo)
+ 	xrLogger::FlushLog();
+ }
+ 
++void LogStackTraceContext(const CONTEXT* ctx, const char* header)
++{
++	if (!ctx)
++		return;
++
++	if (header && *header)
++		Msg("%s", header);
++
++	CONTEXT local_ctx = *ctx;
++	std::vector<std::string> stackTrace = StackTrace::BuildStackTrace(&local_ctx, 64);
++	for (size_t i = 0; i < stackTrace.size(); ++i)
++	{
++		Msg("Frame %zu: %s", i + 1, stackTrace[i].c_str());
++	}
++
++	xrLogger::FlushLog();
++}
++
+ LONG WINAPI UnhandledFilter	(_EXCEPTION_POINTERS *pExceptionInfo)
+ {
+ 	ProcessStackTrace(pExceptionInfo);
+diff --git a/src/xrCore/xrDebug.h b/src/xrCore/xrDebug.h
+index 4548127b77..5679f14128 100644
+--- a/src/xrCore/xrDebug.h
++++ b/src/xrCore/xrDebug.h
+@@ -66,5 +66,8 @@ public:
+ extern XRCORE_API xrDebug Debug;
+ 
+ XRCORE_API void LogStackTrace(const char* header);
++#ifdef IXR_WINDOWS
++XRCORE_API void LogStackTraceContext(const CONTEXT* ctx, const char* header);
++#endif
+ 
+ #include "xrDebug_macros.h"
+\ No newline at end of file
+diff --git a/src/xrEngine/Device_create_render.cpp b/src/xrEngine/Device_create_render.cpp
+index dc8c7eb825..1eec877399 100644
+--- a/src/xrEngine/Device_create_render.cpp
++++ b/src/xrEngine/Device_create_render.cpp
+@@ -102,6 +102,11 @@ bool CRenderDevice::InitRenderDevice(ERHI_API_LAYER API)
+ 	ImManager.ApplyMainViewport(DrawMainViewport);
+ 	ImManager.Subscribe("Dockspace", CImGuiManager::ERenderPriority::eHight, []()
+ 	{
++		if (!CImGuiManager::Instance().IsMenuBarVisible())
++		{
++			return;
++		}
++
+ 		auto& States = Engine.External.EditorStates;
+ 
+ 		if (ImGui::BeginMainMenuBar()) 
+@@ -207,7 +212,7 @@ bool CRenderDevice::InitRenderDevice(ERHI_API_LAYER API)
+ 				ImGui::EndMenu();
+ 			}
+ 
+-			ImGui::MenuItem("Click `Alt`");
++			ImGui::MenuItem("Console: ui_dbg_input on/off");
+ 			ImGui::EndMainMenuBar();
+ 		}
+ 
+@@ -311,21 +316,37 @@ void CRenderDevice::ResizeWindow(u32 width, u32 height)
+ {
+ 	if (psDeviceFlags.is(rsFullscreen)) 
+ 	{
+-		SDL_DisplayMode displayMode;
+-		displayMode.w = psCurrentVidMode[0];
+-		displayMode.h = psCurrentVidMode[1];
+-		SDL_SetWindowFullscreenMode(g_AppInfo.Window, &displayMode);
+-		SDL_SetWindowFullscreen(g_AppInfo.Window, SDL_WINDOW_FULLSCREEN);
++		SDL_DisplayID displayID = SDL_GetDisplayForWindow(g_AppInfo.Window);
++		if (!displayID)
++		{
++			displayID = SDL_GetPrimaryDisplay();
++		}
++
++		const SDL_DisplayMode* desktopMode = displayID ? SDL_GetDesktopDisplayMode(displayID) : nullptr;
++		SDL_DisplayMode closestMode = {};
++		if (desktopMode && (desktopMode->w != (int)width || desktopMode->h != (int)height) &&
++			SDL_GetClosestFullscreenDisplayMode(displayID, (int)width, (int)height, 0.0f, true, &closestMode))
++		{
++			SDL_SetWindowFullscreenMode(g_AppInfo.Window, &closestMode);
++		}
++		else
++		{
++			SDL_SetWindowFullscreenMode(g_AppInfo.Window, nullptr);
++		}
++		SDL_SetWindowFullscreen(g_AppInfo.Window, true);
++		SDL_SyncWindow(g_AppInfo.Window);
+ 	}
+ 	else 
+ 	{
+-		SDL_SetWindowFullscreen(g_AppInfo.Window, 0);
+-		SDL_SetWindowSize(g_AppInfo.Window, width, height);
++		SDL_SetWindowFullscreen(g_AppInfo.Window, false);
++		SDL_SyncWindow(g_AppInfo.Window);
++		SDL_SetWindowSize(g_AppInfo.Window, (int)width, (int)height);
+ 
+ 		const bool bCentered = !Core.ParamsData.test(ECoreParams::no_center_screen);
+ 		if (bCentered) {
+ 			SDL_SetWindowPosition(g_AppInfo.Window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+ 		}
++		SDL_SyncWindow(g_AppInfo.Window);
+ 	}
+ 
+ 	ResizeBuffers(width, height);
+diff --git a/src/xrEngine/Device_wndproc.cpp b/src/xrEngine/Device_wndproc.cpp
+index 544ee71d50..e6cac26218 100644
+--- a/src/xrEngine/Device_wndproc.cpp
++++ b/src/xrEngine/Device_wndproc.cpp
+@@ -207,22 +207,29 @@ bool CRenderDevice::on_event	(SDL_Event& Event)
+ 
+ 	switch (Event.type)
+ 	{
+-		case SDL_EVENT_WINDOW_MOUSE_ENTER:
+-		{	OnWM_Activate(true, false);
+-			break;
+-		}
+-		case SDL_EVENT_WINDOW_MOUSE_LEAVE:
++		case SDL_EVENT_WINDOW_FOCUS_GAINED:
++		case SDL_EVENT_WINDOW_RESTORED:
++		case SDL_EVENT_WINDOW_SHOWN:
+ 		{
+-			OnWM_Activate(false, false);
++			OnWM_Activate(true, false);
+ 			break;
+ 		}
+-		case SDL_EVENT_WINDOW_SHOWN:
++		case SDL_EVENT_WINDOW_FOCUS_LOST:
+ 		{
+-			OnWM_Activate(true, false);
++			if (pInput)
++			{
++				pInput->ClearInputState();
++			}
++			OnWM_Activate(false, false);
+ 			break;
+ 		}
++		case SDL_EVENT_WINDOW_MINIMIZED:
+ 		case SDL_EVENT_WINDOW_HIDDEN:
+ 		{
++			if (pInput)
++			{
++				pInput->ClearInputState();
++			}
+ 			OnWM_Activate(false, true);
+ 			break;
+ 		}
+diff --git a/src/xrEngine/EngineApp.cpp b/src/xrEngine/EngineApp.cpp
+index 26f386f7ba..337b3f33c9 100644
+--- a/src/xrEngine/EngineApp.cpp
++++ b/src/xrEngine/EngineApp.cpp
+@@ -218,6 +218,10 @@ void CEngineApp::DestroyLoadingScreen() { xr_delete(GLoadingScreen); }
+ void CEngineApp::LoadDraw()
+ {
+ 	if (g_appLoaded)				return;
++	if (g_AppInfo.Window)
++	{
++		SDL_PumpEvents();
++	}
+ 	Device.dwFrame += 1;
+ 
+ 
+diff --git a/src/xrEngine/Environment.cpp b/src/xrEngine/Environment.cpp
+index b8515d5025..a555eaa735 100644
+--- a/src/xrEngine/Environment.cpp
++++ b/src/xrEngine/Environment.cpp
+@@ -356,7 +356,7 @@ bool CEnvironment::RestoreWeatherCycle(shared_str Cycle, shared_str PastCycle, s
+ 		const auto& Keyframes = Weather->second;
+ 		const auto Keyframe = std::find_if(Keyframes.begin(), Keyframes.end(), [&Section](const CEnvDescriptor* Descriptor)
+ 		{
+-			return Descriptor->m_identifier == Section;
++			return Descriptor->m_identifier == Section || Descriptor->m_section == Section;
+ 		});
+ 		return Keyframe != Keyframes.end() ? *Keyframe : nullptr;
+ 	};
+@@ -460,10 +460,62 @@ void CEnvironment::StopWFX	()
+ 
+ void CEnvironment::SetEnvDesc(const char* weather_section, CEnvDescriptor*& e)
+ {
++	if (!weather_section || !weather_section[0])
++		return;
++
++	// 1. Prefer exact match in the currently selected cycle (handles both unique
++	//    SoC/LA DC section names like "default_foggy_06_00" and "HH:MM:SS" ids).
++	if (CurrentWeather) {
++		for (CEnvDescriptor* descriptor : *CurrentWeather) {
++			if (descriptor->m_section == weather_section || descriptor->m_identifier == weather_section) {
++				e = descriptor;
++				e->on_device_create();
++				return;
++			}
++		}
++	}
++
++	// 2. Match by unique config section name across all cycles. This preserves
++	//    mid-transition keyframes (e.g. Current[0] from previous cycle, Current[1]
++	//    from next cycle) across save/load and level changes.
++	for (const auto& [key, descriptors] : WeatherCycles) {
++		for (CEnvDescriptor* descriptor : descriptors) {
++			if (descriptor->m_section.size() && descriptor->m_section != descriptor->m_identifier &&
++				descriptor->m_section == weather_section) {
++				e = descriptor;
++				e->on_device_create();
++				return;
++			}
++		}
++	}
++
++	// 3. Existing saves that stored only a "HH:MM:SS" time string: if CurrentWeather
++	//    lacks that exact timestamp, pick the closest keyframe in CurrentWeather
++	//    instead of falling back to the alphabetically first cycle (e.g. "aa_foggy").
++	Ivector3 tm = { 0, 0, 0 };
++	if (CurrentWeather && !CurrentWeather->empty() &&
++		sscanf(weather_section, "%d:%d:%d", &tm.x, &tm.y, &tm.z) == 3) {
++		float target_time = tm.x * 3600.f + tm.y * 60.f + tm.z;
++		CEnvDescriptor* best = CurrentWeather->front();
++		float best_diff = fabsf(best->exec_time - target_time);
++		for (CEnvDescriptor* descriptor : *CurrentWeather) {
++			float diff = fabsf(descriptor->exec_time - target_time);
++			if (diff < best_diff) {
++				best_diff = diff;
++				best = descriptor;
++			}
++		}
++		e = best;
++		e->on_device_create();
++		return;
++	}
++
++	// 4. Final fallback: search by m_identifier across all cycles.
+ 	for (const auto& [key, descriptors] : WeatherCycles) {
+ 		for (CEnvDescriptor* descriptor : descriptors) {
+ 			if (descriptor->m_identifier == weather_section) {
+ 				e = descriptor;
++				e->on_device_create();
+ 				return;
+ 			}
+ 		}
+diff --git a/src/xrEngine/Environment.h b/src/xrEngine/Environment.h
+index 6ca33e4a68..7969b4fae5 100644
+--- a/src/xrEngine/Environment.h
++++ b/src/xrEngine/Environment.h
+@@ -201,6 +201,7 @@ public:
+ 	void				on_device_destroy	();
+ 
+ 	shared_str			m_identifier;
++	shared_str			m_section;
+ };
+ 
+ class ENGINE_API		CEnvDescriptorMixer: public CEnvDescriptor{
+diff --git a/src/xrEngine/Environment_misc.cpp b/src/xrEngine/Environment_misc.cpp
+index 0b6eef0bd5..afcbbbe449 100644
+--- a/src/xrEngine/Environment_misc.cpp
++++ b/src/xrEngine/Environment_misc.cpp
+@@ -369,8 +369,13 @@ void CEnvDescriptor::load	(CEnvironment& environment, CInifile& config, const ch
+ 	if (section)
+ 	{
+ 		identifier = section;
++		m_section = section;
+ 		oldStyle = true;
+ 	}
++	else
++	{
++		m_section = m_identifier;
++	}
+ 
+ 	Ivector3 tm				={0,0,0};
+     [[maybe_unused]] const int result = sscanf(m_identifier.c_str(), "%d:%d:%d", &tm.x, &tm.y, &tm.z);
+@@ -685,6 +690,8 @@ void CEnvDescriptorMixer::lerp	(CEnvironment* Env, CEnvDescriptor& A, CEnvDescri
+ 		fog_density			+= Mdf.fog_density;
+ 		fog_density			*= modif_power;
+ 	}
++	if (EngineExternal().LostAlphaMode())
++		clamp(fog_density, 0.0f, 1.0f);
+ 
+ 	fog_distance			=	(fi*A.fog_distance + f*B.fog_distance) * psVisDistance;
+ 	fog_near				=	(1.0f - fog_density)*0.85f * fog_distance;
+diff --git a/src/xrEngine/GameMtlLib.cpp b/src/xrEngine/GameMtlLib.cpp
+index 9f4f558077..615a53aa85 100644
+--- a/src/xrEngine/GameMtlLib.cpp
++++ b/src/xrEngine/GameMtlLib.cpp
+@@ -66,7 +66,7 @@ EGameMtlVersion SGameMtl::Load(IReader& fs)
+     	fDensityFactor		= fs.r_float();
+         vers = GAMEMTL_VERSION_CS;
+     }
+-    else // St4lker0k765: for some reason, in SoC shoot factor is reversed
++    else if (!EngineExternal().LostAlphaMode()) // St4lker0k765: for some reason, in SoC shoot factor is reversed (LA DC already uses CoP convention)
+     {
+         fShootFactor = 1.0f - fShootFactor;
+     }
+diff --git a/src/xrEngine/IGame_ObjectPool.cpp b/src/xrEngine/IGame_ObjectPool.cpp
+index 0ba355ba8c..6c08656892 100644
+--- a/src/xrEngine/IGame_ObjectPool.cpp
++++ b/src/xrEngine/IGame_ObjectPool.cpp
+@@ -22,15 +22,23 @@ void IGame_ObjectPool::prefetch()
+ 	xr_string section = "prefetch_objects_";
+ 	section += g_pGamePersistent->m_game_params.m_game_type;
+ 
+-	// Workaround for SoC sections
++	// Workaround for SoC / Lost Alpha sections
+ 	if (!pSettings->section_exist(section.c_str()))
+ 	{
+-		if (section.compare("prefetch_objects_dm"))
++		if (section.compare("prefetch_objects_dm") == 0)
+ 			section = "prefetch_objects_deathmatch";
+-		if (section.compare("prefetch_objects_tdm"))
++		else if (section.compare("prefetch_objects_tdm") == 0)
+ 			section = "prefetch_objects_teamdeathmatch";
+-		if (section.compare("prefetch_objects_ah"))
++		else if (section.compare("prefetch_objects_ah") == 0)
+ 			section = "prefetch_objects_artefacthunt";
++		else if (pSettings->section_exist("prefetch_objects"))
++			section = "prefetch_objects";
++	}
++
++	if (!pSettings->section_exist(section.c_str()))
++	{
++		Msg("~ Prefetch section [%s] not found, skipping object prefetch", section.c_str());
++		return;
+ 	}
+ 
+ 	CInifile::Sect const& sect = pSettings->r_section(section.c_str());
+diff --git a/src/xrEngine/ImGuiManager.cpp b/src/xrEngine/ImGuiManager.cpp
+index d112b876c6..f8b77fbe04 100644
+--- a/src/xrEngine/ImGuiManager.cpp
++++ b/src/xrEngine/ImGuiManager.cpp
+@@ -187,13 +187,30 @@ void CImGuiManager::AfterRender()
+ #endif
+ }
+ 
++bool CImGuiManager::HasAnyDebugToolOpen() const
++{
++	for (bool State : Engine.External.EditorStates)
++	{
++		if (State)
++		{
++			return true;
++		}
++	}
++	return false;
++}
++
++bool CImGuiManager::IsMenuBarVisible() const
++{
++	return DrawUIRender && ShowDebugMenuBar;
++}
++
+ void CImGuiManager::Render()
+ {
+ #ifdef IXR_WINDOWS
+ 	ImGui::NewFrame();
+ 
+ #ifdef DEBUG_DRAW
+-	if (DrawUIRender && !psDeviceFlags.test(rsClearBB))
++	if (DrawUIRender && !psDeviceFlags.test(rsClearBB) && (ShowDebugMenuBar || HasAnyDebugToolOpen()))
+ 	{
+ 		for (const auto& [Id, CommandData] : RenderFrameData)
+ 		{
+@@ -224,31 +241,10 @@ void CImGuiManager::Render()
+ 
+ void CImGuiManager::UpdateCapture()
+ {
+-    static bool keyProcessed = false;
+-
+-    if (ImGui::IsKeyDown(ImGuiMod_Alt))
+-    {
+-        if (!keyProcessed)
+-        {
+-            if (ImGui::IsKeyDown(ImGuiMod_Ctrl))
+-            {
+-                DrawUIRender = !DrawUIRender;
+-
+-                if (!DrawUIRender)
+-                    CaptureInputs = false;
+-            }
+-            else if (DrawUIRender)
+-            {
+-                CaptureInputs = !CaptureInputs;
+-            }
+-
+-            keyProcessed = true;
+-        }
+-    }
+-    else
+-    {
+-        keyProcessed = false;
+-    }
++	if (!DrawUIRender || (!ShowDebugMenuBar && !HasAnyDebugToolOpen()))
++	{
++		CaptureInputs = false;
++	}
+ 
+ 	ImGuiIO& IO = ImGui::GetIO();
+     if (CaptureInputs || g_dedicated_server)
+@@ -282,7 +278,7 @@ void CImGuiManager::NewHardwareFrame() const
+ 
+ bool CImGuiManager::IsGUIRendering() const
+ {
+-	return DrawUIRender;
++	return DrawUIRender && ShowDebugMenuBar;
+ }
+ 
+ CImGuiManager& CImGuiManager::Instance()
+diff --git a/src/xrEngine/ImGuiManager.h b/src/xrEngine/ImGuiManager.h
+index d2f15f6ef5..0ae423611a 100644
+--- a/src/xrEngine/ImGuiManager.h
++++ b/src/xrEngine/ImGuiManager.h
+@@ -16,6 +16,7 @@ private:
+ 	xr_vector<IReader*> ImGuiFontsPtr;
+ 
+ 	bool DrawUIRender = true;
++	bool ShowDebugMenuBar = false;
+ 	bool CaptureInputs = false;
+ 
+ public:
+@@ -42,6 +43,10 @@ public:
+ 
+ 	void UpdateCapture();
+ 	bool IsCapturingInputs() const;
++	bool IsMenuBarVisible() const;
++	bool HasAnyDebugToolOpen() const;
++	bool* GetDebugMenuBarState() { return &ShowDebugMenuBar; }
++	bool* GetCaptureInputsState() { return &CaptureInputs; }
+ 
+ 	void NewPlatformFrame() const;
+ 	void NewHardwareFrame() const;
+diff --git a/src/xrEngine/Xr_input.cpp b/src/xrEngine/Xr_input.cpp
+index 77c5739045..400b056f9f 100644
+--- a/src/xrEngine/Xr_input.cpp
++++ b/src/xrEngine/Xr_input.cpp
+@@ -684,6 +684,17 @@ void CInput::acquire()
+ 	SDL_SetWindowRelativeMouseMode(g_AppInfo.Window, true);
+ }
+ 
++void CInput::ClearInputState()
++{
++	ZeroMemory(mouseState, sizeof(mouseState));
++	ZeroMemory(old_mouseState, sizeof(old_mouseState));
++	ZeroMemory(KBState, sizeof(KBState));
++	ZeroMemory(old_KBState, sizeof(old_KBState));
++	offs[0] = offs[1] = offs[2] = 0.f;
++	mouseMoved = false;
++	mouseScrolled = false;
++}
++
+ void  CInput::feedback(u16 s1, u16 s2, float time)
+ {
+ 	if (GetControllerMode())
+diff --git a/src/xrEngine/device.cpp b/src/xrEngine/device.cpp
+index 34c808cde0..2d8c51bd38 100644
+--- a/src/xrEngine/device.cpp
++++ b/src/xrEngine/device.cpp
+@@ -18,6 +18,7 @@ ENGINE_API CLoadScreenRenderer load_screen_renderer;
+ ENGINE_API CTimer loading_save_timer;
+ ENGINE_API bool loading_save_timer_started = false;
+ ENGINE_API xr_atomic_bool g_bRendering = false;
++extern ENGINE_API bool g_appLoaded;
+ extern ENGINE_API float psHUD_FOV;
+ bool IsFpsShow = false;
+ 
+@@ -157,11 +158,16 @@ void CRenderDevice::on_idle		()
+ 	Platform::SetThreadName("X-Ray Primary Thread");
+ 
+ 	Device.BeginRender();
+-	const bool Minimized = SDL_GetWindowFlags(g_AppInfo.Window) & SDL_WINDOW_MINIMIZED;
+-	const bool Focus = psDeviceFlags.test(rsFullscreen) || (!Minimized && !main_menu_active && !CImGuiManager::Instance().IsCapturingInputs());
+-
+-	SDL_SetWindowMouseGrab(g_AppInfo.Window, !g_dedicated_server && !Autotest::Active() && Focus);
+-	SDL_SetWindowRelativeMouseMode(g_AppInfo.Window, !g_dedicated_server && !Autotest::Active() && Focus);
++	const SDL_WindowFlags WndFlags = SDL_GetWindowFlags(g_AppInfo.Window);
++	const bool Minimized = (WndFlags & SDL_WINDOW_MINIMIZED) != 0;
++	const bool HasFocus = (WndFlags & SDL_WINDOW_INPUT_FOCUS) != 0;
++	const bool IsLoading = !g_loading_events.empty() || !g_appLoaded || dwPrecacheFrame != 0;
++	const bool CanInteract = !g_dedicated_server && !Autotest::Active() && HasFocus && !Minimized && !CImGuiManager::Instance().IsCapturingInputs();
++	const bool ShouldRelativeMouse = CanInteract && !main_menu_active && !IsLoading;
++	const bool ShouldGrabMouse = ShouldRelativeMouse || (CanInteract && psDeviceFlags.test(rsFullscreen));
++
++	SDL_SetWindowMouseGrab(g_AppInfo.Window, ShouldGrabMouse);
++	SDL_SetWindowRelativeMouseMode(g_AppInfo.Window, ShouldRelativeMouse);
+ 
+ 	g_bEnableStatGather = psDeviceFlags.test(rsStatistic);
+ 
+diff --git a/src/xrEngine/xr_input.h b/src/xrEngine/xr_input.h
+index 7c1425aec3..1f174a4a63 100644
+--- a/src/xrEngine/xr_input.h
++++ b/src/xrEngine/xr_input.h
+@@ -164,6 +164,7 @@ public:
+ 
+ 	void						unacquire();
+ 	void						acquire();
++	void						ClearInputState();
+ 	bool						get_dik_name(int dik, LPSTR dest, int dest_sz);
+ 	static u32 GetRussianKeyCharacter(SDL_Scancode Scancode);
+ 
+diff --git a/src/xrEngine/xr_ioc_cmd.cpp b/src/xrEngine/xr_ioc_cmd.cpp
+index 9b3429d788..41ac81ad2a 100644
+--- a/src/xrEngine/xr_ioc_cmd.cpp
++++ b/src/xrEngine/xr_ioc_cmd.cpp
+@@ -712,12 +712,21 @@ public:
+ 	}
+ };
+ #endif
++class CCC_DebugTransientBoolean : public CCC_Boolean
++{
++public:
++	CCC_DebugTransientBoolean(const char* N, bool* V) : CCC_Boolean(N, V) {}
++	virtual void Save(IWriter* F) override {}
++};
++
+ void CCC_Register()
+ {
+ 	extern XRCORE_API bool ignore_error_window;
+ 	CMD2(CCC_Boolean, "ignore_error_window", &ignore_error_window);
+ 	CMD2(CCC_Boolean, "use_smoothed_delta", &use_smoothed_delta);
+ 
++	CMD2(CCC_DebugTransientBoolean, "ui_dbg_panel", CImGuiManager::Instance().GetDebugMenuBarState());
++	CMD2(CCC_DebugTransientBoolean, "ui_dbg_input", CImGuiManager::Instance().GetCaptureInputsState());
+ 	CMD2(CCC_Boolean, "ui_dbg_weather",		&Engine.External.EditorStates[(int)EditorUI::Weather]);
+ 	CMD2(CCC_Boolean, "ui_dbg_draw",		&Engine.External.EditorStates[(int)EditorUI::DebugDraw]);
+ 	CMD2(CCC_Boolean, "ui_dbg_cmd_vars",	&Engine.External.EditorStates[(int)EditorUI::CmdVars]);
+@@ -787,10 +796,7 @@ void CCC_Register()
+ 
+ 
+ 	CMD3(CCC_Mask32,		"rs_v_sync",			&psDeviceFlags,		rsVSync				);
+-	
+-#ifdef MASTER_GOLD
+-	CMD3(CCC_Mask32, "rs_fullscreen", &psDeviceFlags, rsFullscreen);
+-#endif // MASTER_GOLD
++	CMD3(CCC_Mask32,		"rs_fullscreen",		&psDeviceFlags,		rsFullscreen		);
+ 
+ 	//CMD3(CCC_Mask32,		"rs_refresh_60hz",		&psDeviceFlags,		rsRefresh60hz			);
+ 	CMD3(CCC_Mask32,		"rs_stats",				&psDeviceFlags,		rsStatistic				);
+diff --git a/src/xrEngine/xr_level_controller.cpp b/src/xrEngine/xr_level_controller.cpp
+index e9eef5630e..c75d2379bc 100644
+--- a/src/xrEngine/xr_level_controller.cpp
++++ b/src/xrEngine/xr_level_controller.cpp
+@@ -4,6 +4,7 @@
+ #include "xr_level_controller.h"
+ #include "string_table.h"
+ #include "UIGamepadButtons.h"
++#include "../xrCore/EngineExternal.h"
+ 
+ #ifdef IXR_WINDOWS
+ #include "Platform/Windows/KeyboardNames.h"
+@@ -648,6 +649,12 @@ ENGINE_API EGameActions action_name_to_id(const char* _name)
+ 
+ ENGINE_API _action* action_name_to_ptr(const char* _name)
+ {
++	if (!_name)
++		return nullptr;
++
++	if (EngineExternal().LostAlphaMode() && !_stricmp(_name, "wpn_3b"))
++		_name = "wpn_7";
++
+ 	int idx				= 0;
+ 	while( actions[idx].action_name )
+ 	{
+@@ -1375,6 +1382,8 @@ public:
+ 	virtual void Execute(const char* args)
+ 	{
+ 		int action_id						= action_name_to_id			(args);
++		if (action_id == kNOTBINDED || action_id < 0 || action_id >= bindings_count)
++			return;
+ 		_binding*	pbinding				= &g_key_bindings[action_id];
+ 		pbinding->m_keyboard[m_work_idx]	= nullptr;
+ 
+@@ -1408,6 +1417,8 @@ public:
+ 	virtual void Execute(const char* args)
+ 	{
+ 		int action_id						= action_name_to_id			(args);
++		if (action_id == kNOTBINDED || action_id < 0 || action_id >= bindings_count)
++			return;
+ 		_binding*	pbinding				= &g_key_bindings[action_id];
+ 		pbinding->m_gamepad[m_work_idx] = nullptr;
+ 
+diff --git a/src/xrEngine/xr_object_list.cpp b/src/xrEngine/xr_object_list.cpp
+index b4459e6424..6661a78d5c 100644
+--- a/src/xrEngine/xr_object_list.cpp
++++ b/src/xrEngine/xr_object_list.cpp
+@@ -336,7 +336,11 @@ void CObjectList::net_Unregister	(CObject* O)
+ {
+ 	//R_ASSERT		(O->ID() < 0xffff);
+ 	if (O->ID() < 0xffff)				//demo_spectator can have 0xffff
+-		map_NETID[O->ID()] = nullptr;
++	{
++		// LA DC: ID may already be re-bound to a new object (teleport offline->online in one frame)
++		if (map_NETID[O->ID()] == O)
++			map_NETID[O->ID()] = nullptr;
++	}
+ /*
+ 	xr_map<u32,CObject*>::iterator	it = map_NETID.find(O->ID());
+ 	if ((it!=map_NETID.end()) && (it->second == O))	{
+diff --git a/src/xrPlay/Application.cpp b/src/xrPlay/Application.cpp
+index 6ba1b9245c..371512d16e 100644
+--- a/src/xrPlay/Application.cpp
++++ b/src/xrPlay/Application.cpp
+@@ -41,17 +41,16 @@ int CApplication::Run()
+ 	SteamWorks.BeginPlay();
+ 	InitEngine();
+ 	splash::Close();
++	if (SplashThread.joinable())
++	{
++		SplashThread.join();
++	}
+ 
+ 	MigrateToGameWindow();
+ 	EngineLoopAndDestroy();
+ 
+ 	EndPlay();
+ 
+-	if (SplashThread.joinable())
+-	{
+-		SplashThread.join();
+-	}
+-
+ 	return Autotest::Verdict();
+ }
+ 
+diff --git a/src/xrPlay/Splash.cpp b/src/xrPlay/Splash.cpp
+index 09d9970512..712e988e6c 100644
+--- a/src/xrPlay/Splash.cpp
++++ b/src/xrPlay/Splash.cpp
+@@ -439,17 +439,7 @@ namespace splash
+ 		}
+ #endif
+ 
+-		SDL_PropertiesID props = SDL_GetWindowProperties(window);
+-		HWND hwnd = (HWND)SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+-
+-		if (!hwnd)
+-		{
+-			SDL_Log("Failed to get HWND: %s", SDL_GetError());
+-		}
+-		else
+-		{
+-			SetForegroundWindow(hwnd);
+-		}
++		// Splash window is non-focusable and already always-on-top; do not steal foreground focus.
+ 
+ 		while (running)
+ 		{

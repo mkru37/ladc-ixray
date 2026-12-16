@@ -1,66 +1,128 @@
-diff --git a/src/xrGame/ScriptXMLInit.cpp b/src/xrGame/ScriptXMLInit.cpp
-index b271b312fb..b8ab11168b 100644
---- a/src/xrGame/ScriptXMLInit.cpp
-+++ b/src/xrGame/ScriptXMLInit.cpp
-@@ -254,6 +254,38 @@ CUI3tButton* CScriptXmlInit::Init3tButton(const char* path, CUIWindow* parent)
- 	return pWnd;	
+diff --git a/src/xrGame/HUDCrosshair.cpp b/src/xrGame/HUDCrosshair.cpp
+index e5391d0ffa..0df3503abe 100644
+--- a/src/xrGame/HUDCrosshair.cpp
++++ b/src/xrGame/HUDCrosshair.cpp
+@@ -103,7 +103,9 @@ void CHUDCrosshair::OnRenderFirstBulletDispertion()
+ }
+ #endif
+ 
+-extern ENGINE_API xr_atomic_bool g_bRendering; 
++extern ENGINE_API xr_atomic_bool g_bRendering;
++extern u32 g_la_crosshair_type;
++
+ void CHUDCrosshair::OnRender ()
+ {
+ 	VERIFY			(g_bRendering);
+@@ -112,7 +114,23 @@ void CHUDCrosshair::OnRender ()
+ 	scr_size.set	(float(::Render->getTarget()->get_width()), float(::Render->getTarget()->get_height()));
+ 	center.set		(scr_size.x/2.0f, scr_size.y/2.0f);
+ 
+-	UIRender->StartPrimitive		(10, IUIRender::ptLineList, UI().m_currentPointType);
++	if (g_la_crosshair_type == 1)
++	{
++		// Dot crosshair (st_opt_cross_1)
++		UIRender->StartPrimitive(4, IUIRender::ptLineList, UI().m_currentPointType);
++		UIRender->PushPoint(center.x - 1.5f, center.y, 0, cross_color, 0, 0);
++		UIRender->PushPoint(center.x + 1.5f, center.y, 0, cross_color, 0, 0);
++		UIRender->PushPoint(center.x, center.y - 1.5f, 0, cross_color, 0, 0);
++		UIRender->PushPoint(center.x, center.y + 1.5f, 0, cross_color, 0, 0);
++		UIRender->SetShader(*hShader);
++		UIRender->FlushPrimitive();
++		return;
++	}
++
++	const bool drawPoint = (g_la_crosshair_type != 3);
++	const bool diagonal = (g_la_crosshair_type == 4);
++
++	UIRender->StartPrimitive		(drawPoint ? 10 : 8, IUIRender::ptLineList, UI().m_currentPointType);
+ 	
+ 
+ 	float cross_length					= cross_length_perc*scr_size.x;
+@@ -127,22 +145,46 @@ void CHUDCrosshair::OnRender ()
+ 	float y_min							= x_min;
+ 	float y_max							= x_max;
+ 
+-	// 0
+-	UIRender->PushPoint(center.x,			center.y + y_min,	0, cross_color, 0,0);
+-	UIRender->PushPoint(center.x,			center.y + y_max,	0, cross_color, 0,0);
+-	// 1
+-	UIRender->PushPoint(center.x,			center.y - y_min,	0, cross_color, 0,0);
+-	UIRender->PushPoint(center.x,			center.y - y_max,	0, cross_color, 0,0);
+-	// 2
+-	UIRender->PushPoint(center.x + x_min,	center.y,			0, cross_color, 0,0);
+-	UIRender->PushPoint(center.x + x_max,	center.y,			0, cross_color, 0,0);
+-	// 3
+-	UIRender->PushPoint(center.x - x_min,	center.y,			0, cross_color, 0,0);
+-	UIRender->PushPoint(center.x - x_max,	center.y,			0, cross_color, 0,0);
++	if (diagonal)
++	{
++		constexpr float invSqrt2 = 0.70710678f;
++		const float d_min = x_min * invSqrt2;
++		const float d_max = x_max * invSqrt2;
++		// 0: bottom-right
++		UIRender->PushPoint(center.x + d_min, center.y + d_min, 0, cross_color, 0, 0);
++		UIRender->PushPoint(center.x + d_max, center.y + d_max, 0, cross_color, 0, 0);
++		// 1: top-left
++		UIRender->PushPoint(center.x - d_min, center.y - d_min, 0, cross_color, 0, 0);
++		UIRender->PushPoint(center.x - d_max, center.y - d_max, 0, cross_color, 0, 0);
++		// 2: top-right
++		UIRender->PushPoint(center.x + d_min, center.y - d_min, 0, cross_color, 0, 0);
++		UIRender->PushPoint(center.x + d_max, center.y - d_max, 0, cross_color, 0, 0);
++		// 3: bottom-left
++		UIRender->PushPoint(center.x - d_min, center.y + d_min, 0, cross_color, 0, 0);
++		UIRender->PushPoint(center.x - d_max, center.y + d_max, 0, cross_color, 0, 0);
++	}
++	else
++	{
++		// 0
++		UIRender->PushPoint(center.x,			center.y + y_min,	0, cross_color, 0,0);
++		UIRender->PushPoint(center.x,			center.y + y_max,	0, cross_color, 0,0);
++		// 1
++		UIRender->PushPoint(center.x,			center.y - y_min,	0, cross_color, 0,0);
++		UIRender->PushPoint(center.x,			center.y - y_max,	0, cross_color, 0,0);
++		// 2
++		UIRender->PushPoint(center.x + x_min,	center.y,			0, cross_color, 0,0);
++		UIRender->PushPoint(center.x + x_max,	center.y,			0, cross_color, 0,0);
++		// 3
++		UIRender->PushPoint(center.x - x_min,	center.y,			0, cross_color, 0,0);
++		UIRender->PushPoint(center.x - x_max,	center.y,			0, cross_color, 0,0);
++	}
+ 	
+-	// point
+-	UIRender->PushPoint(center.x-0.5f,		center.y,			0, cross_color, 0,0);
+-	UIRender->PushPoint(center.x+0.5f,		center.y,			0, cross_color, 0,0);
++	if (drawPoint)
++	{
++		// point
++		UIRender->PushPoint(center.x-0.5f,		center.y,			0, cross_color, 0,0);
++		UIRender->PushPoint(center.x+0.5f,		center.y,			0, cross_color, 0,0);
++	}
+ 
+ 
+ 	// render	
+diff --git a/src/xrGame/HUDTarget.cpp b/src/xrGame/HUDTarget.cpp
+index a8b8004f1c..5fc614819f 100644
+--- a/src/xrGame/HUDTarget.cpp
++++ b/src/xrGame/HUDTarget.cpp
+@@ -147,7 +147,8 @@ void CHUDTarget::CursorOnFrame ()
+ 	}
  }
  
-+CUIButton* CScriptXmlInit::InitButton(const char* path, CUIWindow* parent)
-+{
-+	string256 buf;
-+	bool is_3t = false;
-+	if (m_xml.NavigateToNode(xr_strconcat(buf, path, ":texture_e"), 0) ||
-+		m_xml.NavigateToNode(xr_strconcat(buf, path, ":texture_h"), 0) ||
-+		m_xml.NavigateToNode(xr_strconcat(buf, path, ":texture_t"), 0) ||
-+		m_xml.NavigateToNode(xr_strconcat(buf, path, ":texture_d"), 0))
-+	{
-+		is_3t = true;
-+	}
-+	else if (m_xml.NavigateToNode(xr_strconcat(buf, path, ":texture"), 0))
-+	{
-+		const char* tex = m_xml.Read(buf, 0, nullptr);
-+		if (tex && tex[0])
-+		{
-+			string256 tex_e;
-+			xr_strconcat(tex_e, tex, "_e");
-+			if (CUITextureMaster::ItemExist(tex_e))
-+				is_3t = true;
-+		}
-+	}
-+
-+	if (is_3t)
-+		return Init3tButton(path, parent);
-+
-+	CUIButton* pWnd = new CUIButton();
-+	CUIXmlInit::InitStatic(m_xml, path, 0, pWnd);
-+	_attach_child(pWnd, parent);
-+	return pWnd;
-+}
-+
- CUITabControl* CScriptXmlInit::InitTab(const char* path, CUIWindow* parent)
+-extern ENGINE_API xr_atomic_bool g_bRendering; 
++extern ENGINE_API xr_atomic_bool g_bRendering;
++extern u32 g_la_crosshair_type;
+ void CHUDTarget::Render()
  {
- 	CUITabControl* pWnd = new CUITabControl();
-@@ -383,6 +415,7 @@ void CScriptXmlInit::script_register(lua_State *L){
- 		.def("InitTextWnd",				&CScriptXmlInit::InitStatic)
- 		.def("InitAnimStatic",			&CScriptXmlInit::InitAnimStatic)
- 		.def("Init3tButton",			&CScriptXmlInit::Init3tButton)
-+		.def("InitButton",				&CScriptXmlInit::InitButton)
- 		.def("InitCheck",				&CScriptXmlInit::InitCheck)
- 		.def("InitSpinNum",				&CScriptXmlInit::InitSpinNum)
- 		.def("InitSpinFlt",				&CScriptXmlInit::InitSpinFlt)
-diff --git a/src/xrGame/ScriptXMLInit.h b/src/xrGame/ScriptXMLInit.h
-index c7d0ab15aa..3497479336 100644
---- a/src/xrGame/ScriptXMLInit.h
-+++ b/src/xrGame/ScriptXMLInit.h
-@@ -63,6 +63,7 @@ public:
- 	CUISpinText*		InitSpinText(const char* path, CUIWindow* parent);
- 	CUIComboBox*		InitComboBox(const char* path, CUIWindow* parent);
- 	CUI3tButton*		Init3tButton(const char* path, CUIWindow* parent);
-+	CUIButton*			InitButton(const char* path, CUIWindow* parent);
- 	CUIListWnd*			InitListWnd(const char* path, CUIWindow* parent);
+ 	if (!bInitialized)
+@@ -281,7 +282,7 @@ void CHUDTarget::Render()
+ 	}
  
- 	CUITabControl*		InitTab(const char* path, CUIWindow* parent);
+ 	//отрендерить кружочек или крестик
+-	if(!m_bShowCrosshair)
++	if (!m_bShowCrosshair || g_la_crosshair_type == 0)
+ 	{
+ 		
+ 		UIRender->StartPrimitive	(6, IUIRender::ptTriList, UI().m_currentPointType);
 diff --git a/src/xrGame/ui/Restrictions.cpp b/src/xrGame/ui/Restrictions.cpp
 index 44a039abbe..fb1ef315c6 100644
 --- a/src/xrGame/ui/Restrictions.cpp
@@ -301,6 +363,61 @@ index 512718b9de..b5d7ad83dd 100644
  	}
  
  	item->SetCondition(1.0f);
+diff --git a/src/xrGame/ui/UICarBodyWnd.cpp b/src/xrGame/ui/UICarBodyWnd.cpp
+index de2166f3fb..7a9580d220 100644
+--- a/src/xrGame/ui/UICarBodyWnd.cpp
++++ b/src/xrGame/ui/UICarBodyWnd.cpp
+@@ -11,6 +11,7 @@
+ #include "UIItemInfo.h"
+ #include "../xrUI/Widgets/UIPropertiesBox.h"
+ #include "../ai/monsters/basemonster/base_monster.h"
++#include "../Car.h"
+ #include "../Inventory.h"
+ #include "UIInventoryUtilities.h"
+ #include "UICellItem.h"
+@@ -202,14 +203,22 @@ void CUICarBodyWnd::InitCarBody(CInventoryOwner* pOur, CInventoryOwner* pOthers)
+ 	m_pUIOthersIcon->Show							(true);
+ 	
+ 	CBaseMonster *monster = nullptr;
++	CCar *car = nullptr;
+ 	if(m_pOthersObject) {
+ 		monster										= m_pOthersObject->cast_base_monster();
++		car											= m_pOthersObject->cast_car();
+ 		if (monster ) 
+ 		{
+ 			m_pUICharacterInfoRight->ClearInfo		();
+ 			const char* monster_tex_name = READ_IF_EXISTS(pSettings, r_string, monster->cNameSect(), "icon", "npc_icon_unknown_data");
+ 			m_pUICharacterInfoRight->InitCharacter("", monster_tex_name);
+-		}else 
++		}
++		else if (car)
++		{
++			m_pUICharacterInfoRight->ClearInfo		();
++			m_pUIOthersIcon->Show					(false);
++		}
++		else 
+ 		{
+ 			m_pUICharacterInfoRight->InitCharacter	(m_pOthersObject);
+ 		}
+@@ -219,7 +228,7 @@ void CUICarBodyWnd::InitCarBody(CInventoryOwner* pOur, CInventoryOwner* pOthers)
+ 	EnableAll										();
+ 	UpdateLists										();
+ 
+-	if(!monster)
++	if(!monster && !car)
+ 	{
+ 		CInfoPortionWrapper	*known_info_registry	= new CInfoPortionWrapper();
+ 		known_info_registry->registry().init		(m_pOthersObject->object_id());
+@@ -283,7 +292,8 @@ void CUICarBodyWnd::Update()
+ 		(m_pOthersObject&&m_pOthersObject->inventory().ModifyFrame()==Device.dwFrame))
+ 		InventoryUtilities::UpdateWeight(*m_pUIOurBagWnd);
+ 	
+-	if(m_pOthersObject && m_pOurObject->cast_game_object()->Position().distance_to(m_pOthersObject->cast_game_object()->Position()) > 3.0f)
++	const float max_dist = (m_pOthersObject && m_pOthersObject->cast_car()) ? 5.0f : 3.0f;
++	if(m_pOthersObject && m_pOurObject->cast_game_object()->Position().distance_to(m_pOthersObject->cast_game_object()->Position()) > max_dist)
+ 	{
+ 		HideDialog();
+ 	}
 diff --git a/src/xrGame/ui/UICarPanel.cpp b/src/xrGame/ui/UICarPanel.cpp
 index dce6680587..e14a78c822 100644
 --- a/src/xrGame/ui/UICarPanel.cpp
@@ -457,6 +574,121 @@ index dce6680587..e14a78c822 100644
 +        UIEngineSpeedMode->SetText(Mode.c_str());
  }
 \ No newline at end of file
+diff --git a/src/xrGame/ui/UIEventsWnd.cpp b/src/xrGame/ui/UIEventsWnd.cpp
+index 0ed3d69ec7..22bee76c7a 100644
+--- a/src/xrGame/ui/UIEventsWnd.cpp
++++ b/src/xrGame/ui/UIEventsWnd.cpp
+@@ -218,6 +218,8 @@ void CUIEventsWnd::ReloadList(bool bClearOnly)
+ 			}
+ 			else
+ 			{
++				if (!task->Objective(i).m_show_subtask)
++					continue;
+ 				pTaskItem					= new CUITaskSubItem(this);
+ 				m_SubtaskItemList.push_back(pTaskItem);
+ 			}
+@@ -257,6 +259,7 @@ bool CUIEventsWnd::Filter(CGameTask* t)
+ 				(
+ 					(m_currFilter==eAccomplishedTask	&& task_state==eTaskStateCompleted )||
+ 					(m_currFilter==eFailedTask			&& task_state==eTaskStateFail )||
++					(m_currFilter==eSkippedTask			&& task_state==eTaskStateSkipped )||
+ 					(m_currFilter==eActiveTask			&& task_state==eTaskStateInProgress )
+ 				);
+ }
+diff --git a/src/xrGame/ui/UIEventsWnd.h b/src/xrGame/ui/UIEventsWnd.h
+index db80deed42..2027fe7f97 100644
+--- a/src/xrGame/ui/UIEventsWnd.h
++++ b/src/xrGame/ui/UIEventsWnd.h
+@@ -22,6 +22,7 @@ class CUIEventsWnd	:public CUIWindow, public CUIWndCallback{
+ 	enum ETaskFilters{	eActiveTask			=	0,
+ 						eAccomplishedTask,
+ 						eFailedTask,
++						eSkippedTask,
+ 						eMaxTask};
+ 	enum EEventWndFlags{
+ 						flNeedReload	=(1<<0),
+diff --git a/src/xrGame/ui/UIGameCustom.cpp b/src/xrGame/ui/UIGameCustom.cpp
+index 7ece790866..b515155530 100644
+--- a/src/xrGame/ui/UIGameCustom.cpp
++++ b/src/xrGame/ui/UIGameCustom.cpp
+@@ -194,6 +194,11 @@ void CUIGameCustom::RemoveCustomMessage		(const char* id)
+ 	GameCaptions()->removeCustomMessage(id);
+ }
+ 
++bool CUIGameCustom::HasCustomStaticDef(const char* id) const
++{
++	return m_msgs_xml != nullptr && id != nullptr && m_msgs_xml->NavigateToNode(id, 0) != nullptr;
++}
++
+ SDrawStaticStruct* CUIGameCustom::AddCustomStatic(const char* id, bool bSingleInstance, float ttlDefault)
+ {
+ 	xrCriticalSectionGuard guard(ui_lock);
+diff --git a/src/xrGame/ui/UIGameCustom.h b/src/xrGame/ui/UIGameCustom.h
+index b9492fcda1..7dc03f570d 100644
+--- a/src/xrGame/ui/UIGameCustom.h
++++ b/src/xrGame/ui/UIGameCustom.h
+@@ -204,6 +204,7 @@ public:
+ 			void		CustomMessageOut		(const char* id, const char* msg, u32 color);
+ 			void		RemoveCustomMessage		(const char* id);
+ 
++	bool				HasCustomStaticDef		(const char* id) const;
+ 	SDrawStaticStruct*	AddCustomStatic			(const char* id, bool bSingleInstance, float ttlDefault = -1.0f);
+ 	SDrawStaticStruct*	AddHudMessage			(const char* text, const char* text2 = nullptr, const char* id = nullptr, bool trnslate_second_text = false, float time = 3.f, bool bSingleInstance = true);
+ 	SDrawStaticStruct*	GetCustomStatic			(const char* id);
+diff --git a/src/xrGame/ui/UIGameSP.cpp b/src/xrGame/ui/UIGameSP.cpp
+index 8e56964f86..1b39026d67 100644
+--- a/src/xrGame/ui/UIGameSP.cpp
++++ b/src/xrGame/ui/UIGameSP.cpp
+@@ -19,6 +19,8 @@
+ #include "ui/UIActorMenu.h"
+ #include "ui/UIPdaWnd.h"
+ #include "ui/UIMessageBox.h"
++#include "ScriptsSubsystems/Compability/LostAlphaLuaLayer.h"
++#include "../xrCore/EngineExternal.h"
+ 
+ 
+ CUIGameSP::CUIGameSP()
+@@ -223,7 +225,7 @@ void CUIGameSP::OnAction(CActor* actor, EGameActions action)
+ 
+ 	case kINVENTORY:
+ 	{
+-		if (!actor->inventory_disabled())
++		if (!actor->inventory_disabled() && !(EngineExternal().LostAlphaMode() && LA_IsSlotsAndInvBlocked(actor)))
+ 		{
+ 			if (actor->HudAnimator()->BackpackAnimator() != nullptr)
+ 			{
+diff --git a/src/xrGame/ui/UIHudStatesWnd.cpp b/src/xrGame/ui/UIHudStatesWnd.cpp
+index 656351553c..7d780584d6 100644
+--- a/src/xrGame/ui/UIHudStatesWnd.cpp
++++ b/src/xrGame/ui/UIHudStatesWnd.cpp
+@@ -1565,6 +1565,27 @@ void CUIHudStatesWnd::SetAmmoIcon(const shared_str& sect_name)
+ 
+     m_ui_weapon_icon->SetShader(InventoryUtilities::GetEquipmentIconsShader(icons_struct.icons_texture));
+ 
++    if (EngineExternal().LostAlphaMode() && m_ui_weapon_icon_rect.width() > 0.0f && m_ui_weapon_icon_rect.height() > 0.0f)
++    {
++        const float kx = UI().get_current_kx();
++        const float base_w = texture_rect.width() * kx;
++        const float base_h = texture_rect.height();
++        const float box_w = m_ui_weapon_icon_rect.width();
++        const float box_h = m_ui_weapon_icon_rect.height();
++        if (base_w > EPS && base_h > EPS)
++        {
++            const float fit = std::min(box_w / base_w, box_h / base_h);
++            const float w = base_w * fit;
++            const float h = base_h * fit;
++            m_ui_weapon_icon->SetWidth(w);
++            m_ui_weapon_icon->SetHeight(h);
++            m_ui_weapon_icon->SetWndPos(Fvector2().set(
++                m_ui_weapon_icon_rect.left + (box_w - w) * 0.5f,
++                m_ui_weapon_icon_rect.top + (box_h - h) * 0.5f));
++            return;
++        }
++    }
++
+     float h = texture_rect.height() * EngineExternal().GetWeaponIconScaling();
+     float w = texture_rect.width() * EngineExternal().GetWeaponIconScaling();
+ 
 diff --git a/src/xrGame/ui/UIInvUpgradeInfo.cpp b/src/xrGame/ui/UIInvUpgradeInfo.cpp
 index f455ac5a6d..0ad6a35c14 100644
 --- a/src/xrGame/ui/UIInvUpgradeInfo.cpp
@@ -482,6 +714,115 @@ index f455ac5a6d..0ad6a35c14 100644
  
  	SetWndSize(new_size);
  
+diff --git a/src/xrGame/ui/UIInventoryUpgradeWnd.cpp b/src/xrGame/ui/UIInventoryUpgradeWnd.cpp
+index 797c5f5a84..93ee38bd32 100644
+--- a/src/xrGame/ui/UIInventoryUpgradeWnd.cpp
++++ b/src/xrGame/ui/UIInventoryUpgradeWnd.cpp
+@@ -32,6 +32,7 @@
+ #include "../../xrUI/UIHelper.h"
+ #include "../../xrUI/ui_defs.h"
+ #include "../../xrUI/UICursor.h"
++#include "../../xrUI/UITextureMaster.h"
+ #include "../Weapon.h"
+ #include "../WeaponRPG7.h"
+ #include "../CustomOutfit.h"
+@@ -149,19 +150,48 @@ void CUIInventoryUpgradeWnd::InitInventory(CUICellItem* cellItem, bool can_upgra
+ 	if (m_item != nullptr && m_inv_item != nullptr)
+ 	{
+ 		bool is_shader = false;
++		bool use_master_texture = false;
++		const char* fallback_master_tex = nullptr;
++		bool use_equipment_fallback = false;
++
++		auto try_upgrade_fallback = [&](const char* dds_path)
++		{
++			string_path tmp;
++			if (upgrIconsTexture != nullptr || FS.exist(tmp, _game_textures_, dds_path))
++				return false;
++
++			const char* upgrIcon = READ_IF_EXISTS(pSettings, r_string, m_inv_item->m_section_id, "upgr_icon", nullptr);
++			if (upgrIcon && CUITextureMaster::ItemExist(upgrIcon))
++			{
++				use_master_texture = true;
++				fallback_master_tex = upgrIcon;
++				return true;
++			}
++
++			m_item->SetShader(GetEquipmentIconsShader(m_inv_item->IconsTexture.c_str()));
++			use_equipment_fallback = true;
++			return true;
++		};
++
+ 		if (m_inv_item->cast_weapon())
+ 		{
+ 			is_shader = true;
+-			m_item->SetShader(GetWeaponUpgradeIconsShader(upgrIconsTexture));
+ 			if (m_inv_item->cast_weapon_rpg7())
+ 			{
+-				m_item->SetShader(GetOutfitUpgradeIconsShader(upgrIconsTexture));
++				if (!try_upgrade_fallback("ui\\ui_actor_armor.dds"))
++					m_item->SetShader(GetOutfitUpgradeIconsShader(upgrIconsTexture));
++			}
++			else
++			{
++				if (!try_upgrade_fallback("ui\\ui_actor_weapons.dds"))
++					m_item->SetShader(GetWeaponUpgradeIconsShader(upgrIconsTexture));
+ 			}
+ 		}
+ 		else if (m_inv_item->cast_outfit() || m_inv_item->cast_helmet())
+ 		{
+ 			is_shader = true;
+-			m_item->SetShader(GetOutfitUpgradeIconsShader(upgrIconsTexture));
++			if (!try_upgrade_fallback("ui\\ui_actor_armor.dds"))
++				m_item->SetShader(GetOutfitUpgradeIconsShader(upgrIconsTexture));
+ 		}
+ 
+ 		InventoryIconParams icons_struct = GetInventoryIconParams(m_inv_item->m_section_id.c_str());
+@@ -183,15 +213,37 @@ void CUIInventoryUpgradeWnd::InitInventory(CUICellItem* cellItem, bool can_upgra
+ 
+ 		if (is_shader)
+ 		{
+-			Irect item_upgrade_grid_rect = m_inv_item->GetUpgrIconRect();
+-			Frect texture_rect;
+-			texture_rect.lt.set(item_upgrade_grid_rect.x1, item_upgrade_grid_rect.y1);
+-			texture_rect.rb.set(item_upgrade_grid_rect.x2, item_upgrade_grid_rect.y2);
+-			texture_rect.rb.add(texture_rect.lt);
+-			m_item->GetUIStaticItem().SetTextureRect(texture_rect);
++			Fvector2 v_r;
++			if (use_master_texture)
++			{
++				m_item->InitTexture(fallback_master_tex);
++				v_r.set(
++					CUITextureMaster::GetTextureWidth(fallback_master_tex),
++					CUITextureMaster::GetTextureHeight(fallback_master_tex));
++			}
++			else if (use_equipment_fallback)
++			{
++				Irect inv_grid = m_inv_item->GetInvGridRect();
++				const float scale = m_inv_item->ScaleIcon;
++				Frect texture_rect;
++				texture_rect.lt.set(inv_grid.x1 * INV_GRID_WIDTH(scale), inv_grid.y1 * INV_GRID_HEIGHT(scale));
++				texture_rect.rb.set(inv_grid.x2 * INV_GRID_WIDTH(scale), inv_grid.y2 * INV_GRID_HEIGHT(scale));
++				v_r.set(texture_rect.x2, texture_rect.y2);
++				texture_rect.rb.add(texture_rect.lt);
++				m_item->GetUIStaticItem().SetTextureRect(texture_rect);
++			}
++			else
++			{
++				Irect item_upgrade_grid_rect = m_inv_item->GetUpgrIconRect();
++				Frect texture_rect;
++				texture_rect.lt.set(item_upgrade_grid_rect.x1, item_upgrade_grid_rect.y1);
++				texture_rect.rb.set(item_upgrade_grid_rect.x2, item_upgrade_grid_rect.y2);
++				texture_rect.rb.add(texture_rect.lt);
++				m_item->GetUIStaticItem().SetTextureRect(texture_rect);
++				v_r.set(float(item_upgrade_grid_rect.x2), float(item_upgrade_grid_rect.y2));
++			}
+ 			m_item->TextureOn();
+ 			m_item->SetStretchTexture(true);
+-			Fvector2 v_r = Fvector2().set(item_upgrade_grid_rect.x2, item_upgrade_grid_rect.y2);
+ 			if (UI().is_widescreen())
+ 				v_r.x *= 0.8f;
+ 
 diff --git a/src/xrGame/ui/UIInventoryWnd.cpp b/src/xrGame/ui/UIInventoryWnd.cpp
 index 7097b2b842..e1c3ddccf8 100644
 --- a/src/xrGame/ui/UIInventoryWnd.cpp
@@ -498,8 +839,43 @@ index 7097b2b842..e1c3ddccf8 100644
  
  	UIProgressBack.AttachChild	(&UIProgressBarRadiation);
  	xml_init.InitProgressBar (uiXml, "progress_bar_radiation", 0, &UIProgressBarRadiation);
+diff --git a/src/xrGame/ui/UIKeyBinding.cpp b/src/xrGame/ui/UIKeyBinding.cpp
+index 57f95b676e..b5342085ea 100644
+--- a/src/xrGame/ui/UIKeyBinding.cpp
++++ b/src/xrGame/ui/UIKeyBinding.cpp
+@@ -61,6 +61,13 @@ void CUIKeyBinding::FillUpList(CUIXml& xml_doc_ui, const char* path_ui)
+ 
+ 		for (int j = 0; j<commandsCount; ++j)
+ 		{
++			shared_str exe					= xml_doc.ReadAttrib("command",j,"exe");
++			if ( kNOTBINDED == action_name_to_id(*exe) )
++			{
++				Msg("! UIKeyBinding: skipping unknown action [%s]", exe.c_str());
++				continue;
++			}
++
+ 			// first field of list item
+ 			shared_str command_id			= xml_doc.ReadAttrib("command",j,"id");
+ 
+@@ -68,16 +75,6 @@ void CUIKeyBinding::FillUpList(CUIXml& xml_doc_ui, const char* path_ui)
+ 			CUIXmlInit::InitStatic			(xml_doc_ui, xr_strconcat(buf,path_ui,":scroll_view:item_key"),	0, pItem);
+ 			pItem->TextItemControl()->SetTextST				(command_id.c_str());
+ 			m_scroll_wnd->AddWindow			(pItem, true);
+-
+-			shared_str exe					= xml_doc.ReadAttrib("command",j,"exe");
+-
+-#ifdef DEBUG
+-			if ( kNOTBINDED == action_name_to_id(*exe) )
+-			{
+-				Msg("action [%s] not exist. update data",exe.c_str());
+-				continue;
+-			}
+-#endif
+ 			
+ 			float item_width				= m_header[1].GetWidth() - 3.0f - 2.0f * ColumnPadding;
+ 			float item_pos					= m_header[1].GetWndPos().x + ColumnPadding;
 diff --git a/src/xrGame/ui/UIMainIngameWnd.cpp b/src/xrGame/ui/UIMainIngameWnd.cpp
-index d8e764c67d..4955ccf1a7 100644
+index d8e764c67d..a3ef9d07aa 100644
 --- a/src/xrGame/ui/UIMainIngameWnd.cpp
 +++ b/src/xrGame/ui/UIMainIngameWnd.cpp
 @@ -49,6 +49,7 @@
@@ -538,11 +914,12 @@ index d8e764c67d..4955ccf1a7 100644
  	if (uiXml.NavigateToNode("static_pda_online") && IsGameTypeSingleCompatible())
  	{
  		UIPdaOnline = new CUIStatic();
-@@ -782,6 +797,11 @@ void CUIMainIngameWnd::Draw()
+@@ -782,6 +797,12 @@ void CUIMainIngameWnd::Draw()
  	UIMotionIcon->SetNoise((s16)(0xffff&iFloor(pActor->m_snd_noise*100)));
  	UIMotionIcon->Draw();
  
-+	if (m_ui_static_time && m_ui_static_time->IsShown())
++	extern bool g_la_show_clock;
++	if (g_la_show_clock && m_ui_static_time && m_ui_static_time->IsShown())
 +	{
 +		m_ui_static_time->Draw();
 +	}
@@ -550,18 +927,24 @@ index d8e764c67d..4955ccf1a7 100644
  	DrawNavigationHud();
  
  	bool tmp = UIMotionIcon->IsShown();
-@@ -834,6 +854,10 @@ void CUIMainIngameWnd::Update()
+@@ -833,7 +854,16 @@ void CUIMainIngameWnd::Update()
+ 		UpdateBoosterIndicators(pActor->conditions().GetCurBoosterInfluences());
  	}
  
++	extern bool g_la_show_clock;
++	if (m_ui_static_date)
++	{
++		m_ui_static_date->Show(g_la_show_clock);
++	}
  	CUIWindow::Update();
-+	if (m_ui_static_time)
++	if (g_la_show_clock && m_ui_static_time)
 +	{
 +		m_ui_static_time->Update();
 +	}
  
  	if (m_pMPChatWnd)
  	{
-@@ -855,10 +879,18 @@ void CUIMainIngameWnd::Update()
+@@ -855,10 +885,18 @@ void CUIMainIngameWnd::Update()
  	UpdatePickUpItem			();
  
  	TickQuickSlotsPanelFade();
@@ -580,7 +963,7 @@ index d8e764c67d..4955ccf1a7 100644
  	game_PlayerState* lookat_player = Game().local_player;
  	if (Level().IsDemoPlayStarted())
  	{
-@@ -882,7 +914,11 @@ void CUIMainIngameWnd::Update()
+@@ -882,7 +920,11 @@ void CUIMainIngameWnd::Update()
  	};
  
  	bool b_God = ( ( IsGameTypeSingle() && psActorFlags.test(AF_GOD_MODE) ) || ( !lookat_player ) )? true : lookat_player->testFlag(GAME_PLAYER_FLAG_INVINCIBLE);
@@ -593,7 +976,7 @@ index d8e764c67d..4955ccf1a7 100644
  	{
  		SetWarningIconColor( ewiInvincible, 0xffffffff );
  	}
-@@ -930,7 +966,7 @@ void CUIMainIngameWnd::Update()
+@@ -930,7 +972,7 @@ void CUIMainIngameWnd::Update()
  		}
  	}
  
@@ -602,7 +985,7 @@ index d8e764c67d..4955ccf1a7 100644
  		return;
  
  	EWarningIcons i = ewiWeaponJammed;
-@@ -1009,6 +1045,189 @@ void CUIMainIngameWnd::Update()
+@@ -1009,6 +1051,189 @@ void CUIMainIngameWnd::Update()
  	}
  }//update
  
@@ -792,7 +1175,7 @@ index d8e764c67d..4955ccf1a7 100644
  
  void CUIMainIngameWnd::RenderQuickInfos()
  {
-@@ -1275,9 +1494,18 @@ void CUIMainIngameWnd::InitFlashingIcons(CUIXml* node)
+@@ -1275,9 +1500,18 @@ void CUIMainIngameWnd::InitFlashingIcons(CUIXml* node)
  
  		if		(iconType == "pda")		type = efiPdaTask;
  		else if (iconType == "mail")	type = efiMail;
@@ -813,6 +1196,70 @@ index d8e764c67d..4955ccf1a7 100644
  
  		CUIStatic* &val	= m_FlashingIcons[type];
  		val			= pIcon;
+diff --git a/src/xrGame/ui/UIMainIngameWnd.h b/src/xrGame/ui/UIMainIngameWnd.h
+index 79f6ad1f05..8d12f48521 100644
+--- a/src/xrGame/ui/UIMainIngameWnd.h
++++ b/src/xrGame/ui/UIMainIngameWnd.h
+@@ -78,6 +78,8 @@ public:
+ 
+ 	//иконка, показывающая количество активных PDA
+ 	CUIStatic*			UIPdaOnline;
++	CUIStatic*			m_ui_static_time = nullptr;
++	CUIStatic*			m_ui_static_date = nullptr;
+ 
+ 	CUIHudStatesWnd* m_ui_hud_states;
+ 
+@@ -154,6 +156,33 @@ protected:
+ 	bool				useLegacyIndicators;
+ 	CUINavigationHudController* m_navigationHud = nullptr;
+ 
++	// Lost Alpha DC actor_state_icon_3_16.xml state indicators
++	enum ELaStateIcon
++	{
++		eLaIconRadiation = 0,
++		eLaIconBleeding,
++		eLaIconPsi,
++		eLaIconWeaponJam,
++		eLaIconHunger,
++		eLaIconThirst,
++		eLaIconSleep,
++		eLaIconGodmode,
++		eLaIconCount
++	};
++	struct SLaStateIcon
++	{
++		CUIStatic* states[4] = { nullptr, nullptr, nullptr, nullptr }; // 0:inactive, 1:green, 2:yellow, 3:red
++	};
++	SLaStateIcon		m_laStateIcons[eLaIconCount];
++	float				m_laThresholds[6][3] = {}; // rad, wounds, jammed, starvation, thirst, fatigue
++	bool				m_useLaStateIcons = false;
++	bool				m_laClockInitialized = false;
++
++	void				InitLaStateIcons();
++	void				UpdateLaClock();
++	void				UpdateLaStateIcons(CActor* pActor, bool bGod);
++	void				SetLaStateIconLevel(ELaStateIcon icon, int level);
++
+ protected:
+ 	bool				EnsureCompassBar();
+ 	bool				IsCompassBarInitialized() const;
+diff --git a/src/xrGame/ui/UIMap.cpp b/src/xrGame/ui/UIMap.cpp
+index c74175446f..1872ffcde1 100644
+--- a/src/xrGame/ui/UIMap.cpp
++++ b/src/xrGame/ui/UIMap.cpp
+@@ -23,6 +23,12 @@ CUICustomMap::CUICustomMap ()
+ 
+ void CUICustomMap::Initialize(shared_str name, const char* sh_name)
+ {
++	if (EngineExternal().LostAlphaMode() && pGameIni->section_exist(name))
++	{
++		Init_internal(name, *pGameIni, name.c_str(), sh_name);
++		return;
++	}
++
+ 	CInifile* levelIni = nullptr;
+ 	if (name == g_pGameLevel->name())
+ 	{
 diff --git a/src/xrGame/ui/UIOutfitInfo.cpp b/src/xrGame/ui/UIOutfitInfo.cpp
 index d585da6e0f..317a1cf012 100644
 --- a/src/xrGame/ui/UIOutfitInfo.cpp
@@ -841,6 +1288,21 @@ index 1fd65bb917..aac430e6e8 100644
  	Register(m_btn_cancel);
  	AddCallback(m_btn_cancel, BUTTON_CLICKED, CUIWndCallback::void_function(this, &CUIPdaSpot::OnExit));
  }
+diff --git a/src/xrGame/ui/UIRadialMenuWeapon.cpp b/src/xrGame/ui/UIRadialMenuWeapon.cpp
+index eb7b6a91c7..81529478a0 100644
+--- a/src/xrGame/ui/UIRadialMenuWeapon.cpp
++++ b/src/xrGame/ui/UIRadialMenuWeapon.cpp
+@@ -318,8 +318,9 @@ void CUIRadialMenuWeapon::UpdateGamepadLegend()
+ 	{
+ 		PIItem item_from_slot = owner->inventory().ItemFromSlot(NVG_SLOT);
+ 		CNVG* oNVG = item_from_slot != nullptr ? smart_cast<CNVG*>(item_from_slot) : nullptr;
++		const bool has_legacy_nvg = owner->GetNightVisionEffector() && owner->GetNightVisionEffector()->HasLegacySlotNV();
+ 
+-		bool has_nvg = owner->GetOutfit() && owner->GetOutfit()->GetNV_Sect().size() > 0 || owner->GetHelmet() && owner->GetHelmet()->GetNV_Sect().size() > 0 || oNVG;
++		bool has_nvg = (owner->GetOutfit() && owner->GetOutfit()->GetNV_Sect().size() > 0) || (owner->GetHelmet() && owner->GetHelmet()->GetNV_Sect().size() > 0) || oNVG || has_legacy_nvg;
+ 
+ 		nightVision->Show(has_nvg);
+ 	}
 diff --git a/src/xrGame/ui/UIScriptWnd_script.cpp b/src/xrGame/ui/UIScriptWnd_script.cpp
 index 04b8e3b5bd..d660e124f9 100644
 --- a/src/xrGame/ui/UIScriptWnd_script.cpp
@@ -868,6 +1330,41 @@ index 04b8e3b5bd..d660e124f9 100644
 +		.def("GetRadioButton",	(CUIRadioButton* (BaseType::*)(const char*)) &BaseType::GetControl<CUIRadioButton>)
  	;
  }
+diff --git a/src/xrGame/ui/UITaskItem.cpp b/src/xrGame/ui/UITaskItem.cpp
+index 3689a85d7c..148ab3d771 100644
+--- a/src/xrGame/ui/UITaskItem.cpp
++++ b/src/xrGame/ui/UITaskItem.cpp
+@@ -221,6 +221,7 @@ void CUITaskSubItem::Init			()
+ 	m_active_color					= xml_init.GetColor(uiXml, "task_sub_item:description:text_colors:active",		0, 0x00);
+ 	m_failed_color					= xml_init.GetColor(uiXml, "task_sub_item:description:text_colors:failed",		0, 0x00);
+ 	m_accomplished_color			= xml_init.GetColor(uiXml, "task_sub_item:description:text_colors:accomplished",0, 0x00);
++	m_skipped_color					= xml_init.GetColor(uiXml, "task_sub_item:description:text_colors:skiped",		0, m_failed_color);
+ 	m_selected_color				= xml_init.GetColor(uiXml, "task_sub_item:description:text_colors:selected",	0, 0xFFFFFFFF);
+ }
+ 
+@@ -255,6 +256,10 @@ void CUITaskSubItem::UpdateColor()
+ 		m_stateStatic->InitTexture("ui_icons_PDA_subtask_accomplished");
+ 		m_descriptionStatic->SetTextColor(GetSelected() ? m_selected_color : m_accomplished_color);
+ 		break;
++	case eTaskStateSkipped:
++		m_stateStatic->InitTexture(EngineExternal().LostAlphaMode() ? "ui_icons_PDA_subtask_skiped" : "ui_icons_PDA_subtask_failed");
++		m_descriptionStatic->SetTextColor(GetSelected() ? m_selected_color : m_skipped_color);
++		break;
+ 	default:
+ 		NODEFAULT;
+ 	};
+diff --git a/src/xrGame/ui/UITaskItem.h b/src/xrGame/ui/UITaskItem.h
+index cef0a8c1ec..c672be0ca2 100644
+--- a/src/xrGame/ui/UITaskItem.h
++++ b/src/xrGame/ui/UITaskItem.h
+@@ -64,6 +64,7 @@ class CUITaskSubItem :public CUITaskItemLegacy
+ 	u32				m_active_color;
+ 	u32				m_failed_color;
+ 	u32				m_accomplished_color;
++	u32				m_skipped_color;
+ 	u32				m_selected_color;
+ protected:
+ 	CUIStatic*		m_ActiveObjectiveStatic;
 diff --git a/src/xrGame/ui/ui_export_script.cpp b/src/xrGame/ui/ui_export_script.cpp
 index a5fb385810..a09f443145 100644
 --- a/src/xrGame/ui/ui_export_script.cpp
@@ -1102,11 +1599,78 @@ index ceba689dbc..52e75f2325 100644
  		.def("GetCheck",				&CUICheckButton::GetCheck)
  		.def("SetCheck",				&CUICheckButton::SetCheck)
  		.def("SetDependControl",		&CUICheckButton::SetDependControl)
+diff --git a/src/xrUI/Widgets/UICheckButton.cpp b/src/xrUI/Widgets/UICheckButton.cpp
+index 5746cead22..2ad51b6dbb 100644
+--- a/src/xrUI/Widgets/UICheckButton.cpp
++++ b/src/xrUI/Widgets/UICheckButton.cpp
+@@ -30,6 +30,17 @@ void CUICheckButton::Update()
+ 		m_pDependControl->Enable(GetCheck());
+ }
+ 
++void CUICheckButton::DrawTexture()
++{
++	if (m_bTextureEnable && m_background && m_frameline_mode == Framemode_None)
++	{
++		m_background->SetStretchTexture(false);
++		m_background->Draw();
++		return;
++	}
++	inherited::DrawTexture();
++}
++
+ 
+ void CUICheckButton::SetCurrentOptValue()
+ {
+diff --git a/src/xrUI/Widgets/UICheckButton.h b/src/xrUI/Widgets/UICheckButton.h
+index 4a4c87ab8b..5c8d386015 100644
+--- a/src/xrUI/Widgets/UICheckButton.h
++++ b/src/xrUI/Widgets/UICheckButton.h
+@@ -16,6 +16,7 @@ public:
+ 	virtual			~CUICheckButton			();
+ 
+ 	virtual void	Update					();
++	virtual void	DrawTexture				() override;
+ 
+ 	// CUIOptionsItem
+ 	virtual void	SetCurrentOptValue	();	// opt->current
 diff --git a/src/xrUI/Widgets/UIComboBox.cpp b/src/xrUI/Widgets/UIComboBox.cpp
-index b8936a6816..79234d47a1 100644
+index b8936a6816..e75bda9bda 100644
 --- a/src/xrUI/Widgets/UIComboBox.cpp
 +++ b/src/xrUI/Widgets/UIComboBox.cpp
-@@ -170,7 +170,8 @@ void CUIComboBox::SetCurrentOptValue()
+@@ -58,7 +58,8 @@ void CUIComboBox::InitComboBox(Fvector2 pos, float width)
+ 	string128 arrow_h;
+ 	xr_strconcat(arrow_h, arrow, "_h");
+ 
+-	float arrowWidth = CUITextureMaster::GetTextureWidth(arrow_e) * UI().get_current_kx();
++	const bool hasArrow = arrow && arrow[0] && CUITextureMaster::ItemExist(arrow_e) && CUITextureMaster::ItemExist(arrow_h);
++	float arrowWidth = hasArrow ? (CUITextureMaster::GetTextureWidth(arrow_e) * UI().get_current_kx()) : 0.0f;
+ 
+ 	m_bInited = true;
+ 	if (0 == m_iListHeight)
+@@ -71,10 +72,18 @@ void CUIComboBox::InitComboBox(Fvector2 pos, float width)
+ 	m_frameLine.InitState(S_Highlighted, frameLineHighlighted);
+ 	m_frameLine.InitState(S_Enabled, frameLineDefault);
+ 
+-	m_arrow.InitIB(Fvector2().set(width - arrowWidth, 0.0f), Fvector2().set(arrowWidth, comboBoxHeight));
+-	m_arrow.InitState(S_Highlighted, arrow_h);
+-	m_arrow.InitState(S_Enabled, arrow_e);
+-	m_arrow.SetStretchTexture(true);
++	if (hasArrow)
++	{
++		m_arrow.InitIB(Fvector2().set(width - arrowWidth, 0.0f), Fvector2().set(arrowWidth, comboBoxHeight));
++		m_arrow.InitState(S_Highlighted, arrow_h);
++		m_arrow.InitState(S_Enabled, arrow_e);
++		m_arrow.SetStretchTexture(true);
++		m_arrow.Show(true);
++	}
++	else
++	{
++		m_arrow.Show(false);
++	}
+ 
+ 	// Edit Box on left side of frame line
+ 	m_text.SetWndPos					(Fvector2().set(lb_text_offset,0.0f));
+@@ -170,7 +179,8 @@ void CUIComboBox::SetCurrentOptValue()
  		tok++;
  	}
  
@@ -1116,7 +1680,7 @@ index b8936a6816..79234d47a1 100644
  	m_text.SetText		( cur_val );
  	m_list_box.SetSelectedText( cur_val );
  	
-@@ -234,6 +235,8 @@ const char* CUIComboBox::GetValueOf(int index) {
+@@ -234,6 +244,8 @@ const char* CUIComboBox::GetValueOf(int index) {
  		return "";
  
  	auto token = GetOptToken();
@@ -1125,6 +1689,135 @@ index b8936a6816..79234d47a1 100644
  	return token[index].name;
  }
  
+diff --git a/src/xrUI/Widgets/UIEditKeyBind.cpp b/src/xrUI/Widgets/UIEditKeyBind.cpp
+index dcdecb5786..b258b12f09 100644
+--- a/src/xrUI/Widgets/UIEditKeyBind.cpp
++++ b/src/xrUI/Widgets/UIEditKeyBind.cpp
+@@ -17,6 +17,15 @@ CUIEditKeyBind::CUIEditKeyBind(bool bPrim)
+ 	m_action					= nullptr;
+ }
+ 
++CUIEditKeyBind::~CUIEditKeyBind()
++{
++	if (m_bIsEditMode && GetParent())
++	{
++		GetParent()->SetKeyboardCapture(this, false);
++		m_bIsEditMode = false;
++	}
++}
++
+ UI_API u32 cut_string_by_length(CGameFont* pFont, const char* src, LPSTR dst, u32 dst_size, float length)
+ {
+ 	if ( pFont->IsMultibyte() ) {
+@@ -96,6 +105,9 @@ void CUIEditKeyBind::OnFocusLost()
+ 
+ bool CUIEditKeyBind::OnMouseDown(int mouse_btn)
+ {
++	if (!m_action)
++		return CUIStatic::OnMouseDown(mouse_btn);
++
+ 	if (m_bIsEditMode)
+ 	{		
+ 		string64 message;
+@@ -116,11 +128,14 @@ bool CUIEditKeyBind::OnMouseDown(int mouse_btn)
+ 	if (mouse_btn == MOUSE_1)
+ 	{
+ 		SetEditMode(m_bCursorOverWindow);
++		if (m_bIsEditMode)
++			return true;
+ 	}
+ 	else if (mouse_btn == MOUSE_2 && m_bCursorOverWindow)
+ 	{
+ 		m_keyboard = nullptr;
+ 		SetValue();
++		return true;
+ 	}
+ 
+ 	return CUIStatic::OnMouseDown(mouse_btn);
+@@ -137,8 +152,17 @@ bool CUIEditKeyBind::OnKeyboardAction(int dik, EUIMessages keyboard_action)
+ 
+ 	string64 message;
+ 	if (m_bIsEditMode)
+-	{		
++	{
++		if (keyboard_action != WINDOW_KEY_PRESSED)
++			return true;
++
++		if (!m_action)
++		{
++			OnFocusLost		();
++			return			true;
++		}
+ 		m_keyboard			= dik_to_ptr(dik, true);
++		Msg("~ [KeyBind] OnKeyboardAction action=[%s] dik=%d kb=[%s]", m_action->action_name, dik, m_keyboard ? m_keyboard->key_name : "null");
+ 		if(!m_keyboard)		return true;
+ 
+ 		SetValue			();
+@@ -161,14 +185,23 @@ void CUIEditKeyBind::Update()
+ 
+ void CUIEditKeyBind::SetEditMode(bool b)
+ {
++	const bool wasEditMode = m_bIsEditMode;
+ 	m_bIsEditMode = b;
+ 
+ 	if(b)
+ 	{
++		if (!wasEditMode)
++		{
++			Msg("~ [KeyBind] SetEditMode(1) action=[%s]", m_action ? m_action->action_name : "null");
++			if (GetParent())
++				GetParent()->SetKeyboardCapture(this, true);
++		}
+ 		SetColorAnimation	("ui_map_area_anim", LA_CYCLIC|LA_ONLYALPHA|LA_TEXTCOLOR);
+ 		TextureOn			();
+ 	}else
+ 	{
++		if (wasEditMode && GetParent())
++			GetParent()->SetKeyboardCapture(this, false);
+ 		SetColorAnimation	(nullptr, 0);
+ 		TextureOff			();
+ 	}
+@@ -232,6 +265,9 @@ bool CUIEditKeyBind::IsChangedOptValue() const
+ 
+ void CUIEditKeyBind::BindAction2Key()
+ {
++	if (!m_action)
++		return;
++
+ 	xr_string comm_unbind	= (m_bPrimary)?"unbind ":"unbind_sec ";
+ 	comm_unbind				+= m_action->action_name;
+ 	Console->Execute		(comm_unbind.c_str());
+@@ -251,7 +287,7 @@ void CUIEditKeyBind::OnMessage(const char* message)
+ 	// message = "command=key"
+ 	int eq	= (int)strcspn(message,"=");
+ 	
+-	if(!m_keyboard)
++	if(!m_keyboard || !m_action)
+ 		return;
+ 
+ 	if( 0 != xr_strcmp(m_keyboard->key_name, message + eq + 1)  )
+@@ -265,7 +301,7 @@ void CUIEditKeyBind::OnMessage(const char* message)
+ 		return;// fuck
+ 
+ 	_action* other_action	= action_name_to_ptr(command);
+-	if( is_group_not_conflicted(m_action->key_group,other_action->key_group) )	
++	if( !other_action || is_group_not_conflicted(m_action->key_group,other_action->key_group) || !is_action_group_matching(m_action->action_group, other_action->action_group) )
+ 		return;
+ 
+ 	m_keyboard = nullptr;
+diff --git a/src/xrUI/Widgets/UIEditKeyBind.h b/src/xrUI/Widgets/UIEditKeyBind.h
+index f0d4fac87c..82535003fe 100644
+--- a/src/xrUI/Widgets/UIEditKeyBind.h
++++ b/src/xrUI/Widgets/UIEditKeyBind.h
+@@ -19,7 +19,7 @@ class UI_API CUIEditKeyBind :
+ 
+ public:
+ 					CUIEditKeyBind			(bool bPrim);
+-	virtual			~CUIEditKeyBind			() = default;
++	virtual			~CUIEditKeyBind			();
+ 
+ 	// options item
+ 	virtual void	AssignProps				(const shared_str& entry, const shared_str& group);
 diff --git a/src/xrUI/Widgets/UIListBox_script.cpp b/src/xrUI/Widgets/UIListBox_script.cpp
 index c24abc4aaa..f46d3a96ae 100644
 --- a/src/xrUI/Widgets/UIListBox_script.cpp
@@ -1405,16 +2098,24 @@ index 6180a608e3..f489312095 100644
  				value("MAIN_MENU_RELOADED",				int(MAIN_MENU_RELOADED)),
  	// CUITrackBar
 diff --git a/src/xrUI/ui_base.cpp b/src/xrUI/ui_base.cpp
-index a063efec28..26b7392c31 100644
+index a063efec28..e2106c8a20 100644
 --- a/src/xrUI/ui_base.cpp
 +++ b/src/xrUI/ui_base.cpp
-@@ -585,6 +585,65 @@ shared_str	ui_core::get_xml_name(const char* fn)
+@@ -9,6 +9,7 @@
+ #include "../xrEngine/XR_IOConsole.h"
+ 
+ UI_API ui_core* m_pUI_core = nullptr;
++UI_API u32 g_la_hud_type = 3;
+ 
+ UI_API CUICursor& GetUICursor()	
+ {
+@@ -585,6 +586,68 @@ shared_str	ui_core::get_xml_name(const char* fn)
  		Msg("[16-9] get_xml_name for[%s] returns [%s]", fn, str);
  #endif // #ifdef DEBUG
  	}
 +
-+	// Lost Alpha DC uses numbered UI HUD styles (<stem>_3_16.xml / <stem>_3.xml, fallback _2/_1).
-+	// Prefer style 3 over unnumbered legacy style-1 files (e.g. motion_icon_16.xml, actor_state_icon.xml, car_panel_16.xml).
++	// Lost Alpha DC uses numbered UI HUD styles (<stem>_<hud_type>_16.xml / <stem>_<hud_type>.xml, fallback 3/2/1).
++	// Prefer the selected style (default 3) over unnumbered legacy style-1 files (e.g. motion_icon_16.xml, actor_state_icon.xml, car_panel_16.xml).
 +	if (EngineExternal().LostAlphaMode())
 +	{
 +		string_path probe = {};
@@ -1423,45 +2124,48 @@ index a063efec28..26b7392c31 100644
 +		if (char* ext = strext(stem))
 +			*ext = 0;
 +
-+		bool resolvedStyle3 = false;
++		const u32 preferredStyle = (g_la_hud_type >= 1 && g_la_hud_type <= 3) ? g_la_hud_type : 3;
++		bool resolvedPreferred = false;
 +		{
 +			string_path cand = {};
 +			if (is_widescreen())
 +			{
-+				xr_sprintf(cand, "%s_3_16.xml", stem);
++				xr_sprintf(cand, "%s_%u_16.xml", stem, preferredStyle);
 +				if (FS.exist(probe, _game_config_, "ui\\", cand))
 +				{
 +					xr_strcpy(str, cand);
-+					resolvedStyle3 = true;
++					resolvedPreferred = true;
 +				}
 +			}
-+			if (!resolvedStyle3)
++			if (!resolvedPreferred)
 +			{
-+				xr_sprintf(cand, "%s_3.xml", stem);
++				xr_sprintf(cand, "%s_%u.xml", stem, preferredStyle);
 +				if (FS.exist(probe, _game_config_, "ui\\", cand))
 +				{
 +					xr_strcpy(str, cand);
-+					resolvedStyle3 = true;
++					resolvedPreferred = true;
 +				}
 +			}
 +		}
 +
-+		if (!resolvedStyle3 && !FS.exist(probe, _game_config_, "ui\\", str))
++		if (!resolvedPreferred && !FS.exist(probe, _game_config_, "ui\\", str))
 +		{
-+			static const int kStyles[] = { 2, 1 };
-+			for (int style : kStyles)
++			static const u32 kStyles[] = { 3, 2, 1 };
++			for (u32 style : kStyles)
 +			{
++				if (style == preferredStyle)
++					continue;
 +				string_path cand = {};
 +				if (is_widescreen())
 +				{
-+					xr_sprintf(cand, "%s_%d_16.xml", stem, style);
++					xr_sprintf(cand, "%s_%u_16.xml", stem, style);
 +					if (FS.exist(probe, _game_config_, "ui\\", cand))
 +					{
 +						xr_strcpy(str, cand);
 +						break;
 +					}
 +				}
-+				xr_sprintf(cand, "%s_%d.xml", stem, style);
++				xr_sprintf(cand, "%s_%u.xml", stem, style);
 +				if (FS.exist(probe, _game_config_, "ui\\", cand))
 +				{
 +					xr_strcpy(str, cand);
@@ -1474,3 +2178,16 @@ index a063efec28..26b7392c31 100644
  	return str;
  }
  
+diff --git a/src/xrUI/ui_base.h b/src/xrUI/ui_base.h
+index b8fd7f00aa..262fcc6342 100644
+--- a/src/xrUI/ui_base.h
++++ b/src/xrUI/ui_base.h
+@@ -85,4 +85,5 @@ public:
+ extern UI_API CUICursor&		GetUICursor				();
+ extern UI_API ui_core&			UI						();
+ 
+-extern UI_API ui_core* m_pUI_core;
+\ No newline at end of file
++extern UI_API ui_core* m_pUI_core;
++extern UI_API u32 g_la_hud_type;
+\ No newline at end of file

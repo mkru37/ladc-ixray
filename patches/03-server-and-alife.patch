@@ -1,3 +1,19 @@
+diff --git a/src/xrGame/alife_anomalous_zone.cpp b/src/xrGame/alife_anomalous_zone.cpp
+index 64d0789ce0..b2260fee16 100644
+--- a/src/xrGame/alife_anomalous_zone.cpp
++++ b/src/xrGame/alife_anomalous_zone.cpp
+@@ -51,8 +51,9 @@ void CSE_ALifeAnomalousZone::spawn_artefacts				()
+ {
+ 	VERIFY2					(!m_bOnline,"Cannot spawn artefacts in online!");
+ 
+-	float					m_min_start_power	= READ_IF_EXISTS(pSettings, r_float, name(), "min_start_power", 0.f);
+-	float					m_max_start_power	= READ_IF_EXISTS(pSettings, r_float, name(), "max_start_power", 0.f);
++	float					m_hit_power			= READ_IF_EXISTS(pSettings, r_float, name(), "hit_power", 0.f);
++	float					m_min_start_power	= READ_IF_EXISTS(pSettings, r_float, name(), "min_start_power", m_hit_power);
++	float					m_max_start_power	= READ_IF_EXISTS(pSettings, r_float, name(), "max_start_power", m_hit_power);
+ 	u32						m_min_artefact_count= READ_IF_EXISTS(pSettings, r_u32, name(), "min_artefact_count", 0);
+ 	u32						m_max_artefact_count= READ_IF_EXISTS(pSettings, r_u32, name(), "max_artefact_count", 0);
+     u32						m_artefact_count;
 diff --git a/src/xrGame/alife_spawn_registry.cpp b/src/xrGame/alife_spawn_registry.cpp
 index 0ad9a39b0d..0868dd5e59 100644
 --- a/src/xrGame/alife_spawn_registry.cpp
@@ -374,6 +390,104 @@ index 52df3964ba..4b52855a28 100644
  void CSE_ALifeTraderAbstract::vfInitInventory()
  {
  }
+diff --git a/src/xrGame/alife_update_manager.cpp b/src/xrGame/alife_update_manager.cpp
+index 4b32a48022..43752bd9e6 100644
+--- a/src/xrGame/alife_update_manager.cpp
++++ b/src/xrGame/alife_update_manager.cpp
+@@ -21,6 +21,7 @@
+ #include "../xrEngine/x_ray.h"
+ #include "restriction_space.h"
+ #include "../xrEngine/string_table.h"
++#include "saved_game_wrapper.h"
+ 
+ using namespace ALife;
+ using namespace luabind; //Alundaio
+@@ -331,7 +332,7 @@ bool CALifeUpdateManager::load_game		(const char* game_name, bool no_assert)
+ {
+ 	{
+ 		string_path				temp,file_name;
+-		xr_strconcat(temp,game_name, IXRAY_DEF_SAVE_EXTENSION);
++		xr_strconcat(temp,game_name, CSavedGameWrapper::save_extension());
+ 		FS.update_path			(file_name,"$game_saves$",temp);
+ 		if (!FS.exist(file_name)) 
+ 		{
+diff --git a/src/xrGame/saved_game_wrapper.cpp b/src/xrGame/saved_game_wrapper.cpp
+index 85a3441546..8fbc52e04b 100644
+--- a/src/xrGame/saved_game_wrapper.cpp
++++ b/src/xrGame/saved_game_wrapper.cpp
+@@ -21,6 +21,11 @@
+ extern const char* alife_section;
+ extern bool valid_saved_game_name(const char* file_name);
+ 
++const char* CSavedGameWrapper::save_extension		()
++{
++	return EngineExternal().LostAlphaMode() ? ".sav" : IXRAY_DEF_SAVE_EXTENSION;
++}
++
+ const char* CSavedGameWrapper::saved_game_full_name	(const char* saved_game_name, string_path& result, const char* extension)
+ {
+ 	string_path					temp;
+@@ -32,7 +37,7 @@ const char* CSavedGameWrapper::saved_game_full_name	(const char* saved_game_name
+ bool CSavedGameWrapper::saved_game_exist		(const char* saved_game_name)
+ {
+ 	string_path					file_name;
+-	return FS.exist(saved_game_full_name(saved_game_name, file_name, IXRAY_DEF_SAVE_EXTENSION));
++	return FS.exist(saved_game_full_name(saved_game_name, file_name, save_extension()));
+ }
+ 
+ bool CSavedGameWrapper::valid_saved_game		(IReader &stream)
+@@ -52,7 +57,7 @@ bool CSavedGameWrapper::valid_saved_game		(IReader &stream)
+ bool CSavedGameWrapper::valid_saved_game		(const char* saved_game_name)
+ {
+ 	string_path					file_name;
+-	if (!FS.exist(saved_game_full_name(saved_game_name, file_name, IXRAY_DEF_SAVE_EXTENSION)))
++	if (!FS.exist(saved_game_full_name(saved_game_name, file_name, save_extension())))
+ 		return false;
+ 
+ 	IReader						*stream = FS.r_open(file_name);
+@@ -68,7 +73,7 @@ xr_string CSavedGameWrapper::FindLatest()
+ 	FS.rescan_pathes(false);
+ 
+ 	string32 Mask;
+-	xr_strconcat(Mask, "*", IXRAY_DEF_SAVE_EXTENSION);
++	xr_strconcat(Mask, "*", save_extension());
+ 
+ 	FS_FileSet Files;
+ 	FS.file_list(Files, "$game_saves$", FS_ListFiles | FS_RootOnly | FS_ClampExt, Mask);
+@@ -99,7 +104,7 @@ xr_string CSavedGameWrapper::FindLatest()
+ CSavedGameWrapper::CSavedGameWrapper			(const char* saved_game_name)
+ {
+ 	string_path					file_name;
+-    saved_game_full_name(saved_game_name, file_name, IXRAY_DEF_SAVE_EXTENSION);
++    saved_game_full_name(saved_game_name, file_name, save_extension());
+ 
+     R_ASSERT3(FS.exist(file_name), "There is no saved game ", saved_game_name);
+ 
+diff --git a/src/xrGame/saved_game_wrapper.h b/src/xrGame/saved_game_wrapper.h
+index ac275660d6..588caa0d25 100644
+--- a/src/xrGame/saved_game_wrapper.h
++++ b/src/xrGame/saved_game_wrapper.h
+@@ -25,6 +25,7 @@ private:
+ 
+ public:
+ 							CSavedGameWrapper	(const char* saved_game_name);
++	static	const char*			save_extension		();
+ 	static	const char*			saved_game_full_name(const char* saved_game_name, string_path& result, const char* extension);
+ 	static	bool			saved_game_exist	(const char* saved_game_name);
+ 	static	bool			valid_saved_game	(IReader &stream);
+diff --git a/src/xrGame/saved_game_wrapper_script.cpp b/src/xrGame/saved_game_wrapper_script.cpp
+index 2ceb048080..0ca4d13d64 100644
+--- a/src/xrGame/saved_game_wrapper_script.cpp
++++ b/src/xrGame/saved_game_wrapper_script.cpp
+@@ -22,7 +22,7 @@ xrTime CSavedGameWrapper__game_time		(const CSavedGameWrapper *self_)
+ 
+ const char* CSavedGameWrapper__save_extension()
+ {
+-	return IXRAY_DEF_SAVE_EXTENSION;
++	return CSavedGameWrapper::save_extension();
+ }
+ 
+ #pragma optimize("s",on)
 diff --git a/src/xrGame/xrgame_dll_detach.cpp b/src/xrGame/xrgame_dll_detach.cpp
 index 3808fcb6a6..89f68948e6 100644
 --- a/src/xrGame/xrgame_dll_detach.cpp
@@ -754,6 +868,26 @@ index 1aa729a531..f42c5d40f4 100644
  #ifndef NO_XR_GAME
  	// hack, for dedicated server only
  	// because we do not have scripts
+diff --git a/src/xrServerEntities/script_engine_export.cpp b/src/xrServerEntities/script_engine_export.cpp
+index 1e03777081..eb279bba91 100644
+--- a/src/xrServerEntities/script_engine_export.cpp
++++ b/src/xrServerEntities/script_engine_export.cpp
+@@ -28,6 +28,7 @@
+ #	include "ScriptsSubsystems/Condlist/script_xr_logic.h"
+ #	include "ScriptsSubsystems/StoryID/StoryIDManager.h"
+ #	include "ScriptsSubsystems/Compability/EnhancementEditionLuaLayer.h"
++#	include "ScriptsSubsystems/Compability/LostAlphaLuaLayer.h"
+ #	include "ScriptsSubsystems/Crypto/Crypto_script.h"
+ #	include "InteractiveObject.h"
+ #	include "antigas_filter.h"
+@@ -285,6 +286,7 @@ void export_classes	(lua_State *L)
+ 
+ 	// Ехидна Эдишен
+ 	ExportEELayer(L);
++	ExportLostAlphaLayer(L);
+ 	CompatibilityBringeExport(L);
+ 	if (EngineExternal()[EEngineExternalSystem::EngineScriptStoryID]){
+ 		CScriptStoryIDManager::script_register(L); //-> Конфликт с оригинальные скриптами
 diff --git a/src/xrServerEntities/specific_character.cpp b/src/xrServerEntities/specific_character.cpp
 index 48fc3da007..c011e6f3cc 100644
 --- a/src/xrServerEntities/specific_character.cpp
@@ -1001,6 +1135,38 @@ index ac108b7f43..7cfd29f207 100644
  	tNetPacket.r_float_q8			(m_fCondition,0.0f,1.0f);
  }
  
+diff --git a/src/xrServerEntities/xrServer_Objects_ALife_Monsters.cpp b/src/xrServerEntities/xrServer_Objects_ALife_Monsters.cpp
+index d455c88a5e..59de4b4ce7 100644
+--- a/src/xrServerEntities/xrServer_Objects_ALife_Monsters.cpp
++++ b/src/xrServerEntities/xrServer_Objects_ALife_Monsters.cpp
+@@ -684,7 +684,7 @@ void CSE_ALifeTrader::FillProps				(const char* _pref, PropItemVec& items)
+ CSE_ALifeAnomalyZone::CSE_ALifeAnomalyZone	(const char* caSection) : CSE_ALifeSpaceRestrictor(caSection)
+ {
+ 	m_owner_id					= u32(-1);
+-//	m_maxPower					= pSettings->r_float(caSection,"min_start_power");
++	m_maxPower					= 0.0f;
+ 	if (pSettings->line_exist(caSection,"hit_type"))
+ 		m_tHitType				= ALife::g_tfString2HitType(pSettings->r_string(caSection,"hit_type"));
+ 	else
+@@ -703,8 +703,7 @@ void CSE_ALifeAnomalyZone::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+ {
+ 	inherited::STATE_Read		(tNetPacket,size);
+ 	
+-	float tmp;
+-	tNetPacket.r_float			(tmp/*m_maxPower*/);
++	tNetPacket.r_float			(m_maxPower);
+ 
+ 	if (m_wVersion < 113) {
+ 		tNetPacket.r_float		();
+@@ -731,7 +730,7 @@ void CSE_ALifeAnomalyZone::STATE_Read		(NET_Packet	&tNetPacket, u16 size)
+ void CSE_ALifeAnomalyZone::STATE_Write	(NET_Packet	&tNetPacket)
+ {
+ 	inherited::STATE_Write		(tNetPacket);
+-	tNetPacket.w_float			(0.0/*m_maxPower*/);
++	tNetPacket.w_float			(m_maxPower);
+ 	tNetPacket.w_u32			(m_owner_id);
+ 	tNetPacket.w_u32			(m_enabled_time);
+ 	tNetPacket.w_u32			(m_disabled_time);
 diff --git a/src/xrServerEntities/xrServer_Objects_ALife_Monsters.h b/src/xrServerEntities/xrServer_Objects_ALife_Monsters.h
 index f8b863ae0e..feccc62b29 100644
 --- a/src/xrServerEntities/xrServer_Objects_ALife_Monsters.h
@@ -1026,3 +1192,147 @@ index f8b863ae0e..feccc62b29 100644
  #endif
  SERVER_ENTITY_DECLARE_END
  
+diff --git a/src/xrServerEntities/xrServer_Objects_ALife_Monsters_script4.cpp b/src/xrServerEntities/xrServer_Objects_ALife_Monsters_script4.cpp
+index 9776dcc2a1..e0db55c368 100644
+--- a/src/xrServerEntities/xrServer_Objects_ALife_Monsters_script4.cpp
++++ b/src/xrServerEntities/xrServer_Objects_ALife_Monsters_script4.cpp
+@@ -53,6 +53,12 @@ ALife::_OBJECT_ID smart_terrain_id	(CSE_ALifeMonsterAbstract *monster)
+ 	THROW						(monster);
+ 	return						(monster->m_smart_terrain_id);
+ }
++
++bool can_use_smart_terrain			(const CSE_ALifeMonsterAbstract *monster)
++{
++	THROW						(monster);
++	return						!!(monster->m_flags.test(CSE_ALifeObject::flUseSmartTerrains));
++}
+ #ifdef XRGAME_EXPORTS
+ float travel_speed					(CSE_ALifeMonsterAbstract *self_)
+ {
+@@ -100,6 +106,7 @@ void CSE_ALifeMonsterAbstract::script_register(lua_State *L)
+ 		.def("rank",							&CSE_ALifeMonsterAbstract::Rank)
+ 		.def("smart_terrain_task_activate",		&smart_terrain_task_activate)
+ 		.def("smart_terrain_task_deactivate",	&smart_terrain_task_deactivate)
++		.def("can_use_smart_terrain",			&can_use_smart_terrain)
+ #ifdef XRGAME_EXPORTS
+ 		.def("travel_speed",					&travel_speed)
+ 		.def("travel_speed",					&travel_speed2)
+diff --git a/src/xrServerEntities/xrServer_Objects_ALife_script.cpp b/src/xrServerEntities/xrServer_Objects_ALife_script.cpp
+index 02fcb510c5..1737c21252 100644
+--- a/src/xrServerEntities/xrServer_Objects_ALife_script.cpp
++++ b/src/xrServerEntities/xrServer_Objects_ALife_script.cpp
+@@ -104,6 +104,16 @@ void CSE_ALifePHSkeletonObject::script_register(lua_State *L)
+ 	];
+ }
+ 
++static u8 get_space_restrictor_type(const CSE_ALifeSpaceRestrictor* self)
++{
++	return self ? self->m_space_restrictor_type : 0;
++}
++
++static void set_space_restrictor_type(CSE_ALifeSpaceRestrictor* self, u8 val)
++{
++	if (self) self->m_space_restrictor_type = val;
++}
++
+ void CSE_ALifeSpaceRestrictor::script_register(lua_State *L)
+ {
+ 	module(L)[
+@@ -113,6 +123,8 @@ void CSE_ALifeSpaceRestrictor::script_register(lua_State *L)
+ 			CSE_ALifeDynamicObject,
+ 			CSE_Shape
+ 		)
++		.def("get_space_restrictor_type", &get_space_restrictor_type)
++		.def("set_space_restrictor_type", &set_space_restrictor_type)
+ 	];
+ }
+ 
+diff --git a/src/xrServerEntities/xrServer_Objects_ALife_script2.cpp b/src/xrServerEntities/xrServer_Objects_ALife_script2.cpp
+index 28c829132e..d6c1db8b0b 100644
+--- a/src/xrServerEntities/xrServer_Objects_ALife_script2.cpp
++++ b/src/xrServerEntities/xrServer_Objects_ALife_script2.cpp
+@@ -25,6 +25,23 @@ void CSE_ALifeObjectProjector::script_register(lua_State *L)
+ 	];
+ }
+ 
++static CSE_ALifeHelicopter* cast_alife_helicopter(CSE_Abstract* obj)
++{
++	return obj ? smart_cast<CSE_ALifeHelicopter*>(obj) : nullptr;
++}
++
++static void set_heli_engine_sound(CSE_ALifeHelicopter* heli, const char* snd)
++{
++	if (!heli)
++		return;
++	heli->engine_sound = snd ? snd : "";
++}
++
++static const char* get_heli_engine_sound(const CSE_ALifeHelicopter* heli)
++{
++	return (heli && heli->engine_sound.size()) ? *heli->engine_sound : "";
++}
++
+ void CSE_ALifeHelicopter::script_register(lua_State *L)
+ {
+ 	module(L)[
+@@ -35,6 +52,12 @@ void CSE_ALifeHelicopter::script_register(lua_State *L)
+ 			CSE_Motion,
+ 			CSE_PHSkeleton
+ 		)
++		.def("set_engine_sound", &set_heli_engine_sound)
++		.def("get_engine_sound", &get_heli_engine_sound)
++		.scope()
++		[
++			def("cast_helicopter", &cast_alife_helicopter)
++		]
+ 	];
+ }
+ 
+diff --git a/src/xrServerEntities/xrServer_Objects_script.cpp b/src/xrServerEntities/xrServer_Objects_script.cpp
+index b41514f3a2..847d495180 100644
+--- a/src/xrServerEntities/xrServer_Objects_script.cpp
++++ b/src/xrServerEntities/xrServer_Objects_script.cpp
+@@ -25,6 +25,26 @@ CScriptIniFile *get_spawn_ini(CSE_Abstract *abstract)
+ 	return static_cast<CScriptIniFile*>(&abstract->spawn_ini());
+ }
+ 
++void set_custom_data(CSE_Abstract *abstract, const char* data)
++{
++	if (!abstract)
++		return;
++	abstract->m_ini_string = data ? data : "";
++	xr_delete(abstract->m_ini_file);
++}
++
++void set_startup_animation(CSE_Visual *visual, const char* anim)
++{
++	if (!visual)
++		return;
++	visual->startup_animation = anim ? anim : "";
++}
++
++const char* get_startup_animation(const CSE_Visual *visual)
++{
++	return (visual && visual->startup_animation.size()) ? *visual->startup_animation : "";
++}
++
+ namespace xrServerObjectsScript
+ {
+ 	const char* get_name(const CSE_Abstract* abstract)
+@@ -117,6 +137,7 @@ void CSE_Abstract::script_register(lua_State *L)
+ 			.def			("name",			&xrServerObjectsScript::get_name)
+ 			.def			("clsid",			&BaseType::script_clsid)
+ 			.def			("spawn_ini",		&get_spawn_ini)
++			.def			("set_custom_data",	&set_custom_data)
+ 			.def			("STATE_Read",		&BaseType::STATE_Read, &WrapType::STATE_Read_static)
+ 			.def			("STATE_Write",		&BaseType::STATE_Write, &WrapType::STATE_Write_static)
+ 			.def			("UPDATE_Read",		&BaseType::UPDATE_Read, &WrapType::UPDATE_Read_static)
+@@ -139,6 +160,8 @@ void CSE_Visual::script_register(lua_State *L)
+ 	module(L)[
+ 		class_<CSE_Visual>
+ 			("cse_visual")
++			.def("set_startup_animation",	&set_startup_animation)
++			.def("get_startup_animation",	&get_startup_animation)
+ //			.def(		constructor<>())
+ //			.def(		constructor<const char*>())
+ 	];

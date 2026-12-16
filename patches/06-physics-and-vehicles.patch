@@ -1,0 +1,1054 @@
+diff --git a/src/xrGame/ActorVehicle.cpp b/src/xrGame/ActorVehicle.cpp
+index 3b21a3bf76..f12a1952a5 100644
+--- a/src/xrGame/ActorVehicle.cpp
++++ b/src/xrGame/ActorVehicle.cpp
+@@ -61,13 +61,20 @@ void CActor::attach_Vehicle(CHolderCustom* vehicle)
+ 
+ 	// temp play animation
+ 	u16 anim_type = car->DriverAnimationType();
++	if (anim_type >= SActorVehicleAnims::TYPES_NUMBER)
++	{
++		anim_type = 0;
++	}
+ 	SVehicleAnimCollection& anims = m_vehicle_anims->m_vehicles_type_collections[anim_type];
+-	V->PlayCycle(anims.idles[0], false);
+-	V->PlayCycle(anims.idles[1], false);
++	if (anims.idles[0].valid()) V->PlayCycle(anims.idles[0], false);
++	if (anims.idles[1].valid()) V->PlayCycle(anims.idles[1], false);
+ 
+ 	ResetCallbacks();
+ 	u16 head_bone = pK->LL_BoneID("bip01_head");
+-	pK->LL_GetBoneInstance(u16(head_bone)).set_callback(bctPhysics, VehicleHeadCallback, this);
++	if (head_bone != BI_NONE)
++	{
++		pK->LL_GetBoneInstance(u16(head_bone)).set_callback(bctPhysics, VehicleHeadCallback, this);
++	}
+ 
+ 	character_physics_support()->movement()->DestroyCharacter();
+ 	mstate_wishful = 0;
+@@ -116,8 +123,8 @@ void CActor::detach_Vehicle()
+ 	IKinematicsAnimated* V = Visual()->dcast_PKinematicsAnimated();
+ 	R_ASSERT(V);
+ 
+-	V->PlayCycle(m_anims->m_normal.legs_idle);
+-	V->PlayCycle(m_anims->m_normal.m_torso_idle);
++	if (m_anims->m_normal.legs_idle.valid()) V->PlayCycle(m_anims->m_normal.legs_idle);
++	if (m_anims->m_normal.m_torso_idle.valid()) V->PlayCycle(m_anims->m_normal.m_torso_idle);
+ 	m_holderID = u16(-1);
+ 
+ 	SetWeaponHideState(INV_STATE_BLOCK_ALL, false);
+@@ -174,6 +181,7 @@ bool CActor::use_Vehicle(CHolderCustom* object)
+ 
+ void CActor::on_requested_spawn(CObject* object)
+ {
++	m_holder_id = ALife::_OBJECT_ID(-1);
+ 	CCar* car = object != nullptr ? object->cast_car() : nullptr;
+ 	attach_Vehicle(car);
+ }
+\ No newline at end of file
+diff --git a/src/xrGame/Car.cpp b/src/xrGame/Car.cpp
+index 7cce4ae37f..1205da515c 100644
+--- a/src/xrGame/Car.cpp
++++ b/src/xrGame/Car.cpp
+@@ -128,6 +128,8 @@ CCar::CCar()
+ 	m_car_weapon = nullptr;
+ 	m_power_neutral_factor = 0.25f;
+ 	m_steer_angle = 0.f;
++	m_exit_position.set(0.f, 0.f, 0.f);
++	m_b_exit_pos_computed = false;
+ #ifdef DEBUG
+ 	InitDebug();
+ #endif
+@@ -216,6 +218,10 @@ bool CCar::net_Spawn(CSE_Abstract* DC)
+ 	PKinematics(Visual())->CalculateBones(true);
+ 
+ 	SetfHealth(co->health);
++	if (EngineExternal().LostAlphaMode() && co)
++	{
++		m_fuel = co->fuel;
++	}
+ 
+ 	if (!g_Alive())					b_exploded = true;
+ 	else							b_exploded = false;
+@@ -386,23 +392,37 @@ void CCar::RestoreNetState(CSE_PHSkeleton* po)
+ 	inv.invert();
+ 	replace.mul(sof, inv);
+ 
+-	PKinematics(Visual())->CalculateBones_Invalidate();
+-	PKinematics(Visual())->CalculateBones(true);
+-	m_pPhysicsShell->DisableCollision();
++	const bool level_changed = restored_form.c.distance_to_sqr(co->o_Position) > 4.f;
++	if (level_changed)
++	{
++		m_pPhysicsShell->TransformPosition(replace, mh_clear);
++		m_pPhysicsShell->set_LinearVel(Fvector().set(0.f, 0.f, 0.f));
++		m_pPhysicsShell->set_AngularVel(Fvector().set(0.f, 0.f, 0.f));
++		m_pPhysicsShell->GetGlobalTransformDynamic(&XFORM());
++		PKinematics(Visual())->CalculateBones_Invalidate();
++		PKinematics(Visual())->CalculateBones(true);
++		correct_spawn_pos();
++	}
++	else
++	{
++		PKinematics(Visual())->CalculateBones_Invalidate();
++		PKinematics(Visual())->CalculateBones(true);
++		m_pPhysicsShell->DisableCollision();
+ 
+-	Fvector center; Center(center);
+-	Fvector obj_size; BoundingBox().getsize(obj_size);
++		Fvector center; Center(center);
++		Fvector obj_size; BoundingBox().getsize(obj_size);
+ 
+-	get_box(m_pPhysicsShell, restored_form, obj_size, center);
++		get_box(m_pPhysicsShell, restored_form, obj_size, center);
+ 
+-	Fvector ap = Fvector().set(0, 0, 0);
++		Fvector ap = Fvector().set(0, 0, 0);
+ 
+-	ActivateShapePhysShellHolder(this, XFORM(), obj_size, center, ap);
++		ActivateShapePhysShellHolder(this, XFORM(), obj_size, center, ap);
+ 
+-	m_pPhysicsShell->EnableCollision();
++		m_pPhysicsShell->EnableCollision();
+ 
+-	replace.mul(sof, inv);
+-	m_pPhysicsShell->TransformPosition(replace, mh_clear);
++		replace.mul(sof, inv);
++		m_pPhysicsShell->TransformPosition(replace, mh_clear);
++	}
+ 
+ 	if (enable)
+ 		m_pPhysicsShell->Enable();
+@@ -832,7 +852,7 @@ bool CCar::TryTrunk()
+ 		for (int k = 0; k < y; ++k)
+ 		{
+ 			collide::rq_result* I = R.r_begin() + k;
+-			if (IsGameTypeSingle() && m_bone_trunk == (u16)I->element)
++			if (!Owner() && IsGameTypeSingleCompatible() && m_bone_trunk == (u16)I->element && I->range < 1.35f)
+ 			{
+ 				return true;
+ 			}
+@@ -860,7 +880,7 @@ bool CCar::TryUsableBones()
+ 		for (int k = 0; k < y; ++k)
+ 		{
+ 			collide::rq_result* I = R.r_begin() + k;
+-			if (IsGameTypeSingle() && UsableBones.contains(I->element))
++			if (IsGameTypeSingleCompatible() && UsableBones.contains(I->element))
+ 			{
+ 				UsableBonesActive = I->element;
+ 				return true;
+@@ -943,6 +963,7 @@ void CCar::detach_Actor()
+ bool CCar::attach_Actor(CGameObject* actor)
+ {
+ 	if (Owner() || CPHDestroyable::Destroyed()) return false;
++	m_b_exit_pos_computed = false;
+ 	CHolderCustom::attach_Actor(actor);
+ 
+ 	IKinematics* K = PKinematics(Visual());
+@@ -1024,6 +1045,7 @@ bool CCar::Exit(const Fvector& pos, const Fvector& dir)
+ 		if (CarObj.CanExit(pos, dir))
+ 		{
+ 			CarObj.GetExitPosition(m_exit_position);
++			m_b_exit_pos_computed = true;
+ 			return true;
+ 		}
+ 	}
+@@ -1031,6 +1053,19 @@ bool CCar::Exit(const Fvector& pos, const Fvector& dir)
+ 
+ }
+ 
++Fvector CCar::ExitPosition()
++{
++	if (!m_b_exit_pos_computed)
++	{
++		if (!m_doors.empty() && Visual())
++			m_doors.begin()->second.GetExitPosition(m_exit_position);
++		else
++			m_exit_position.set(Position());
++		m_b_exit_pos_computed = true;
++	}
++	return m_exit_position;
++}
++
+ void CCar::cb_Speed(CBoneInstance* B)
+ {
+ 	CCar* car = static_cast<CCar*>(B->callback_param()); Fmatrix m;	Fvector Vel;
+@@ -1844,6 +1879,7 @@ void CCar::DoExit()
+ 	{
+ 		if (!m_doors.empty())m_doors.begin()->second.GetExitPosition(m_exit_position);
+ 		else m_exit_position.set(Position());
++		m_b_exit_pos_computed = true;
+ 
+ 		A->detach_Vehicle();
+ 
+@@ -1885,9 +1921,23 @@ bool CCar::Use(const Fvector& pos, const Fvector& dir, const Fvector& foot_pos)
+ 
+ 			if (IsGameTypeSingleCompatible() && m_bone_trunk == (u16)I->element)
+ 			{
++				if (Owner())
++					continue;
++
+ 				bool IsDoorBone = is_Door((u16)I->element, i);
+-				if (I->range < 1.f)
++				if (I->range < 1.35f)
+ 				{
++					if (EngineExternal().LostAlphaMode() && pSettings->section_exist("lost_alpha_cfg") && pSettings->line_exist("lost_alpha_cfg", "on_use_trunk"))
++					{
++						luabind::functor<void> trunk_cb;
++						const char* cb_name = pSettings->r_string("lost_alpha_cfg", "on_use_trunk");
++						if (ai().script_engine().functor(cb_name, trunk_cb))
++						{
++							trunk_cb(ID());
++							return false;
++						}
++					}
++
+ 					if (IsDoorBone)
+ 					{
+ 						CCarDoor& TrunkDoor = m_doors.at(m_bone_trunk);
+@@ -1896,21 +1946,27 @@ bool CCar::Use(const Fvector& pos, const Fvector& dir, const Fvector& foot_pos)
+ 					}
+ 
+ 					CurrentGameUI()->StartCarBody(Actor(), this);
++					return false;
+ 				}
+ 				else if (IsDoorBone)
+ 				{
+ 					i->second.Use();
++					return false;
+ 				}
+ 
+-				return false;
++				continue;
+ 			}
+ 
+ 			if (is_Door((u16)I->element, i))
+ 			{
+ 				bool front = i->second.IsFront(pos, dir);
+-				if ((Owner()) || (!Owner() && front))i->second.Use();
+-				if (i->second.state == CCarDoor::broken) break;
+-				return false;
++				if (Owner() || front)
++				{
++					i->second.Use();
++					if (i->second.state == CCarDoor::broken) break;
++					return false;
++				}
++				continue;
+ 			}
+ 		}
+ 	}
+@@ -2214,6 +2270,7 @@ void CCar::CarExplode()
+ 			m_doors.begin()->second.GetExitPosition(m_exit_position);
+ 		else
+ 			m_exit_position.set(Position());
++		m_b_exit_pos_computed = true;
+ 
+ 		A->detach_Vehicle();
+ 		if (!A->g_Alive())
+diff --git a/src/xrGame/Car.h b/src/xrGame/Car.h
+index 2b345fe30b..6f5efd5785 100644
+--- a/src/xrGame/Car.h
++++ b/src/xrGame/Car.h
+@@ -112,6 +112,7 @@ public:
+ 	bool rsp,lsp,fwp,bkp,brp;
+ 	Fmatrix m_root_transform;
+ 	Fvector m_exit_position;
++	bool m_b_exit_pos_computed;
+ 
+ 	enum eStateDrive
+ 	{
+@@ -459,7 +460,7 @@ public:
+ 
+ 	virtual bool			allowWeapon					() const		{return true;};
+ 	virtual bool			HUDView						() const;
+-	virtual Fvector			ExitPosition				(){return m_exit_position;}
++	virtual Fvector			ExitPosition				();
+ 	virtual Fvector			ExitVelocity				();
+ 	void					GetVelocity					(Fvector& vel)	{m_pPhysicsShell->get_LinearVel(vel);}
+ 	void					cam_Update					(float dt, float fov);
+diff --git a/src/xrGame/CarDoors.cpp b/src/xrGame/CarDoors.cpp
+index 65c79354b4..8015ca7718 100644
+--- a/src/xrGame/CarDoors.cpp
++++ b/src/xrGame/CarDoors.cpp
+@@ -41,7 +41,9 @@ void CCarDoor::Init()
+ 
+ 	Fmatrix door_transform;
+ 	Joint->PSecond_element()->InterpolateGlobalTransform(&door_transform);
+-	closed_door_form_in_object.set(Joint->PSecond_element()->mXFORM);
++	Fmatrix inv_car_xform;
++	inv_car_xform.invert(pCar->XFORM());
++	closed_door_form_in_object.mul_43(inv_car_xform, door_transform);
+ 
+ 	Fvector jaxis, janchor;
+ 	float lo_ext, hi_ext, ext;
+@@ -56,9 +58,9 @@ void CCarDoor::Init()
+ 	inv_door_transform.transform_dir(jaxis_in_door, jaxis);
+ 
+ 	float	door_dir_sign;
+-	if (jaxis_in_door.x > jaxis_in_door.y)
++	if (std::abs(jaxis_in_door.x) > std::abs(jaxis_in_door.y))
+ 	{
+-		if (jaxis_in_door.x > jaxis_in_door.z)
++		if (std::abs(jaxis_in_door.x) > std::abs(jaxis_in_door.z))
+ 		{
+ 			Joint->PSecond_element()->get_Extensions(door_transform.j, janchor.dotproduct(door_transform.j), lo_ext, hi_ext);
+ 			door_plane_ext.y = hi_ext - lo_ext;
+@@ -93,7 +95,7 @@ void CCarDoor::Init()
+ 	}
+ 	else
+ 	{
+-		if (jaxis_in_door.y > jaxis_in_door.z)
++		if (std::abs(jaxis_in_door.y) > std::abs(jaxis_in_door.z))
+ 		{
+ 			Joint->PSecond_element()->get_Extensions(door_transform.i, janchor.dotproduct(door_transform.i), lo_ext, hi_ext);
+ 			door_plane_ext.y = hi_ext - lo_ext;
+@@ -161,7 +163,7 @@ void CCarDoor::Init()
+ 	{
+ 		pos_open = -1.f;
+ 		Joint->GetLimits(opened_angle, closed_angle, 0);
+-		opened_angle += 2.f * M_PI / 180.f;
++		opened_angle -= opened_angle / 4.f;
+ 		closed_angle -= 2.f * M_PI / 180.f;
+ 	}
+ 	Joint->GetLimits(saved_lo, saved_hi, 0);
+@@ -390,8 +392,7 @@ bool CCarDoor::IsFront(const Fvector& pos,const Fvector& dir)
+ 	Fvector c_to_d;c_to_d.sub(pf.c,dif1);
+ 
+ 	dif1.sub(pos);
+-	dif.normalize_safe();
+-	return (dif1.dotproduct(tdir)>dif.dotproduct(tdir) && abs(c_to_d.dotproduct(tdir)) < dif1.dotproduct(tdir) );
++	return (dif.dotproduct(tdir) > 0.f && dif1.dotproduct(tdir) > dif.dotproduct(tdir) && abs(c_to_d.dotproduct(tdir)) < dif1.dotproduct(tdir));
+ }
+ bool CCarDoor::IsInArea(const Fvector& pos,const Fvector& dir)
+ {
+@@ -482,7 +483,9 @@ bool CCarDoor::TestPass(const Fvector& pos,const Fvector& dir)
+ 	Fvector point_on_door,add,sub;
+ 	add.set(dir);
+ 	sub.sub(pos,door_pos);
+-	add.mul(-sub.dotproduct(closed_door_norm)/(dir.dotproduct(closed_door_norm)));
++	const float denom = dir.dotproduct(closed_door_norm);
++	if (fis_zero(denom)) return false;
++	add.mul(-sub.dotproduct(closed_door_norm)/denom);
+ 	
+ 	if(add.dotproduct(dir)<0.f) return false;
+ 
+@@ -508,7 +511,8 @@ bool CCarDoor::TestPass(const Fvector& pos,const Fvector& dir)
+ 
+ bool CCarDoor::CanEnter(const Fvector& pos, const Fvector& dir, const Fvector& foot_pos)
+ {
+-	return (state == opened || state == broken || !Joint) && TestPass(foot_pos, dir) && IsInArea(pos, dir) && (pCar->GetTrunkBone() != bone_id);
++	const bool door_open = (state == opened || state == broken || !Joint || (state == opening && pos_open * GetAngle() > 0.45f));
++	return door_open && (TestPass(pos, dir) || TestPass(foot_pos, dir)) && IsInArea(pos, dir) && (pCar->GetTrunkBone() != bone_id);
+ }
+ 
+ void CCarDoor::SaveNetState(NET_Packet& P)
+diff --git a/src/xrGame/CarInput.cpp b/src/xrGame/CarInput.cpp
+index 870dbac350..564ed82153 100644
+--- a/src/xrGame/CarInput.cpp
++++ b/src/xrGame/CarInput.cpp
+@@ -199,6 +199,40 @@ bool CCar::bfAssignObject(CScriptEntityAction *tpEntityAction)
+ 
+ void CCar::vfProcessInputKey	(int iCommand, bool bPressed)
+ {
++	if (GetScriptControl())
++	{
++		switch ((EGameActions)iCommand)
++		{
++		case kFWD:
++			if (bPressed) PressForward(); else ReleaseForward();
++			break;
++		case kBACK:
++			if (bPressed) PressBack(); else ReleaseBack();
++			break;
++		case kL_STRAFE:
++			if (bPressed) PressLeft(); else ReleaseLeft();
++			break;
++		case kR_STRAFE:
++			if (bPressed) PressRight(); else ReleaseRight();
++			break;
++		case kACCEL:
++		case kTRANSMISSION_UP:
++			if (bPressed) TransmissionUp();
++			break;
++		case kCROUCH:
++		case kTRANSMISSION_DOWN:
++			if (bPressed) TransmissionDown();
++			break;
++		case kJUMP:
++		case kBRAKE:
++			if (bPressed) PressBreaks(); else ReleaseBreaks();
++			break;
++		default:
++			break;
++		}
++		return;
++	}
++
+ 	if (bPressed)
+ 		OnKeyboardPress			(get_action_dik((EGameActions)iCommand));
+ 	else
+diff --git a/src/xrGame/CarScript.cpp b/src/xrGame/CarScript.cpp
+index a56287ffdb..fbcac892af 100644
+--- a/src/xrGame/CarScript.cpp
++++ b/src/xrGame/CarScript.cpp
+@@ -3,6 +3,8 @@
+ #include "alife_space.h"
+ #include "Car.h"
+ #include "CarWeapon.h"
++#include "Actor.h"
++#include "UIGameCustom.h"
+ #include "script_game_object.h"
+ 
+ using namespace luabind;
+@@ -41,6 +43,17 @@ void CCar::script_register(lua_State *L)
+ 		.def_readwrite("fuel",		&CCar::m_fuel)
+ 		.def_readwrite("fuel_tank",	&CCar::m_fuel_tank)
+ 
++		// Lost Alpha DC vehicle extensions
++		.def("AddFuel",				&CCar::AddFuel)
++		.def("GetFuel",				+[](CCar* c) -> float { return c ? c->m_fuel : 0.f; })
++		.def("Refuel",				+[](CCar* c) { if (c) c->m_fuel = c->m_fuel_tank; })
++		.def("OpenTrunkBone",		+[](CCar* c) { if (c && c->GetTrunkBone() != BI_NONE) c->DoorOpen(c->GetTrunkBone()); })
++		.def("CloseTrunkBone",		+[](CCar* c) { if (c && c->GetTrunkBone() != BI_NONE) c->DoorClose(c->GetTrunkBone()); })
++		.def("ShowTrunk",			+[](CCar* c) { if (c && CurrentGameUI() && Actor()) CurrentGameUI()->StartCarBody(Actor(), c); })
++		.def("RemoveDamageParticles", +[](CCar*) {})
++		.def("set_engine_sound",	+[](CCar*, const char*) {})
++		.def("get_engine_sound",	+[](CCar*) -> const char* { return ""; })
++
+ 		.def(constructor<>())
+ 	];
+ }
+\ No newline at end of file
+diff --git a/src/xrGame/ParticlesPlayer.cpp b/src/xrGame/ParticlesPlayer.cpp
+index cbc998e38d..8038e2f5de 100644
+--- a/src/xrGame/ParticlesPlayer.cpp
++++ b/src/xrGame/ParticlesPlayer.cpp
+@@ -35,7 +35,7 @@ TParticlesPlayer::SParticlesInfo* TParticlesPlayer::SBoneInfo::AppendParticles(C
+ void TParticlesPlayer::SBoneInfo::StopParticles(const shared_str& ps_name, bool bDestroy)
+ {
+ 	SParticlesInfo* pi	= FindParticles(ps_name);
+-	if (pi){
++	if (pi && pi->ps){
+ 		if(!bDestroy)
+ 			pi->ps->Stop();
+ 		else
+@@ -46,7 +46,7 @@ void TParticlesPlayer::SBoneInfo::StopParticles(const shared_str& ps_name, bool
+ void TParticlesPlayer::SBoneInfo::StopParticles(u16 sender_id, bool bDestroy)
+ {
+ 	for (ParticlesInfoListIt it=particles.begin(); it!=particles.end(); it++)
+-		if (it->sender_id==sender_id){
++		if (it->sender_id==sender_id && it->ps){
+ 			if(!bDestroy)
+ 				it->ps->Stop();
+ 			else
+@@ -168,13 +168,20 @@ void TParticlesPlayer::StartParticles(const shared_str& particles_name, u16 bone
+ 	VERIFY(fis_zero(xform.c.magnitude()));
+ 	R_ASSERT(*particles_name);
+ 
+-	SBoneInfo* pBoneInfo = get_nearest_bone_info(PKinematics(GetComponentOwner()->Visual()), bone_num);
++	CGameObject* owner = GetComponentOwner();
++	IKinematics* K = (owner && owner->Visual()) ? PKinematics(owner->Visual()) : nullptr;
++	if (!K || bone_num >= K->LL_BoneCount())
++		return;
++
++	SBoneInfo* pBoneInfo = get_nearest_bone_info(K, bone_num);
+ 	if (!pBoneInfo)
+ 	{
+ 		return;
+ 	}
+ 
+-	SParticlesInfo& particles_info = *pBoneInfo->AppendParticles(GetComponentOwner(), particles_name);
++	SParticlesInfo& particles_info = *pBoneInfo->AppendParticles(owner, particles_name);
++	if (!particles_info.ps)
++		return;
+ 
+ 	particles_info.sender_id = sender_id;
+ 
+@@ -195,6 +202,8 @@ void TParticlesPlayer::StartParticles(const shared_str& ps_name, const Fmatrix&
+ 	for (BoneInfoVecIt it = m_Bones.begin(); it != m_Bones.end(); it++)
+ 	{
+ 		SParticlesInfo& particles_info = *it->AppendParticles(GetComponentOwner(), ps_name);
++		if (!particles_info.ps)
++			continue;
+ 		particles_info.sender_id = sender_id;
+ 
+ 		particles_info.life_time = auto_stop ? life_time : u32(-1);
+@@ -227,8 +236,20 @@ void TParticlesPlayer::StopParticles(u16 sender_id, u16 bone_id, bool bDestroy)
+ 		for(BoneInfoVecIt it=m_Bones.begin(); it!=m_Bones.end(); it++)
+ 			it->StopParticles	(sender_id, bDestroy);
+ 	}else{
+-		SBoneInfo* bi			= get_bone_info(bone_id); VERIFY(bi);
+-		bi->StopParticles		(sender_id, bDestroy);
++		SBoneInfo* bi			= get_bone_info(bone_id);
++		if (!bi)
++		{
++			if (CGameObject* owner = GetComponentOwner())
++			{
++				if (IKinematics* K = owner->Visual() ? PKinematics(owner->Visual()) : nullptr)
++				{
++					if (bone_id < K->LL_BoneCount())
++						bi = get_nearest_bone_info(K, bone_id);
++				}
++			}
++		}
++		if (bi)
++			bi->StopParticles	(sender_id, bDestroy);
+ 	}
+ 	UpdateParticles();
+ }
+@@ -239,8 +260,20 @@ void TParticlesPlayer::StopParticles(const shared_str& ps_name, u16 bone_id, boo
+ 		for(BoneInfoVecIt it=m_Bones.begin(); it!=m_Bones.end(); it++)
+ 			it->StopParticles	(ps_name, bDestroy);
+ 	}else{
+-		SBoneInfo* bi			= get_bone_info(bone_id); VERIFY(bi);
+-		bi->StopParticles		(ps_name, bDestroy);
++		SBoneInfo* bi			= get_bone_info(bone_id);
++		if (!bi)
++		{
++			if (CGameObject* owner = GetComponentOwner())
++			{
++				if (IKinematics* K = owner->Visual() ? PKinematics(owner->Visual()) : nullptr)
++				{
++					if (bone_id < K->LL_BoneCount())
++						bi = get_nearest_bone_info(K, bone_id);
++				}
++			}
++		}
++		if (bi)
++			bi->StopParticles	(ps_name, bDestroy);
+ 	}
+ 	UpdateParticles();
+ }
+@@ -255,9 +288,23 @@ void TParticlesPlayer::AutoStopParticles(const shared_str& ps_name, u16 bone_id,
+ 			if(pInfo) pInfo->life_time = life_time;
+ 		}
+ 	}else{
+-		SBoneInfo* bi			= get_bone_info(bone_id); VERIFY(bi);
+-		SParticlesInfo* pInfo = bi->FindParticles	(ps_name);
+-		if(pInfo) pInfo->life_time = life_time;
++		SBoneInfo* bi			= get_bone_info(bone_id);
++		if (!bi)
++		{
++			if (CGameObject* owner = GetComponentOwner())
++			{
++				if (IKinematics* K = owner->Visual() ? PKinematics(owner->Visual()) : nullptr)
++				{
++					if (bone_id < K->LL_BoneCount())
++						bi = get_nearest_bone_info(K, bone_id);
++				}
++			}
++		}
++		if (bi)
++		{
++			SParticlesInfo* pInfo = bi->FindParticles	(ps_name);
++			if(pInfo) pInfo->life_time = life_time;
++		}
+ 	}
+ }
+ struct SRP
+diff --git a/src/xrPhysics/PHAICharacter.cpp b/src/xrPhysics/PHAICharacter.cpp
+index 99e0f02168..923ecc4565 100644
+--- a/src/xrPhysics/PHAICharacter.cpp
++++ b/src/xrPhysics/PHAICharacter.cpp
+@@ -25,29 +25,92 @@ void CPHAICharacter::Create(dVector3 sizes)
+ 	inherited::Create(sizes);
+ 	m_forced_physics_control=false;
+ 	ContactObjectId = u16(-1);
+-	PassageObjectId = u16(-1);
++	ContactTime = 0;
++	for (auto& Entry : PassageEntries)
++	{
++		Entry = {};
++	}
+ }
+ 
+ u16 CPHAICharacter::RecentContact() const
+ {
+-	constexpr u32 ContactLifetime = 250;
++	constexpr u32 ContactLifetime = 400;
+ 	return Device.dwTimeGlobal - ContactTime < ContactLifetime ? ContactObjectId : u16(-1);
+ }
+ 
+ void CPHAICharacter::AllowPassage(u16 ObjectId)
+ {
+-	if (ObjectId == RecentContact())
++	if (ObjectId == u16(-1) || ObjectId != RecentContact())
+ 	{
+-		PassageObjectId = ObjectId;
+-		PassageTime = Device.dwTimeGlobal;
++		return;
++	}
++
++	constexpr u32 PassageDuration = 2500;
++	constexpr u32 HardPassageDuration = 6000;
++	const u32 Now = Device.dwTimeGlobal;
++
++	SPassageEntry* Slot = nullptr;
++	for (auto& Entry : PassageEntries)
++	{
++		if (Entry.ObjectId == ObjectId)
++		{
++			Slot = &Entry;
++			break;
++		}
++		if (Entry.ObjectId == u16(-1) || Now >= Entry.HardExpireTime)
++		{
++			Slot = &Entry;
++		}
++		else if (!Slot || Entry.ExpireTime < Slot->ExpireTime)
++		{
++			Slot = &Entry;
++		}
++	}
++
++	if (Slot)
++	{
++		Slot->ObjectId = ObjectId;
++		Slot->ExpireTime = Now + PassageDuration;
++		Slot->HardExpireTime = Now + HardPassageDuration;
+ 	}
+ }
+ 
+ bool CPHAICharacter::AllowsPassage(const CPHAICharacter& Other) const
+ {
+-	constexpr u32 PassageDuration = 1200;
+-	return PassageObjectId != u16(-1) && Device.dwTimeGlobal - PassageTime < PassageDuration &&
+-		Other.m_phys_ref_object && Other.m_phys_ref_object->ObjectID() == PassageObjectId;
++	if (!Other.m_phys_ref_object)
++	{
++		return false;
++	}
++
++	const u16 OtherId = Other.m_phys_ref_object->ObjectID();
++	const u32 Now = Device.dwTimeGlobal;
++	for (const auto& Entry : PassageEntries)
++	{
++		if (Entry.ObjectId != OtherId)
++		{
++			continue;
++		}
++
++		if (Now < Entry.ExpireTime)
++		{
++			return true;
++		}
++
++		if (Now < Entry.HardExpireTime && b_exist && m_body && Other.b_exist && Other.m_body)
++		{
++			const dReal* P1 = dBodyGetPosition(m_body);
++			const dReal* P2 = dBodyGetPosition(Other.m_body);
++			const float Dx = float(P1[0] - P2[0]);
++			const float Dz = float(P1[2] - P2[2]);
++			const float SafeDist = float(m_radius + Other.m_radius) + 0.15f;
++			if (Dx * Dx + Dz * Dz < SafeDist * SafeDist)
++			{
++				return true;
++			}
++		}
++	}
++
++	return false;
+ }
+ 
+ u16 RecentAICharacterContact(CPHCharacter* Character)
+diff --git a/src/xrPhysics/PHAICharacter.h b/src/xrPhysics/PHAICharacter.h
+index 156adf36e1..b6d217aceb 100644
+--- a/src/xrPhysics/PHAICharacter.h
++++ b/src/xrPhysics/PHAICharacter.h
+@@ -5,16 +5,26 @@ class CPHAICharacter :
+ {
+ 	using inherited = CPHSimpleCharacter;
+ 
++	struct SPassageEntry
++	{
++		u16 ObjectId = u16(-1);
++		u32 ExpireTime = 0;
++		u32 HardExpireTime = 0;
++	};
++	static constexpr size_t MaxPassageEntries = 4;
++
+ 	bool	m_forced_physics_control;
+ 	u16		ContactObjectId = u16(-1);
+ 	u32		ContactTime = 0;
+-	u16		PassageObjectId = u16(-1);
+-	u32		PassageTime = 0;
++	SPassageEntry PassageEntries[MaxPassageEntries]{};
+ public:
+ 	CPHAICharacter();
+ 	u16 RecentContact() const;
+ 	void AllowPassage(u16 ObjectId);
+ 	bool AllowsPassage(const CPHAICharacter& Other) const;
++	bool HasActiveBody() const { return b_exist && m_body != nullptr; }
++	float PassageRadius() const { return float(m_radius); }
++	IPhysicsShellHolder* PassageRefObject() const { return m_phys_ref_object; }
+ 	virtual CPHAICharacter* CastAICharacter() { return this; }
+ 	virtual		void		ValidateWalkOn();
+ 	virtual		bool		TryPosition(Fvector pos, bool exact_state);
+diff --git a/src/xrPhysics/PHActorCharacter.cpp b/src/xrPhysics/PHActorCharacter.cpp
+index 2a3865d7d0..1b7b804590 100644
+--- a/src/xrPhysics/PHActorCharacter.cpp
++++ b/src/xrPhysics/PHActorCharacter.cpp
+@@ -1,5 +1,6 @@
+ #include "StdAfx.h"
+ #include "PHActorCharacter.h"
++#include "PHAICharacter.h"
+ #include "ExtendedGeom.h"
+ #include "PhysicsCommon.h"
+ //#include "GameObject.h"
+@@ -7,6 +8,7 @@
+ //#include "ai/stalker/ai_stalker.h"
+ //#include "Actor.h"
+ #include "../xrEngine/GameMtlLib.h"
++#include "../xrEngine/device.h"
+ //#include "Level.h"
+ 
+ //const float JUMP_HIGHT=0.5;
+@@ -40,6 +42,7 @@ void CPHActorCharacter::Create(dVector3 sizes)
+ {
+ 	if(b_exist) return;
+ 	inherited::Create(sizes);
++	ResetStalkerPassageState();
+ 	if(!b_single_game)
+ 	{
+ 		ClearRestrictors();
+@@ -122,6 +125,7 @@ void SPHCharacterRestrictor::SetRadius(float r)
+ void CPHActorCharacter::Destroy()
+ {
+ 	if(!b_exist) return;
++	ResetStalkerPassageState();
+ 	RESTRICTOR_I i=begin(m_restrictors),e=end(m_restrictors);
+ 	for(;e!=i;++i)
+ 	{
+@@ -327,6 +331,10 @@ void CPHActorCharacter::InitContact(dContact* c,bool &do_collide,u16 material_id
+ 		}
+ 		else
+ 			inherited::InitContact(c,do_collide,material_idx_1,material_idx_2);
++		if(do_collide)
++		{
++			RecordStalkerContact(c);
++		}
+ 		if(b_restrictor&&
+ 			do_collide&&
+ 			!(b1 ? static_cast<CPHCharacter*>(retrieveGeomUserData(c->geom.g2)->ph_object)->ActorMovable():static_cast<CPHCharacter*>(retrieveGeomUserData(c->geom.g1)->ph_object)->ActorMovable())
+@@ -412,6 +420,7 @@ float free_fly_up_force_limit = 4000.f;
+ void	CPHActorCharacter::PhTune( dReal step )
+ {
+ 	inherited::PhTune( step );
++	UpdateStalkerPassage();
+ 	if(b_lose_control&&!b_external_impulse)//
+ 	{
+ 			const float* force = dBodyGetForce( m_body );
+@@ -424,4 +433,235 @@ void	CPHActorCharacter::PhTune( dReal step )
+ 			force[2]
+ 			);
+ 	}
++}
++
++void CPHActorCharacter::ResetStalkerPassageState()
++{
++	for (size_t i = 0; i < MaxStalkerPassageEntries; ++i)
++	{
++		m_stalker_passages[i] = {};
++		m_blocked_stalker_ids[i] = u16(-1);
++		m_blocked_stalker_times[i] = 0;
++	}
++	m_stalker_progress_pos.set(0.f, 0.f, 0.f);
++	m_stalker_progress_time = 0;
++}
++
++void CPHActorCharacter::RecordStalkerContact(const dContact* c)
++{
++	if (!c || !b_single_game || !b_exist || !m_body)
++	{
++		return;
++	}
++
++	const float AccelSq = m_acceleration.x * m_acceleration.x + m_acceleration.z * m_acceleration.z;
++	if (AccelSq <= 0.01f)
++	{
++		return;
++	}
++
++	dxGeomUserData* D1 = retrieveGeomUserData(c->geom.g1);
++	dxGeomUserData* D2 = retrieveGeomUserData(c->geom.g2);
++	if (!D1 || !D2 || !D1->ph_object || !D2->ph_object ||
++		D1->ph_object->CastType() != tpCharacter || D2->ph_object->CastType() != tpCharacter)
++	{
++		return;
++	}
++
++	auto* OtherChar = static_cast<CPHCharacter*>(D1->ph_object == this ? D2->ph_object : D1->ph_object);
++	auto* OtherAI = OtherChar ? OtherChar->CastAICharacter() : nullptr;
++	if (!OtherAI || !OtherAI->HasActiveBody())
++	{
++		return;
++	}
++
++	auto* Holder = OtherAI->PassageRefObject();
++	if (!Holder || !Holder->IsStalker())
++	{
++		return;
++	}
++
++	const Fvector& MyPos = BodyPosition();
++	const Fvector& OtherPos = OtherAI->BodyPosition();
++	const float OffX = OtherPos.x - MyPos.x;
++	const float OffZ = OtherPos.z - MyPos.z;
++	const float OffSq = OffX * OffX + OffZ * OffZ;
++	if (OffSq > EPS_S)
++	{
++		const float Dot = OffX * m_acceleration.x + OffZ * m_acceleration.z;
++		if (Dot < -0.15f * _sqrt(AccelSq * OffSq))
++		{
++			return;
++		}
++	}
++
++	const u16 ObjectId = Holder->ObjectID();
++	const u32 Now = Device.dwTimeGlobal;
++	size_t Slot = 0;
++	u32 OldestTime = u32(-1);
++	for (size_t i = 0; i < MaxStalkerPassageEntries; ++i)
++	{
++		if (m_blocked_stalker_ids[i] == ObjectId)
++		{
++			m_blocked_stalker_times[i] = Now;
++			return;
++		}
++		if (m_blocked_stalker_ids[i] == u16(-1) || Now - m_blocked_stalker_times[i] >= 250)
++		{
++			Slot = i;
++			OldestTime = 0;
++		}
++		else if (m_blocked_stalker_times[i] < OldestTime)
++		{
++			OldestTime = m_blocked_stalker_times[i];
++			Slot = i;
++		}
++	}
++
++	m_blocked_stalker_ids[Slot] = ObjectId;
++	m_blocked_stalker_times[Slot] = Now;
++}
++
++void CPHActorCharacter::AllowStalkerPassage(u16 ObjectId)
++{
++	if (ObjectId == u16(-1))
++	{
++		return;
++	}
++
++	constexpr u32 PassageDuration = 2000;
++	constexpr u32 HardPassageDuration = 8000;
++	const u32 Now = Device.dwTimeGlobal;
++
++	SStalkerPassageEntry* Slot = nullptr;
++	for (auto& Entry : m_stalker_passages)
++	{
++		if (Entry.ObjectId == ObjectId)
++		{
++			Slot = &Entry;
++			break;
++		}
++		if (Entry.ObjectId == u16(-1) || Now >= Entry.HardExpireTime)
++		{
++			Slot = &Entry;
++		}
++		else if (!Slot || Entry.ExpireTime < Slot->ExpireTime)
++		{
++			Slot = &Entry;
++		}
++	}
++
++	if (Slot)
++	{
++		Slot->ObjectId = ObjectId;
++		Slot->ExpireTime = Now + PassageDuration;
++		Slot->HardExpireTime = Now + HardPassageDuration;
++	}
++}
++
++void CPHActorCharacter::UpdateStalkerPassage()
++{
++	if (!b_single_game || !b_exist || !m_body || b_lose_control)
++	{
++		m_stalker_progress_time = 0;
++		return;
++	}
++
++	const float AccelSq = m_acceleration.x * m_acceleration.x + m_acceleration.z * m_acceleration.z;
++	if (AccelSq <= 0.01f)
++	{
++		m_stalker_progress_time = 0;
++		return;
++	}
++
++	constexpr u32 ContactLifetime = 250;
++	constexpr u32 StallDuration = 450;
++	constexpr float MinProgress = 0.25f;
++	const u32 Now = Device.dwTimeGlobal;
++
++	bool HasRecentStalkerContact = false;
++	for (size_t i = 0; i < MaxStalkerPassageEntries; ++i)
++	{
++		if (m_blocked_stalker_ids[i] != u16(-1) && Now - m_blocked_stalker_times[i] < ContactLifetime)
++		{
++			HasRecentStalkerContact = true;
++			break;
++		}
++	}
++
++	if (!HasRecentStalkerContact)
++	{
++		m_stalker_progress_time = 0;
++		return;
++	}
++
++	const Fvector& Pos = BodyPosition();
++	const float Dx = Pos.x - m_stalker_progress_pos.x;
++	const float Dz = Pos.z - m_stalker_progress_pos.z;
++	if (!m_stalker_progress_time || Dx * Dx + Dz * Dz >= _sqr(MinProgress))
++	{
++		m_stalker_progress_pos = Pos;
++		m_stalker_progress_time = Now;
++		return;
++	}
++
++	if (Now - m_stalker_progress_time < StallDuration)
++	{
++		return;
++	}
++
++	for (size_t i = 0; i < MaxStalkerPassageEntries; ++i)
++	{
++		if (m_blocked_stalker_ids[i] != u16(-1) && Now - m_blocked_stalker_times[i] < ContactLifetime)
++		{
++			AllowStalkerPassage(m_blocked_stalker_ids[i]);
++		}
++	}
++	m_stalker_progress_time = Now;
++}
++
++bool CPHActorCharacter::AllowsStalkerPassage(const CPHAICharacter& Stalker) const
++{
++	if (!b_single_game)
++	{
++		return false;
++	}
++
++	auto* Holder = Stalker.PassageRefObject();
++	if (!Holder || !Holder->IsStalker())
++	{
++		return false;
++	}
++
++	const u16 StalkerId = Holder->ObjectID();
++	const u32 Now = Device.dwTimeGlobal;
++	for (const auto& Entry : m_stalker_passages)
++	{
++		if (Entry.ObjectId != StalkerId)
++		{
++			continue;
++		}
++
++		if (Now < Entry.ExpireTime)
++		{
++			return true;
++		}
++
++		if (Now < Entry.HardExpireTime && b_exist && m_body && Stalker.HasActiveBody())
++		{
++			const Fvector& MyPos = BodyPosition();
++			const Fvector& OtherPos = Stalker.BodyPosition();
++			const float Dx = MyPos.x - OtherPos.x;
++			const float Dz = MyPos.z - OtherPos.z;
++			const float RestrictorRadius = m_restrictors.size() > rtStalker ? m_restrictors[rtStalker]->m_restrictor_radius : float(m_radius);
++			const float ActorRadius = RestrictorRadius > float(m_radius) ? RestrictorRadius : float(m_radius);
++			const float SafeDist = ActorRadius + Stalker.PassageRadius() + 0.15f;
++			if (Dx * Dx + Dz * Dz < SafeDist * SafeDist)
++			{
++				return true;
++			}
++		}
++	}
++
++	return false;
+ }
+\ No newline at end of file
+diff --git a/src/xrPhysics/PHActorCharacter.h b/src/xrPhysics/PHActorCharacter.h
+index 95cd2a1abf..d8bb5f9364 100644
+--- a/src/xrPhysics/PHActorCharacter.h
++++ b/src/xrPhysics/PHActorCharacter.h
+@@ -98,12 +98,25 @@ class CPHActorCharacter :
+ 	RESRICTORS_V		m_restrictors;
+ 	float				m_speed_goal;
+ 	bool				b_single_game;
++	struct SStalkerPassageEntry
++	{
++		u16 ObjectId = u16(-1);
++		u32 ExpireTime = 0;
++		u32 HardExpireTime = 0;
++	};
++	static constexpr size_t MaxStalkerPassageEntries = 4;
++	SStalkerPassageEntry	m_stalker_passages[MaxStalkerPassageEntries]{};
++	u16						m_blocked_stalker_ids[MaxStalkerPassageEntries]{ u16(-1), u16(-1), u16(-1), u16(-1) };
++	u32						m_blocked_stalker_times[MaxStalkerPassageEntries]{};
++	Fvector					m_stalker_progress_pos{};
++	u32						m_stalker_progress_time = 0;
+ public:
+ 	typedef TPHCharacterRestrictor<rtStalker>			stalker_restrictor;
+ 	typedef TPHCharacterRestrictor<rtStalkerSmall>	stalker_small_restrictor;
+ 	typedef TPHCharacterRestrictor<rtMonsterMedium>	medium_monster_restrictor;
+ public:
+ 	virtual CPHActorCharacter	*CastActorCharacter			(){return this;}
++	bool				AllowsStalkerPassage				(const CPHAICharacter& Stalker) const;
+ 	virtual	void		SetObjectContactCallback			(ObjectContactCallbackFun* callback);
+ 	virtual void		SetMaterial							(u16 material);
+ 	virtual void		Create								(dVector3 sizes);
+@@ -125,4 +138,8 @@ private:
+ private:
+ 		void			ClearRestrictors					();
+ 		RESTRICTOR_I	Restrictor							(ERestrictionType rtype);
++		void			ResetStalkerPassageState			();
++		void			RecordStalkerContact				(const dContact* c);
++		void			AllowStalkerPassage					(u16 ObjectId);
++		void			UpdateStalkerPassage				();
+ };
+diff --git a/src/xrPhysics/Physics.cpp b/src/xrPhysics/Physics.cpp
+index 1ff8e39292..418d83a610 100644
+--- a/src/xrPhysics/Physics.cpp
++++ b/src/xrPhysics/Physics.cpp
+@@ -6,6 +6,7 @@
+ #include "../xrEngine/GameMtlLib.h"
+ #include "PHCollideValidator.h"
+ #include "PHAICharacter.h"
++#include "PHActorCharacter.h"
+ #ifdef DEBUG
+ #include "debug_output.h"
+ #endif
+@@ -253,12 +254,22 @@ void NearCallback(CPHObject* obj1,CPHObject* obj2, dGeomID o1, dGeomID o2)
+ {	
+ 	if (obj1->CastType() == CPHObject::tpCharacter && obj2->CastType() == CPHObject::tpCharacter)
+ 	{
+-		const auto* First = static_cast<CPHCharacter*>(obj1)->CastAICharacter();
+-		const auto* Second = static_cast<CPHCharacter*>(obj2)->CastAICharacter();
++		auto* Char1 = static_cast<CPHCharacter*>(obj1);
++		auto* Char2 = static_cast<CPHCharacter*>(obj2);
++		const auto* First = Char1->CastAICharacter();
++		const auto* Second = Char2->CastAICharacter();
+ 		if (First && Second && (First->AllowsPassage(*Second) || Second->AllowsPassage(*First)))
+ 		{
+ 			return;
+ 		}
++		if (const auto* Actor1 = Char1->CastActorCharacter(); Actor1 && Second && Actor1->AllowsStalkerPassage(*Second))
++		{
++			return;
++		}
++		if (const auto* Actor2 = Char2->CastActorCharacter(); Actor2 && First && Actor2->AllowsStalkerPassage(*First))
++		{
++			return;
++		}
+ 	}
+ 	
+ 	CPHIsland* island1=obj1->DActiveIsland();
