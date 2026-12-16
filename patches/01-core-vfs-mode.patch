@@ -231,39 +231,10 @@ index 4b32a48022..43752bd9e6 100644
  		if (!FS.exist(file_name)) 
  		{
 diff --git a/src/xrGame/console_commands.cpp b/src/xrGame/console_commands.cpp
-index bb9bc7b713..3e0e673add 100644
+index bb9bc7b713..4656125c57 100644
 --- a/src/xrGame/console_commands.cpp
 +++ b/src/xrGame/console_commands.cpp
-@@ -83,6 +83,28 @@ extern	bool	g_bShowHitSectors;
- //extern	bool	g_bDebugDumpPhysicsStep	;
- extern	ESingleGameDifficulty g_SingleGameDifficulty;
- extern	UI_API bool	g_show_wnd_rect2;
-+extern	UI_API u32	g_la_hud_type;
-+bool				g_la_show_clock = true;
-+bool				g_la_head_bobbing = true;
-+bool				g_la_weapon_hold_zoom = true;
-+u32					g_la_crosshair_type = 2;
-+
-+xr_token la_hud_type_token[] =
-+{
-+	{ "hud_2", 2 },
-+	{ "hud_3", 3 },
-+	{ nullptr, 0 }
-+};
-+
-+xr_token la_crosshair_type_token[] =
-+{
-+	{ "st_opt_cross_0", 0 },
-+	{ "st_opt_cross_1", 1 },
-+	{ "st_opt_cross_2", 2 },
-+	{ "st_opt_cross_3", 3 },
-+	{ "st_opt_cross_4", 4 },
-+	{ nullptr, 0 }
-+};
- //-----------------------------------------------------------
- extern	float	g_fTimeFactor;
- extern	bool	b_toggle_weapon_aim;
-@@ -612,7 +634,7 @@ public:
+@@ -612,7 +612,7 @@ public:
  
  	virtual void fill_tips(vecTips& tips, u32 mode)
  	{
@@ -272,7 +243,7 @@ index bb9bc7b713..3e0e673add 100644
  	}
  
  };//CCC_ALifeSave
-@@ -667,7 +689,7 @@ public:
+@@ -667,7 +667,7 @@ public:
  
  	virtual void fill_tips(vecTips& tips, u32 mode)
  	{
@@ -281,64 +252,6 @@ index bb9bc7b713..3e0e673add 100644
  	}
  
  };//CCC_ALifeLoadFrom
-@@ -1304,6 +1326,43 @@ public:
- 	}
- };
- 
-+class CCC_LaHudType : public CCC_Token
-+{
-+public:
-+	CCC_LaHudType(const char* N) : CCC_Token(N, &g_la_hud_type, la_hud_type_token) {}
-+	virtual void Execute(const char* args) override
-+	{
-+		const u32 prev = g_la_hud_type;
-+		CCC_Token::Execute(args);
-+		if (g_la_hud_type != prev)
-+		{
-+			execute_console_command_deferred(Console, "ui_reload");
-+		}
-+	}
-+};
-+
-+class CCC_LaWeaponHoldZoom : public CCC_Boolean
-+{
-+public:
-+	CCC_LaWeaponHoldZoom(const char* N) : CCC_Boolean(N, &g_la_weapon_hold_zoom) {}
-+	virtual void Execute(const char* args) override
-+	{
-+		CCC_Boolean::Execute(args);
-+		b_toggle_weapon_aim = !g_la_weapon_hold_zoom;
-+	}
-+};
-+
-+class CCC_WpnAimToggleSync : public CCC_Boolean
-+{
-+public:
-+	CCC_WpnAimToggleSync(const char* N) : CCC_Boolean(N, &b_toggle_weapon_aim) {}
-+	virtual void Execute(const char* args) override
-+	{
-+		CCC_Boolean::Execute(args);
-+		g_la_weapon_hold_zoom = !b_toggle_weapon_aim;
-+	}
-+};
-+
- #include "GamePersistent.h"
- 
- 
-@@ -2907,7 +2966,12 @@ void CCC_RegisterCommands()
- 	CMD2(CCC_Boolean, "dbg_bones_snd_player", &dbg_moving_bones_snd_player);
- #endif
- 	CMD4(CCC_Float, "con_sensitive", &g_console_sensitive, 0.01f, 1.0f);
--	CMD2(CCC_Boolean, "wpn_aim_toggle", &b_toggle_weapon_aim);
-+	CMD1(CCC_WpnAimToggleSync, "wpn_aim_toggle");
-+	CMD1(CCC_LaWeaponHoldZoom, "weapon_hold_zoom");
-+	CMD1(CCC_LaHudType, "ui_hud_type");
-+	CMD3(CCC_Token, "hud_crosshair_type", &g_la_crosshair_type, la_crosshair_type_token);
-+	CMD2(CCC_Boolean, "show_clock", &g_la_show_clock);
-+	CMD2(CCC_Boolean, "g_head_bobbing", &g_la_head_bobbing);
- 
- 	CMD2(CCC_Boolean, "g_fight_fast_respawn", &g_fight_fast_respawn);
- 
 diff --git a/src/xrGame/saved_game_wrapper.cpp b/src/xrGame/saved_game_wrapper.cpp
 index 85a3441546..8fbc52e04b 100644
 --- a/src/xrGame/saved_game_wrapper.cpp

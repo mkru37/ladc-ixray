@@ -42,7 +42,7 @@ index 4548127b77..5679f14128 100644
  #include "xrDebug_macros.h"
 \ No newline at end of file
 diff --git a/src/xrScripts/script_engine.cpp b/src/xrScripts/script_engine.cpp
-index 77c1adef55..91ece4b429 100644
+index 7bd9db1494..91ece4b429 100644
 --- a/src/xrScripts/script_engine.cpp
 +++ b/src/xrScripts/script_engine.cpp
 @@ -25,6 +25,97 @@
@@ -158,24 +158,7 @@ index 77c1adef55..91ece4b429 100644
  	while (!m_script_processes.empty())
  		remove_script_process(m_script_processes.begin()->first);
  
-@@ -61,6 +160,7 @@ int CScriptEngine::lua_panic			(lua_State *L)
- 
- void CScriptEngine::lua_error			(lua_State *L)
- {
-+	g_pScriptEngine->print_stack();
- 	print_output(L, "", LUA_ERRRUN);
- 
- 	g_pScriptEngine->on_error	(L);
-@@ -100,7 +200,7 @@ int CScriptEngine::lua_pcall_message(lua_State* L)
- {
- 	const char* message = lua_isstring(L, 1) ? lua_tostring(L, 1) : "(error object is not a string)";
- 
--	if (Core.ParamsData.test(ECoreParams::use_callstack))
-+	if (Core.ParamsData.test(ECoreParams::use_callstack) || strstr(message, "C++ exception"))
- 		g_pScriptEngine->print_stack();
- 
- 	lua_getglobal(L, "debug");
-@@ -132,6 +232,11 @@ void CScriptEngine::setup_callbacks()
+@@ -133,6 +232,11 @@ void CScriptEngine::setup_callbacks()
  #endif
  
  	lua_atpanic(lua(), CScriptEngine::lua_panic);
@@ -187,82 +170,8 @@ index 77c1adef55..91ece4b429 100644
  }
  
  #ifdef DEBUG
-@@ -155,11 +260,41 @@ int auto_load(lua_State* L)
- 	}
- 
- 	xr_string file_name_space = lua_tostring(L, 2);
-+	xr_string lookup_name = file_name_space;
-+	if (!g_pScriptEngine->xray_scripts.contains(lookup_name))
-+	{
-+		std::transform(lookup_name.begin(), lookup_name.end(), lookup_name.begin(),
-+			[](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-+	}
- 
--	if (g_pScriptEngine->xray_scripts.contains(file_name_space))
-+	if (lookup_name == "_g")
- 	{
--		g_pScriptEngine->process_file_if_exists(file_name_space.c_str(), false);
--		lua_rawget(L, 1);
-+		// _g.script is already loaded into _G at startup; never reload it mid-game
-+		// (reloading wipes global tables). Return _G directly without creating a
-+		// raw _G["_g"] cycle that could break pairs(_G) walkers.
-+		lua_pushvalue(L, 1);
-+		return 1;
-+	}
-+
-+	if (g_pScriptEngine->xray_scripts.contains(lookup_name))
-+	{
-+		g_pScriptEngine->process_file_if_exists(lookup_name.c_str(), false);
-+		if (lookup_name != file_name_space)
-+		{
-+			// Alias requested mixed-case name (e.g. pdaSkills -> pdaskills) to the canonical module table
-+			lua_pushstring(L, lookup_name.c_str());
-+			lua_rawget(L, 1);
-+			if (!lua_isnil(L, -1))
-+			{
-+				lua_pushvalue(L, 2);
-+				lua_pushvalue(L, -2);
-+				lua_rawset(L, 1);
-+			}
-+		}
-+		else
-+		{
-+			lua_rawget(L, 1);
-+		}
- 	}
- 	else
- 	{
-@@ -351,16 +486,25 @@ void CScriptEngine::process_file_if_exists(const char* file_name, bool warn_if_n
- 	if (!*file_name)
- 		return;
- 
--	if (!m_reload_modules && namespace_loaded(file_name))
-+	if (!m_reload_modules && namespace_loaded(xr_stricmp(file_name, "_g") == 0 ? "_G" : file_name))
- 		return;
- 
- 	script_list_type::iterator it = xray_scripts.find(xr_string(file_name));
-+	if (it == xray_scripts.end())
-+	{
-+		xr_string lower_name(file_name);
-+		std::transform(lower_name.begin(), lower_name.end(), lower_name.begin(),
-+			[](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-+		it = xray_scripts.find(lower_name);
-+		if (it != xray_scripts.end() && !m_reload_modules && namespace_loaded(it->first.c_str()))
-+			return;
-+	}
- 	if (it != xray_scripts.end())
- 	{
--		Msg("* loading script %s.script", file_name);
-+		Msg("* loading script %s.script", it->first.c_str());
- 		m_reload_modules = false;
- 
--		load_file_into_namespace(it->second.c_str(), strcmp(file_name, "_g") == 0 ? "_G" : file_name);
-+		load_file_into_namespace(it->second.c_str(), strcmp(it->first.c_str(), "_g") == 0 ? "_G" : it->first.c_str());
- 		return;
- 	}
- 
 diff --git a/src/xrScripts/script_storage.cpp b/src/xrScripts/script_storage.cpp
-index 7e3f5d76d8..0e10c93603 100644
+index 196e7e602c..0e10c93603 100644
 --- a/src/xrScripts/script_storage.cpp
 +++ b/src/xrScripts/script_storage.cpp
 @@ -28,6 +28,10 @@ setfenv(1, this) \
@@ -276,68 +185,10 @@ index 7e3f5d76d8..0e10c93603 100644
  #ifndef XRGAME_EXPORTS
  #	define NO_XRGAME_SCRIPT_ENGINE
  #endif
-@@ -227,9 +231,7 @@ void CScriptStorage::print_stack() {
- 		//lua_pop(L, 1);
- 	}
+@@ -569,6 +573,26 @@ bool CScriptStorage::print_output(lua_State *L, const char* caScriptFileName, in
+ 	if (!lua_tb.empty())
+ 		Msg("! [LUA] %s", lua_tb.c_str());
  
--	if (!Core.ParamsData.test(ECoreParams::use_callstack))
--		return;
--
-+	const bool dumpLocals = Core.ParamsData.test(ECoreParams::use_callstack);
- 	lua_Debug LuaDebugInfo;
- 	const char* LocalVarName;
- 
-@@ -243,6 +245,9 @@ void CScriptStorage::print_stack() {
- 			script_log(ScriptStorage::eLuaMessageTypeError, "%2d : [%s] %s(%d) : %s", i, LuaDebugInfo.what, LuaDebugInfo.short_src, LuaDebugInfo.currentline, LuaDebugInfo.name);
- 		}
- 
-+		if (!dumpLocals)
-+			continue;
-+
- 		bool bPringName = true;
- 		int Iter = 1;
- 		while ((LocalVarName = lua_getlocal(L, &LuaDebugInfo, Iter++)) != nullptr) {
-@@ -537,17 +542,72 @@ bool CScriptStorage::print_output(lua_State *L, const char* caScriptFileName, in
- 	if (iErorCode)
- 		print_error		(L,iErorCode);
- 
--#if 1
--	lua_getglobal(L, "debug"); // stack: err debug
--	lua_getfield(L, -1, "traceback"); // stack: err debug debug.traceback
-+	xr_string lua_err;
-+	if (lua_gettop(L) > 0 && lua_isstring(L, -1))
-+		lua_err = lua_tostring(L, -1);
- 
--	if (lua_pcall(L, 0, 1, 0)) {
--		const char* err = lua_tostring(L, -1);
--		Msg("[LUA] Error in debug.traceback() call: %s\n", err);
-+	xr_string lua_tb;
-+	const int top_before = lua_gettop(L);
-+	lua_getglobal(L, "debug");
-+	if (lua_istable(L, -1))
-+	{
-+		lua_getfield(L, -1, "traceback");
-+		if (lua_isfunction(L, -1))
-+		{
-+			if (lua_pcall(L, 0, 1, 0) == 0)
-+			{
-+				if (lua_isstring(L, -1))
-+					lua_tb = lua_tostring(L, -1);
-+			}
-+			else
-+			{
-+				const char* tb_err = lua_isstring(L, -1) ? lua_tostring(L, -1) : "unknown";
-+				Msg("[LUA] Error in debug.traceback() call: %s\n", tb_err);
-+			}
-+		}
-+	}
-+	lua_settop(L, top_before);
-+
-+	if (!lua_err.empty())
-+		Msg("! [LUA] Error: %s", lua_err.c_str());
-+	if (!lua_tb.empty())
-+		Msg("! [LUA] %s", lua_tb.c_str());
-+
 +#ifdef IXR_WINDOWS
 +	if (!lua_err.empty() && lua_err.find("C++ exception") != xr_string::npos)
 +	{
@@ -355,25 +206,9 @@ index 7e3f5d76d8..0e10c93603 100644
 +			}
 +			LogStackTraceContext(&captured_ctx, "! [LUA] C++ exception native stack at throw site:");
 +		}
- 	}
- #endif
- 
--	const char* err = "see call_stack for details!";
-+	string4096 desc = {};
-+	if (!lua_err.empty() && !lua_tb.empty())
-+		std::snprintf(desc, sizeof(desc), "%s\n%s", lua_err.c_str(), lua_tb.c_str());
-+	else if (!lua_err.empty())
-+		std::snprintf(desc, sizeof(desc), "%s", lua_err.c_str());
-+	else if (!lua_tb.empty())
-+		std::snprintf(desc, sizeof(desc), "%s", lua_tb.c_str());
-+	else if (caScriptFileName && *caScriptFileName)
-+		std::snprintf(desc, sizeof(desc), "Script error in %s (see log for details)", caScriptFileName);
-+	else
-+		xr_strcpy(desc, sizeof(desc), "see call_stack for details!");
++	}
++#endif
 +
-+	xrLogger::FlushLog();
-+
-+	const char* err = desc;
- 	raii_guard guard(iErorCode, err);
- 
- 	return true;
+ 	string4096 desc = {};
+ 	if (!lua_err.empty() && !lua_tb.empty())
+ 		std::snprintf(desc, sizeof(desc), "%s\n%s", lua_err.c_str(), lua_tb.c_str());

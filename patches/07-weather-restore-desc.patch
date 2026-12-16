@@ -1,5 +1,5 @@
 diff --git a/src/xrEngine/Environment.cpp b/src/xrEngine/Environment.cpp
-index b8515d5025..a555eaa735 100644
+index 92da212ad4..a555eaa735 100644
 --- a/src/xrEngine/Environment.cpp
 +++ b/src/xrEngine/Environment.cpp
 @@ -356,7 +356,7 @@ bool CEnvironment::RestoreWeatherCycle(shared_str Cycle, shared_str PastCycle, s
@@ -11,7 +11,7 @@ index b8515d5025..a555eaa735 100644
  		});
  		return Keyframe != Keyframes.end() ? *Keyframe : nullptr;
  	};
-@@ -460,10 +460,62 @@ void CEnvironment::StopWFX	()
+@@ -460,6 +460,57 @@ void CEnvironment::StopWFX	()
  
  void CEnvironment::SetEnvDesc(const char* weather_section, CEnvDescriptor*& e)
  {
@@ -69,11 +69,6 @@ index b8515d5025..a555eaa735 100644
  	for (const auto& [key, descriptors] : WeatherCycles) {
  		for (CEnvDescriptor* descriptor : descriptors) {
  			if (descriptor->m_identifier == weather_section) {
- 				e = descriptor;
-+				e->on_device_create();
- 				return;
- 			}
- 		}
 diff --git a/src/xrEngine/Environment.h b/src/xrEngine/Environment.h
 index 6ca33e4a68..7969b4fae5 100644
 --- a/src/xrEngine/Environment.h
