@@ -386,6 +386,9 @@ function OnUpdate_1st(e)
 	end
 	oActor:block_slots_and_inventory(GetVarA("only_hands", false))
 	oActor:set_actor_legs_visible(db.is_legs_visible)
+	if db.sMapNow == "la13_generators" and has_info("gen_mil_bunker_cleared") and not has_info("gen_ghost_teleported") then
+		tasks_generators.proceed(nil, "update_1st")
+	end
 	if bLuaHook then --/#?#
 		local co = coroutine.running()
 		if co then

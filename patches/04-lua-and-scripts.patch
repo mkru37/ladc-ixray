@@ -202,10 +202,10 @@ index c7d0ab15aa..3497479336 100644
  	CUITabControl*		InitTab(const char* path, CUIWindow* parent);
 diff --git a/src/xrGame/ScriptsSubsystems/Compability/LostAlphaLuaLayer.cpp b/src/xrGame/ScriptsSubsystems/Compability/LostAlphaLuaLayer.cpp
 new file mode 100644
-index 0000000000..562c0e6a6f
+index 0000000000..a2764465cc
 --- /dev/null
 +++ b/src/xrGame/ScriptsSubsystems/Compability/LostAlphaLuaLayer.cpp
-@@ -0,0 +1,1290 @@
+@@ -0,0 +1,1295 @@
 +// Lost Alpha DC 1.4007 -> IX-Ray C++ <-> Lua Compatibility Layer
 +// Keeps IX-Ray vanilla SoC/CS/CoP behavior 100% intact while exposing LA DC APIs.
 +
@@ -706,13 +706,18 @@ index 0000000000..562c0e6a6f
 +		}
 +	}
 +
-+	static void SetActorWalkAccel(CScriptGameObject* self, float val)
++	static float SetActorWalkAccel(CScriptGameObject* self, float val)
 +	{
 +		if (self)
 +		{
 +			if (CActor* actor = self->object().cast_actor())
++			{
++				const float prev = actor->m_fWalkAccel;
 +				actor->m_fWalkAccel = val;
++				return prev;
++			}
 +		}
++		return 0.f;
 +	}
 +
 +	static void SetActorSprintFactor(CScriptGameObject* self, float val)

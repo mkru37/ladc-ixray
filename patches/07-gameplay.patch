@@ -2643,7 +2643,7 @@ index 36a64a34a8..08472fd745 100644
  }
  
 diff --git a/src/xrGame/console_commands.cpp b/src/xrGame/console_commands.cpp
-index bb9bc7b713..3e0e673add 100644
+index bb9bc7b713..d9d5f1fa33 100644
 --- a/src/xrGame/console_commands.cpp
 +++ b/src/xrGame/console_commands.cpp
 @@ -83,6 +83,28 @@ extern	bool	g_bShowHitSectors;
@@ -2737,6 +2737,15 @@ index bb9bc7b713..3e0e673add 100644
  #include "GamePersistent.h"
  
  
+@@ -2599,7 +2658,7 @@ void CCC_RegisterCommands()
+ 	CMD3(CCC_Mask32, "hud_crosshair_dist", &psHUD_Flags, HUD_CROSSHAIR_DIST);
+ 
+ 	CMD4(CCC_Float, "hud_fov", &psHUD_FOV_def, 5.0f, 120.0f);
+-	CMD4(CCC_Float, "fov", &g_base_fov, 5.0f, 120.0f);
++	CMD4(CCC_Float, "fov", &g_base_fov, 5.0f, EngineExternal()[EEngineExternalGame::EnableLostAlphaMode] ? 165.0f : 120.0f);
+ 	CMD2(CCC_Boolean, "g_3d_scopes", &g_3d_scopes);
+ 
+ 	// Demo
 @@ -2907,7 +2966,12 @@ void CCC_RegisterCommands()
  	CMD2(CCC_Boolean, "dbg_bones_snd_player", &dbg_moving_bones_snd_player);
  #endif
@@ -2752,7 +2761,7 @@ index bb9bc7b713..3e0e673add 100644
  	CMD2(CCC_Boolean, "g_fight_fast_respawn", &g_fight_fast_respawn);
  
 diff --git a/src/xrGame/entity_alive.cpp b/src/xrGame/entity_alive.cpp
-index b632e8bec6..4899396f61 100644
+index b632e8bec6..a21fdf24b0 100644
 --- a/src/xrGame/entity_alive.cpp
 +++ b/src/xrGame/entity_alive.cpp
 @@ -387,7 +387,7 @@ void CEntityAlive::Die	(CObject* who)
@@ -2764,6 +2773,40 @@ index b632e8bec6..4899396f61 100644
  		u_EventSend		(P);
  	}
  
+@@ -575,6 +575,33 @@ ALife::ERelationType CEntityAlive::tfGetRelationType(const CEntityAlive *tpEntit
+ 	if (tpEntityAlive == nullptr)
+ 		return ALife::eRelationTypeDummy;
+ 
++	if (EngineExternal().LostAlphaMode())
++	{
++		const MONSTER_COMMUNITY_INDEX ratIdx = MONSTER_COMMUNITY::IdToIndex("rat", NO_MONSTER_COMMUNITY_INDEX, true);
++		if (ratIdx != NO_MONSTER_COMMUNITY_INDEX)
++		{
++			const MONSTER_COMMUNITY_INDEX myIdx = this->monster_community->index();
++			const MONSTER_COMMUNITY_INDEX otherIdx = tpEntityAlive->monster_community->index();
++			if (myIdx == ratIdx || otherIdx == ratIdx)
++			{
++				const MONSTER_COMMUNITY_INDEX actorIdx = MONSTER_COMMUNITY::IdToIndex("actor", NO_MONSTER_COMMUNITY_INDEX, true);
++				if (actorIdx != NO_MONSTER_COMMUNITY_INDEX &&
++					MONSTER_COMMUNITY::relation(actorIdx, ratIdx) >= 0 &&
++					MONSTER_COMMUNITY::relation(ratIdx, actorIdx) >= 0)
++				{
++					CEntityAlive* selfMut = const_cast<CEntityAlive*>(this);
++					CEntityAlive* otherMut = const_cast<CEntityAlive*>(tpEntityAlive);
++					const bool selfIsHuman = selfMut->cast_inventory_owner() != nullptr && selfMut->cast_base_monster() == nullptr;
++					const bool otherIsHuman = otherMut->cast_inventory_owner() != nullptr && otherMut->cast_base_monster() == nullptr;
++					if ((selfIsHuman && otherIdx == ratIdx) || (otherIsHuman && myIdx == ratIdx))
++					{
++						return ALife::eRelationTypeNeutral;
++					}
++				}
++			}
++		}
++	}
++
+ 	int relation = MONSTER_COMMUNITY::relation(this->monster_community->index(), tpEntityAlive->monster_community->index());
+ 
+ 	switch(relation) {
 diff --git a/src/xrGame/holder_custom.h b/src/xrGame/holder_custom.h
 index 5a8a79b128..ba945c6014 100644
 --- a/src/xrGame/holder_custom.h

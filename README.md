@@ -96,18 +96,22 @@ The ready-to-use package will be generated in `dist/LostAlphaIX/`. Copy its cont
 
 ## 🗂️ C++ Patch Architecture (`patches/`)
 
-Engine modifications are maintained as a series of modular `.patch` files applied on top of IX-Ray and tracked via `patches/series`. 
+Engine modifications are maintained as **7 disjoint, domain-grouped `.patch` files** applied on top of IX-Ray (`f2e4912195`) and tracked via `patches/series`. Each modified C++ file belongs to exactly one patch, preventing merge/apply conflicts:
 
-The patches are grouped and named by their scope and purpose:
-* **`01`–`06` (Core Port Foundations):** Core Lost Alpha mode activation, `.db*` archive mounting, binary `all.spawn` v121 & save format parsing, the `LostAlphaLuaLayer` compatibility API, LA DC inventory/entity/vehicle logic, legacy UI fallbacks, and DX11 rendering/prefetch adjustments.
-* **`fix-*`:** Engine and gameplay bugfixes discovered during playtesting (e.g., crash fixes, quest/script edge cases, physics, and UI glitches).
-* **`qol-*`:** Quality-of-Life improvements and minor engine enhancements.
+* **`01-core-and-engine.patch`** (`xrCore`, `xrPlay`, `xrEngine`) — `EnableLostAlphaMode`, `.db*` VFS mounting, VEH exception traceback, input & QoL improvements, weather/environment restoration, `GameMtlLib`.
+* **`02-render-and-rhi.patch`** (`xrRender`, `xrRHI`) — LA DC lighting & sun shadows, `specifications.ltx` terrain detail textures, `ModelPool`, `dxEnvironmentRender`, DX11 adjustments.
+* **`03-server-and-alife.patch`** (`xrServerEntities`, `alife_*`, `saved_game_wrapper*`) — Binary `all.spawn` (`m_wVersion=121`) and `CStoreHouse` (`0x0006`) save format parsing, XML supplies.
+* **`04-lua-and-scripts.patch`** (`xrScripts`, `LostAlphaLuaLayer`, `*script*`, `PhraseScript`) — Over 50 LA DC Lua API exports, `.ReturnReverse` precondition support, case-insensitive script loading.
+* **`05-ui-and-hud.patch`** (`xrUI`, `xrGame/ui`, `HUDCrosshair`, `HUDTarget`) — Legacy `*_3_16.xml` UI fallback, `UIActorMenuBase` slots, upgrade UI, options menu, HUD, and minimap alignment.
+* **`06-physics-and-vehicles.patch`** (`xrPhysics`, `Car*`, `ActorVehicle`, `ParticlesPlayer`) — Vehicle controls, trunk UI, `ph_car` scripted movement, level transitions, and explosion safety guards.
+* **`07-gameplay.patch`** (`xrGame`) — Actor, inventory/slots, weapons/ballistics, armor/NVG/visor effects, detectors, anomalies, AI/space restrictions, tasks, and console commands.
 
 ## 📊 Project Status & Playtesting
 
-Parallel playtesting is currently underway for both **Lost Alpha DC 1.4007** and **Lost Alpha DC Extended 1.4008**:
-* **LA DC 1.4007:** Fairly stable, with numerous storyline and engine issues already resolved.
-* **LA DC Extended 1.4008:** Work in progress — playable, though still not fully stabilized compared to 1.4007.
+* **LA DC 1.4007 — Milestone: *Playable from A to Z* ✅**
+  The entire main storyline of **Lost Alpha DC 1.4007** has been playtested and completed from start to finish — all the way through the ending cutscenes and transition into **freeplay**.
+* **LA DC Extended 1.4008 — Work in Progress 🚧**
+  Playable with safe engine fallbacks, though still being stabilized compared to 1.4007 (e.g., upgrade UI edge cases).
 
 Since I am currently the sole playtester, any help with testing, bug reports, logs, and save files is greatly appreciated! 
 
