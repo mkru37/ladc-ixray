@@ -1,5 +1,5 @@
 diff --git a/src/xrGame/ActorVehicle.cpp b/src/xrGame/ActorVehicle.cpp
-index 3b21a3bf76..f12a1952a5 100644
+index 078361841..b8006f7ed 100644
 --- a/src/xrGame/ActorVehicle.cpp
 +++ b/src/xrGame/ActorVehicle.cpp
 @@ -61,13 +61,20 @@ void CActor::attach_Vehicle(CHolderCustom* vehicle)
@@ -37,7 +37,7 @@ index 3b21a3bf76..f12a1952a5 100644
  	m_holderID = u16(-1);
  
  	SetWeaponHideState(INV_STATE_BLOCK_ALL, false);
-@@ -174,6 +181,7 @@ bool CActor::use_Vehicle(CHolderCustom* object)
+@@ -173,6 +180,7 @@ bool CActor::use_Vehicle(CHolderCustom* object)
  
  void CActor::on_requested_spawn(CObject* object)
  {
@@ -47,7 +47,7 @@ index 3b21a3bf76..f12a1952a5 100644
  }
 \ No newline at end of file
 diff --git a/src/xrGame/Car.cpp b/src/xrGame/Car.cpp
-index 7cce4ae37f..1205da515c 100644
+index 7cce4ae37..1205da515 100644
 --- a/src/xrGame/Car.cpp
 +++ b/src/xrGame/Car.cpp
 @@ -128,6 +128,8 @@ CCar::CCar()
@@ -247,7 +247,7 @@ index 7cce4ae37f..1205da515c 100644
  		A->detach_Vehicle();
  		if (!A->g_Alive())
 diff --git a/src/xrGame/Car.h b/src/xrGame/Car.h
-index 2b345fe30b..6f5efd5785 100644
+index 2b345fe30..6f5efd578 100644
 --- a/src/xrGame/Car.h
 +++ b/src/xrGame/Car.h
 @@ -112,6 +112,7 @@ public:
@@ -268,7 +268,7 @@ index 2b345fe30b..6f5efd5785 100644
  	void					GetVelocity					(Fvector& vel)	{m_pPhysicsShell->get_LinearVel(vel);}
  	void					cam_Update					(float dt, float fov);
 diff --git a/src/xrGame/CarDoors.cpp b/src/xrGame/CarDoors.cpp
-index 65c79354b4..8015ca7718 100644
+index 65c79354b..8015ca771 100644
 --- a/src/xrGame/CarDoors.cpp
 +++ b/src/xrGame/CarDoors.cpp
 @@ -41,7 +41,9 @@ void CCarDoor::Init()
@@ -344,7 +344,7 @@ index 65c79354b4..8015ca7718 100644
  
  void CCarDoor::SaveNetState(NET_Packet& P)
 diff --git a/src/xrGame/CarInput.cpp b/src/xrGame/CarInput.cpp
-index 870dbac350..564ed82153 100644
+index 870dbac35..564ed8215 100644
 --- a/src/xrGame/CarInput.cpp
 +++ b/src/xrGame/CarInput.cpp
 @@ -199,6 +199,40 @@ bool CCar::bfAssignObject(CScriptEntityAction *tpEntityAction)
@@ -389,7 +389,7 @@ index 870dbac350..564ed82153 100644
  		OnKeyboardPress			(get_action_dik((EGameActions)iCommand));
  	else
 diff --git a/src/xrGame/CarScript.cpp b/src/xrGame/CarScript.cpp
-index a56287ffdb..fbcac892af 100644
+index a56287ffd..fbcac892a 100644
 --- a/src/xrGame/CarScript.cpp
 +++ b/src/xrGame/CarScript.cpp
 @@ -3,6 +3,8 @@
@@ -421,7 +421,7 @@ index a56287ffdb..fbcac892af 100644
  }
 \ No newline at end of file
 diff --git a/src/xrGame/ParticlesPlayer.cpp b/src/xrGame/ParticlesPlayer.cpp
-index cbc998e38d..8038e2f5de 100644
+index cbc998e38..8038e2f5d 100644
 --- a/src/xrGame/ParticlesPlayer.cpp
 +++ b/src/xrGame/ParticlesPlayer.cpp
 @@ -35,7 +35,7 @@ TParticlesPlayer::SParticlesInfo* TParticlesPlayer::SBoneInfo::AppendParticles(C
@@ -548,7 +548,7 @@ index cbc998e38d..8038e2f5de 100644
  }
  struct SRP
 diff --git a/src/xrPhysics/PHAICharacter.cpp b/src/xrPhysics/PHAICharacter.cpp
-index 99e0f02168..923ecc4565 100644
+index 99e0f0216..923ecc456 100644
 --- a/src/xrPhysics/PHAICharacter.cpp
 +++ b/src/xrPhysics/PHAICharacter.cpp
 @@ -25,29 +25,92 @@ void CPHAICharacter::Create(dVector3 sizes)
@@ -653,7 +653,7 @@ index 99e0f02168..923ecc4565 100644
  
  u16 RecentAICharacterContact(CPHCharacter* Character)
 diff --git a/src/xrPhysics/PHAICharacter.h b/src/xrPhysics/PHAICharacter.h
-index 156adf36e1..b6d217aceb 100644
+index 156adf36e..b6d217ace 100644
 --- a/src/xrPhysics/PHAICharacter.h
 +++ b/src/xrPhysics/PHAICharacter.h
 @@ -5,16 +5,26 @@ class CPHAICharacter :
@@ -686,7 +686,7 @@ index 156adf36e1..b6d217aceb 100644
  	virtual		void		ValidateWalkOn();
  	virtual		bool		TryPosition(Fvector pos, bool exact_state);
 diff --git a/src/xrPhysics/PHActorCharacter.cpp b/src/xrPhysics/PHActorCharacter.cpp
-index 2a3865d7d0..1b7b804590 100644
+index 2a3865d7d..1b7b80459 100644
 --- a/src/xrPhysics/PHActorCharacter.cpp
 +++ b/src/xrPhysics/PHActorCharacter.cpp
 @@ -1,5 +1,6 @@
@@ -977,7 +977,7 @@ index 2a3865d7d0..1b7b804590 100644
  }
 \ No newline at end of file
 diff --git a/src/xrPhysics/PHActorCharacter.h b/src/xrPhysics/PHActorCharacter.h
-index 95cd2a1abf..d8bb5f9364 100644
+index 95cd2a1ab..d8bb5f936 100644
 --- a/src/xrPhysics/PHActorCharacter.h
 +++ b/src/xrPhysics/PHActorCharacter.h
 @@ -98,12 +98,25 @@ class CPHActorCharacter :
@@ -1016,7 +1016,7 @@ index 95cd2a1abf..d8bb5f9364 100644
 +		void			UpdateStalkerPassage				();
  };
 diff --git a/src/xrPhysics/Physics.cpp b/src/xrPhysics/Physics.cpp
-index 1ff8e39292..418d83a610 100644
+index 1ff8e3929..418d83a61 100644
 --- a/src/xrPhysics/Physics.cpp
 +++ b/src/xrPhysics/Physics.cpp
 @@ -6,6 +6,7 @@

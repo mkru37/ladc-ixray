@@ -1,5 +1,5 @@
 diff --git a/src/xrGame/HUDCrosshair.cpp b/src/xrGame/HUDCrosshair.cpp
-index e5391d0ffa..0df3503abe 100644
+index e5391d0ff..0df3503ab 100644
 --- a/src/xrGame/HUDCrosshair.cpp
 +++ b/src/xrGame/HUDCrosshair.cpp
 @@ -103,7 +103,9 @@ void CHUDCrosshair::OnRenderFirstBulletDispertion()
@@ -101,10 +101,10 @@ index e5391d0ffa..0df3503abe 100644
  
  	// render	
 diff --git a/src/xrGame/HUDTarget.cpp b/src/xrGame/HUDTarget.cpp
-index a8b8004f1c..5fc614819f 100644
+index 09c922195..355990bf3 100644
 --- a/src/xrGame/HUDTarget.cpp
 +++ b/src/xrGame/HUDTarget.cpp
-@@ -147,7 +147,8 @@ void CHUDTarget::CursorOnFrame ()
+@@ -155,7 +155,8 @@ void CHUDTarget::CursorOnFrame ()
  	}
  }
  
@@ -114,7 +114,7 @@ index a8b8004f1c..5fc614819f 100644
  void CHUDTarget::Render()
  {
  	if (!bInitialized)
-@@ -281,7 +282,7 @@ void CHUDTarget::Render()
+@@ -289,7 +290,7 @@ void CHUDTarget::Render()
  	}
  
  	//отрендерить кружочек или крестик
@@ -124,7 +124,7 @@ index a8b8004f1c..5fc614819f 100644
  		
  		UIRender->StartPrimitive	(6, IUIRender::ptTriList, UI().m_currentPointType);
 diff --git a/src/xrGame/ui/Restrictions.cpp b/src/xrGame/ui/Restrictions.cpp
-index 44a039abbe..fb1ef315c6 100644
+index 44a039abb..fb1ef315c 100644
 --- a/src/xrGame/ui/Restrictions.cpp
 +++ b/src/xrGame/ui/Restrictions.cpp
 @@ -12,26 +12,36 @@ shared_str	g_ranks[_RANK_COUNT];
@@ -169,10 +169,10 @@ index 44a039abbe..fb1ef315c6 100644
  	}
  
 diff --git a/src/xrGame/ui/UIActorMenuBase.cpp b/src/xrGame/ui/UIActorMenuBase.cpp
-index 512718b9de..b5d7ad83dd 100644
+index ded7d7582..6886645a2 100644
 --- a/src/xrGame/ui/UIActorMenuBase.cpp
 +++ b/src/xrGame/ui/UIActorMenuBase.cpp
-@@ -137,6 +137,62 @@ void CUIActorMenuBase::InitSlots(CUIXml& uiXml)
+@@ -140,6 +140,62 @@ void CUIActorMenuBase::InitSlots(CUIXml& uiXml)
  	XML_NODE* node = uiXml.NavigateToNode("inventory_slot_wnd", 0);
  	if (!node)
  	{
@@ -235,7 +235,7 @@ index 512718b9de..b5d7ad83dd 100644
  		return;
  	}
  
-@@ -271,31 +327,54 @@ void CUIActorMenuBase::InitBase(CUIXml& uiXml)
+@@ -274,31 +330,54 @@ void CUIActorMenuBase::InitBase(CUIXml& uiXml)
  	m_allowed_drops[iQuickSlot].push_back(iActorBag);
  	m_allowed_drops[iQuickSlot].push_back(iActorTrade);
  
@@ -308,10 +308,10 @@ index 512718b9de..b5d7ad83dd 100644
 +		::Sound->create					(sounds[eItemUse],		"interface\\inv_slot", st_Effect, sg_SourceType);
  	}
 -	uiXml.SetLocalRoot					(stored_root);
- }
  
- CUICellItem* CUIActorMenuBase::CurrentItem()
-@@ -379,15 +458,27 @@ bool CUIActorMenuBase::CanUpgradeItem( PIItem item )
+ 	InitDropAmountWnd();
+ }
+@@ -384,15 +463,27 @@ bool CUIActorMenuBase::CanUpgradeItem( PIItem item )
  
  	const char* item_name = item->m_section_id.c_str();
  	const char* partner = GetPartner() ? GetPartner()->CharacterInfo().Profile().c_str() : Actor()->CharacterInfo().Profile().c_str();
@@ -346,7 +346,7 @@ index 512718b9de..b5d7ad83dd 100644
  }
  
  void CUIActorMenuBase::PlaySnd(eActorMenuSndAction a)
-@@ -2597,7 +2688,15 @@ void CUIActorMenuBase::RepairEffect_CurItem()
+@@ -2754,7 +2845,15 @@ void CUIActorMenuBase::RepairEffect_CurItem()
  	{
  		luabind::functor<void> funct;
  		R_ASSERT(ai().script_engine().functor("inventory_upgrades.effect_repair_item", funct));
@@ -364,7 +364,7 @@ index 512718b9de..b5d7ad83dd 100644
  
  	item->SetCondition(1.0f);
 diff --git a/src/xrGame/ui/UICarBodyWnd.cpp b/src/xrGame/ui/UICarBodyWnd.cpp
-index de2166f3fb..7a9580d220 100644
+index d8b1dbcf7..6ef4da290 100644
 --- a/src/xrGame/ui/UICarBodyWnd.cpp
 +++ b/src/xrGame/ui/UICarBodyWnd.cpp
 @@ -11,6 +11,7 @@
@@ -375,7 +375,7 @@ index de2166f3fb..7a9580d220 100644
  #include "../Inventory.h"
  #include "UIInventoryUtilities.h"
  #include "UICellItem.h"
-@@ -202,14 +203,22 @@ void CUICarBodyWnd::InitCarBody(CInventoryOwner* pOur, CInventoryOwner* pOthers)
+@@ -195,14 +196,22 @@ void CUICarBodyWnd::InitCarBody(CInventoryOwner* pOur, CInventoryOwner* pOthers)
  	m_pUIOthersIcon->Show							(true);
  	
  	CBaseMonster *monster = nullptr;
@@ -399,7 +399,7 @@ index de2166f3fb..7a9580d220 100644
  		{
  			m_pUICharacterInfoRight->InitCharacter	(m_pOthersObject);
  		}
-@@ -219,7 +228,7 @@ void CUICarBodyWnd::InitCarBody(CInventoryOwner* pOur, CInventoryOwner* pOthers)
+@@ -212,7 +221,7 @@ void CUICarBodyWnd::InitCarBody(CInventoryOwner* pOur, CInventoryOwner* pOthers)
  	EnableAll										();
  	UpdateLists										();
  
@@ -408,7 +408,7 @@ index de2166f3fb..7a9580d220 100644
  	{
  		CInfoPortionWrapper	*known_info_registry	= new CInfoPortionWrapper();
  		known_info_registry->registry().init		(m_pOthersObject->object_id());
-@@ -283,7 +292,8 @@ void CUICarBodyWnd::Update()
+@@ -276,7 +285,8 @@ void CUICarBodyWnd::Update()
  		(m_pOthersObject&&m_pOthersObject->inventory().ModifyFrame()==Device.dwFrame))
  		InventoryUtilities::UpdateWeight(*m_pUIOurBagWnd);
  	
@@ -419,7 +419,7 @@ index de2166f3fb..7a9580d220 100644
  		HideDialog();
  	}
 diff --git a/src/xrGame/ui/UICarPanel.cpp b/src/xrGame/ui/UICarPanel.cpp
-index dce6680587..e14a78c822 100644
+index dce668058..e14a78c82 100644
 --- a/src/xrGame/ui/UICarPanel.cpp
 +++ b/src/xrGame/ui/UICarPanel.cpp
 @@ -9,65 +9,81 @@ constexpr const char* POINTER_ARROW_TEX = "ui\\hud_map_arrow";
@@ -575,7 +575,7 @@ index dce6680587..e14a78c822 100644
  }
 \ No newline at end of file
 diff --git a/src/xrGame/ui/UIEventsWnd.cpp b/src/xrGame/ui/UIEventsWnd.cpp
-index 0ed3d69ec7..22bee76c7a 100644
+index 0ed3d69ec..22bee76c7 100644
 --- a/src/xrGame/ui/UIEventsWnd.cpp
 +++ b/src/xrGame/ui/UIEventsWnd.cpp
 @@ -218,6 +218,8 @@ void CUIEventsWnd::ReloadList(bool bClearOnly)
@@ -596,7 +596,7 @@ index 0ed3d69ec7..22bee76c7a 100644
  				);
  }
 diff --git a/src/xrGame/ui/UIEventsWnd.h b/src/xrGame/ui/UIEventsWnd.h
-index db80deed42..2027fe7f97 100644
+index db80deed4..2027fe7f9 100644
 --- a/src/xrGame/ui/UIEventsWnd.h
 +++ b/src/xrGame/ui/UIEventsWnd.h
 @@ -22,6 +22,7 @@ class CUIEventsWnd	:public CUIWindow, public CUIWndCallback{
@@ -608,10 +608,10 @@ index db80deed42..2027fe7f97 100644
  	enum EEventWndFlags{
  						flNeedReload	=(1<<0),
 diff --git a/src/xrGame/ui/UIGameCustom.cpp b/src/xrGame/ui/UIGameCustom.cpp
-index 7ece790866..b515155530 100644
+index f890a7fba..f7103d0f2 100644
 --- a/src/xrGame/ui/UIGameCustom.cpp
 +++ b/src/xrGame/ui/UIGameCustom.cpp
-@@ -194,6 +194,11 @@ void CUIGameCustom::RemoveCustomMessage		(const char* id)
+@@ -196,6 +196,11 @@ void CUIGameCustom::RemoveCustomMessage		(const char* id)
  	GameCaptions()->removeCustomMessage(id);
  }
  
@@ -624,10 +624,10 @@ index 7ece790866..b515155530 100644
  {
  	xrCriticalSectionGuard guard(ui_lock);
 diff --git a/src/xrGame/ui/UIGameCustom.h b/src/xrGame/ui/UIGameCustom.h
-index b9492fcda1..7dc03f570d 100644
+index e8b5d5a02..7c1ac1e60 100644
 --- a/src/xrGame/ui/UIGameCustom.h
 +++ b/src/xrGame/ui/UIGameCustom.h
-@@ -204,6 +204,7 @@ public:
+@@ -205,6 +205,7 @@ public:
  			void		CustomMessageOut		(const char* id, const char* msg, u32 color);
  			void		RemoveCustomMessage		(const char* id);
  
@@ -636,7 +636,7 @@ index b9492fcda1..7dc03f570d 100644
  	SDrawStaticStruct*	AddHudMessage			(const char* text, const char* text2 = nullptr, const char* id = nullptr, bool trnslate_second_text = false, float time = 3.f, bool bSingleInstance = true);
  	SDrawStaticStruct*	GetCustomStatic			(const char* id);
 diff --git a/src/xrGame/ui/UIGameSP.cpp b/src/xrGame/ui/UIGameSP.cpp
-index 8e56964f86..1b39026d67 100644
+index 8e56964f8..1b39026d6 100644
 --- a/src/xrGame/ui/UIGameSP.cpp
 +++ b/src/xrGame/ui/UIGameSP.cpp
 @@ -19,6 +19,8 @@
@@ -658,10 +658,10 @@ index 8e56964f86..1b39026d67 100644
  			if (actor->HudAnimator()->BackpackAnimator() != nullptr)
  			{
 diff --git a/src/xrGame/ui/UIHudStatesWnd.cpp b/src/xrGame/ui/UIHudStatesWnd.cpp
-index 656351553c..7d780584d6 100644
+index fd3c34f51..8674c507e 100644
 --- a/src/xrGame/ui/UIHudStatesWnd.cpp
 +++ b/src/xrGame/ui/UIHudStatesWnd.cpp
-@@ -1565,6 +1565,27 @@ void CUIHudStatesWnd::SetAmmoIcon(const shared_str& sect_name)
+@@ -1521,6 +1521,27 @@ void CUIHudStatesWnd::SetAmmoIcon(const shared_str& sect_name)
  
      m_ui_weapon_icon->SetShader(InventoryUtilities::GetEquipmentIconsShader(icons_struct.icons_texture));
  
@@ -690,7 +690,7 @@ index 656351553c..7d780584d6 100644
      float w = texture_rect.width() * EngineExternal().GetWeaponIconScaling();
  
 diff --git a/src/xrGame/ui/UIInvUpgradeInfo.cpp b/src/xrGame/ui/UIInvUpgradeInfo.cpp
-index f455ac5a6d..0ad6a35c14 100644
+index ce9deca7d..fb01aad55 100644
 --- a/src/xrGame/ui/UIInvUpgradeInfo.cpp
 +++ b/src/xrGame/ui/UIInvUpgradeInfo.cpp
 @@ -43,7 +43,9 @@ void UIInvUpgradeInfo::init_from_xml(const char* xml_name)
@@ -704,7 +704,7 @@ index f455ac5a6d..0ad6a35c14 100644
  	m_name = UIHelper::CreateStatic(ui_xml, "info_name", this);
  
  	if (ui_xml.NavigateToNode("info_cost"))
-@@ -263,7 +265,8 @@ bool UIInvUpgradeInfo::init_upgrade(Upgrade_type* upgr, CInventoryItem* inv_item
+@@ -270,7 +272,8 @@ bool UIInvUpgradeInfo::init_upgrade(Upgrade_type* upgr, CInventoryItem* inv_item
  	Fvector2 new_size;
  	new_size.x = GetWndSize().x;
  	new_size.y = m_properties_wnd->GetWndPos().y + m_properties_wnd->GetWndSize().y + 10.0f;
@@ -715,7 +715,7 @@ index f455ac5a6d..0ad6a35c14 100644
  	SetWndSize(new_size);
  
 diff --git a/src/xrGame/ui/UIInventoryUpgradeWnd.cpp b/src/xrGame/ui/UIInventoryUpgradeWnd.cpp
-index 797c5f5a84..93ee38bd32 100644
+index ce8d85dd2..a812044f7 100644
 --- a/src/xrGame/ui/UIInventoryUpgradeWnd.cpp
 +++ b/src/xrGame/ui/UIInventoryUpgradeWnd.cpp
 @@ -32,6 +32,7 @@
@@ -778,7 +778,7 @@ index 797c5f5a84..93ee38bd32 100644
  		}
  
  		InventoryIconParams icons_struct = GetInventoryIconParams(m_inv_item->m_section_id.c_str());
-@@ -183,15 +213,37 @@ void CUIInventoryUpgradeWnd::InitInventory(CUICellItem* cellItem, bool can_upgra
+@@ -184,15 +214,37 @@ void CUIInventoryUpgradeWnd::InitInventory(CUICellItem* cellItem, bool can_upgra
  
  		if (is_shader)
  		{
@@ -824,7 +824,7 @@ index 797c5f5a84..93ee38bd32 100644
  				v_r.x *= 0.8f;
  
 diff --git a/src/xrGame/ui/UIInventoryWnd.cpp b/src/xrGame/ui/UIInventoryWnd.cpp
-index 7097b2b842..e1c3ddccf8 100644
+index 5d5a25837..9f8e465e6 100644
 --- a/src/xrGame/ui/UIInventoryWnd.cpp
 +++ b/src/xrGame/ui/UIInventoryWnd.cpp
 @@ -121,7 +121,10 @@ void CUIInventoryWnd::Init()
@@ -839,11 +839,74 @@ index 7097b2b842..e1c3ddccf8 100644
  
  	UIProgressBack.AttachChild	(&UIProgressBarRadiation);
  	xml_init.InitProgressBar (uiXml, "progress_bar_radiation", 0, &UIProgressBarRadiation);
+diff --git a/src/xrGame/ui/UIItemInfo.cpp b/src/xrGame/ui/UIItemInfo.cpp
+index 6f82b57ac..08b52eb47 100644
+--- a/src/xrGame/ui/UIItemInfo.cpp
++++ b/src/xrGame/ui/UIItemInfo.cpp
+@@ -78,6 +78,7 @@ public:
+ CUIItemInfo::CUIItemInfo()
+ {
+ 	UIItemImageSize.set			(0.0f,0.0f);
++	UIItemImagePos.set			(0.0f,0.0f);
+ 	
+ 	UICost						= nullptr;
+ 	UITradeTip					= nullptr;
+@@ -253,7 +254,10 @@ bool CUIItemInfo::InitItemInfo(const char* xml_name)
+ 		UIItemImage->TextureOn		();
+ 
+ 		UIItemImage->TextureOff			();
+-		UIItemImageSize.set				(UIItemImage->GetWidth(),UIItemImage->GetHeight());
++		if (EngineExternal().LostAlphaMode() && UIItemImage->GetAlignment() == waCenter)
++			UIItemImage->SetAlignment(waNone);
++		UIItemImagePos.set				(UIItemImage->GetWndPos());
++		UIItemImageSize.set				(UIItemImage->GetWndSize());
+ 	}
+ 	if ( uiXml.NavigateToNode( "outfit_info", 0 ) )
+ 	{
+@@ -327,7 +331,8 @@ void CUIItemInfo::InitItem(CUICellItem* pCellItem, CInventoryItem* pCompareItem,
+ 	if ( UIName )
+ 	{
+ 		UIName->SetText((pInvItem->IsUsedAdditionalName() || pInvItem->IsUsedPrependName()) ? pInvItem->GetExtendedUnionName().c_str() : pInvItem->NameItem());
+-		UIName->AdjustHeightToText();
++		if (!EngineExternal().LostAlphaMode() || m_complex_desc || m_b_FitToHeight)
++			UIName->AdjustHeightToText();
+ 		pos.y = UIName->GetWndPos().y + UIName->GetHeight() + 4.0f;
+ 	}
+ 	if ( UIWeight )
+@@ -493,6 +498,17 @@ void CUIItemInfo::InitItem(CUICellItem* pCellItem, CInventoryItem* pCompareItem,
+ 
+ 		v_r.x								*= UI().get_current_kx();
+ 
++		if (UIItemImageSize.x > EPS && UIItemImageSize.y > EPS && v_r.x > EPS && v_r.y > EPS)
++		{
++			const float fit = std::min(1.0f, std::min(UIItemImageSize.x / v_r.x, UIItemImageSize.y / v_r.y));
++			v_r.mul(fit);
++			if (UIItemImage->GetAlignment() == waNone)
++			{
++				UIItemImage->SetWndPos(Fvector2().set(
++					UIItemImagePos.x + (UIItemImageSize.x - v_r.x) * 0.5f,
++					UIItemImagePos.y + (UIItemImageSize.y - v_r.y) * 0.5f));
++			}
++		}
+ 
+ 		UIItemImage->GetUIStaticItem().SetSize	(v_r);
+ 		UIItemImage->SetWidth					(v_r.x);
+diff --git a/src/xrGame/ui/UIItemInfo.h b/src/xrGame/ui/UIItemInfo.h
+index 167443aa2..3b7def13e 100644
+--- a/src/xrGame/ui/UIItemInfo.h
++++ b/src/xrGame/ui/UIItemInfo.h
+@@ -88,5 +88,6 @@ public:
+ 	CUIProgressBar*			UIFilterCondProgresBar;
+ 
+ 	Fvector2			UIItemImageSize; 
++	Fvector2			UIItemImagePos;
+ 	CUI3dStatic*		UIItemImage;
+ };
 diff --git a/src/xrGame/ui/UIKeyBinding.cpp b/src/xrGame/ui/UIKeyBinding.cpp
-index 57f95b676e..b5342085ea 100644
+index 014c2fe13..790d5af5b 100644
 --- a/src/xrGame/ui/UIKeyBinding.cpp
 +++ b/src/xrGame/ui/UIKeyBinding.cpp
-@@ -61,6 +61,13 @@ void CUIKeyBinding::FillUpList(CUIXml& xml_doc_ui, const char* path_ui)
+@@ -57,6 +57,13 @@ void CUIKeyBinding::FillUpList(CUIXml& xml_doc_ui, const char* path_ui)
  
  		for (int j = 0; j<commandsCount; ++j)
  		{
@@ -857,7 +920,7 @@ index 57f95b676e..b5342085ea 100644
  			// first field of list item
  			shared_str command_id			= xml_doc.ReadAttrib("command",j,"id");
  
-@@ -68,16 +75,6 @@ void CUIKeyBinding::FillUpList(CUIXml& xml_doc_ui, const char* path_ui)
+@@ -64,16 +71,6 @@ void CUIKeyBinding::FillUpList(CUIXml& xml_doc_ui, const char* path_ui)
  			CUIXmlInit::InitStatic			(xml_doc_ui, xr_strconcat(buf,path_ui,":scroll_view:item_key"),	0, pItem);
  			pItem->TextItemControl()->SetTextST				(command_id.c_str());
  			m_scroll_wnd->AddWindow			(pItem, true);
@@ -875,7 +938,7 @@ index 57f95b676e..b5342085ea 100644
  			float item_width				= m_header[1].GetWidth() - 3.0f - 2.0f * ColumnPadding;
  			float item_pos					= m_header[1].GetWndPos().x + ColumnPadding;
 diff --git a/src/xrGame/ui/UIMainIngameWnd.cpp b/src/xrGame/ui/UIMainIngameWnd.cpp
-index d8e764c67d..a3ef9d07aa 100644
+index 86cb37c36..2e0ebd2bc 100644
 --- a/src/xrGame/ui/UIMainIngameWnd.cpp
 +++ b/src/xrGame/ui/UIMainIngameWnd.cpp
 @@ -49,6 +49,7 @@
@@ -894,7 +957,7 @@ index d8e764c67d..a3ef9d07aa 100644
  }
  
  void CUIMainIngameWnd::Init()
-@@ -447,6 +449,19 @@ void CUIMainIngameWnd::Init()
+@@ -448,6 +450,19 @@ void CUIMainIngameWnd::Init()
  	AttachChild(m_ui_hud_states);
  	m_ui_hud_states->InitFromXml(uiXml, "hud_states");
  
@@ -914,7 +977,7 @@ index d8e764c67d..a3ef9d07aa 100644
  	if (uiXml.NavigateToNode("static_pda_online") && IsGameTypeSingleCompatible())
  	{
  		UIPdaOnline = new CUIStatic();
-@@ -782,6 +797,12 @@ void CUIMainIngameWnd::Draw()
+@@ -815,6 +830,12 @@ void CUIMainIngameWnd::Draw()
  	UIMotionIcon->SetNoise((s16)(0xffff&iFloor(pActor->m_snd_noise*100)));
  	UIMotionIcon->Draw();
  
@@ -927,7 +990,7 @@ index d8e764c67d..a3ef9d07aa 100644
  	DrawNavigationHud();
  
  	bool tmp = UIMotionIcon->IsShown();
-@@ -833,7 +854,16 @@ void CUIMainIngameWnd::Update()
+@@ -870,7 +891,16 @@ void CUIMainIngameWnd::Update()
  		UpdateBoosterIndicators(pActor->conditions().GetCurBoosterInfluences());
  	}
  
@@ -944,10 +1007,10 @@ index d8e764c67d..a3ef9d07aa 100644
  
  	if (m_pMPChatWnd)
  	{
-@@ -855,10 +885,18 @@ void CUIMainIngameWnd::Update()
- 	UpdatePickUpItem			();
+@@ -893,10 +923,18 @@ void CUIMainIngameWnd::Update()
  
  	TickQuickSlotsPanelFade();
+ 	TickQuickSlotsFx();
 +
 +	if (!m_laClockInitialized && (m_ui_static_time || m_ui_static_date))
 +	{
@@ -963,7 +1026,7 @@ index d8e764c67d..a3ef9d07aa 100644
  	game_PlayerState* lookat_player = Game().local_player;
  	if (Level().IsDemoPlayStarted())
  	{
-@@ -882,7 +920,11 @@ void CUIMainIngameWnd::Update()
+@@ -920,7 +958,11 @@ void CUIMainIngameWnd::Update()
  	};
  
  	bool b_God = ( ( IsGameTypeSingle() && psActorFlags.test(AF_GOD_MODE) ) || ( !lookat_player ) )? true : lookat_player->testFlag(GAME_PLAYER_FLAG_INVINCIBLE);
@@ -976,7 +1039,7 @@ index d8e764c67d..a3ef9d07aa 100644
  	{
  		SetWarningIconColor( ewiInvincible, 0xffffffff );
  	}
-@@ -930,7 +972,7 @@ void CUIMainIngameWnd::Update()
+@@ -968,7 +1010,7 @@ void CUIMainIngameWnd::Update()
  		}
  	}
  
@@ -985,7 +1048,7 @@ index d8e764c67d..a3ef9d07aa 100644
  		return;
  
  	EWarningIcons i = ewiWeaponJammed;
-@@ -1009,6 +1051,189 @@ void CUIMainIngameWnd::Update()
+@@ -1047,6 +1089,189 @@ void CUIMainIngameWnd::Update()
  	}
  }//update
  
@@ -1175,7 +1238,7 @@ index d8e764c67d..a3ef9d07aa 100644
  
  void CUIMainIngameWnd::RenderQuickInfos()
  {
-@@ -1275,9 +1500,18 @@ void CUIMainIngameWnd::InitFlashingIcons(CUIXml* node)
+@@ -1313,9 +1538,18 @@ void CUIMainIngameWnd::InitFlashingIcons(CUIXml* node)
  
  		if		(iconType == "pda")		type = efiPdaTask;
  		else if (iconType == "mail")	type = efiMail;
@@ -1197,10 +1260,10 @@ index d8e764c67d..a3ef9d07aa 100644
  		CUIStatic* &val	= m_FlashingIcons[type];
  		val			= pIcon;
 diff --git a/src/xrGame/ui/UIMainIngameWnd.h b/src/xrGame/ui/UIMainIngameWnd.h
-index 79f6ad1f05..8d12f48521 100644
+index 99a1a5347..fb945e992 100644
 --- a/src/xrGame/ui/UIMainIngameWnd.h
 +++ b/src/xrGame/ui/UIMainIngameWnd.h
-@@ -78,6 +78,8 @@ public:
+@@ -79,6 +79,8 @@ public:
  
  	//иконка, показывающая количество активных PDA
  	CUIStatic*			UIPdaOnline;
@@ -1209,7 +1272,7 @@ index 79f6ad1f05..8d12f48521 100644
  
  	CUIHudStatesWnd* m_ui_hud_states;
  
-@@ -154,6 +156,33 @@ protected:
+@@ -157,6 +159,33 @@ protected:
  	bool				useLegacyIndicators;
  	CUINavigationHudController* m_navigationHud = nullptr;
  
@@ -1244,7 +1307,7 @@ index 79f6ad1f05..8d12f48521 100644
  	bool				EnsureCompassBar();
  	bool				IsCompassBarInitialized() const;
 diff --git a/src/xrGame/ui/UIMap.cpp b/src/xrGame/ui/UIMap.cpp
-index c74175446f..1872ffcde1 100644
+index e3e549e26..61114e535 100644
 --- a/src/xrGame/ui/UIMap.cpp
 +++ b/src/xrGame/ui/UIMap.cpp
 @@ -23,6 +23,12 @@ CUICustomMap::CUICustomMap ()
@@ -1261,7 +1324,7 @@ index c74175446f..1872ffcde1 100644
  	if (name == g_pGameLevel->name())
  	{
 diff --git a/src/xrGame/ui/UIOutfitInfo.cpp b/src/xrGame/ui/UIOutfitInfo.cpp
-index d585da6e0f..317a1cf012 100644
+index d585da6e0..317a1cf01 100644
 --- a/src/xrGame/ui/UIOutfitInfo.cpp
 +++ b/src/xrGame/ui/UIOutfitInfo.cpp
 @@ -105,7 +105,9 @@ CUIOutfitImmunity::InitResult CUIOutfitImmunity::InitPlain(CUIXml& xml, const ch
@@ -1275,7 +1338,7 @@ index d585da6e0f..317a1cf012 100644
  
  	m_legacy_mode = true;
 diff --git a/src/xrGame/ui/UIPdaSpot.cpp b/src/xrGame/ui/UIPdaSpot.cpp
-index 1fd65bb917..aac430e6e8 100644
+index b6af78b6b..8ff7a58be 100644
 --- a/src/xrGame/ui/UIPdaSpot.cpp
 +++ b/src/xrGame/ui/UIPdaSpot.cpp
 @@ -73,7 +73,8 @@ void CUIPdaSpot::InitControls()
@@ -1289,22 +1352,796 @@ index 1fd65bb917..aac430e6e8 100644
  	AddCallback(m_btn_cancel, BUTTON_CLICKED, CUIWndCallback::void_function(this, &CUIPdaSpot::OnExit));
  }
 diff --git a/src/xrGame/ui/UIRadialMenuWeapon.cpp b/src/xrGame/ui/UIRadialMenuWeapon.cpp
-index eb7b6a91c7..81529478a0 100644
+index 5f08a0d60..9b308858b 100644
 --- a/src/xrGame/ui/UIRadialMenuWeapon.cpp
 +++ b/src/xrGame/ui/UIRadialMenuWeapon.cpp
-@@ -318,8 +318,9 @@ void CUIRadialMenuWeapon::UpdateGamepadLegend()
- 	{
- 		PIItem item_from_slot = owner->inventory().ItemFromSlot(NVG_SLOT);
- 		CNVG* oNVG = item_from_slot != nullptr ? smart_cast<CNVG*>(item_from_slot) : nullptr;
-+		const bool has_legacy_nvg = owner->GetNightVisionEffector() && owner->GetNightVisionEffector()->HasLegacySlotNV();
- 
+@@ -1,392 +1,393 @@
+-#include "StdAfx.h"
+-#include "UIRadialMenuWeapon.h"
+-
+-#include "../Actor.h"
+-#include "../Inventory.h"
+-#include "../../xrUI/xrUIXmlParser.h"
+-#include "../../xrUI/UIXmlInit.h"
+-#include "../CustomDevice.h"
+-#include "../player_hud.h"
+-#include "../../xrEngine/xr_input.h"
+-#include "../../xrUI/Widgets/UI3dStatic.h"
+-#include "UIInventoryUtilities.h"
+-#include "../../xrUI/Widgets/UIGamepadLegend.h"
+-#include "../CustomOutfit.h"
+-#include "../ActorHelmet.h"
+-#include "../WeaponMagazined.h"
+-#include "../Grenade.h"
+-#include "../WeaponMagazinedWGrenade.h"
+-
+-#define RADIAL_MENU_XML "radial_menu.xml"
+-
+-CUIRadialMenuWeapon::CUIRadialMenuWeapon()
+-{
+-	Init();
+-}
+-CUIRadialMenuWeapon::~CUIRadialMenuWeapon()
+-{
+-}
+-
+-void CUIRadialMenuWeapon::Init()
+-{
+-	CUIXml					uiXml;
+-	if (uiXml.Load(CONFIG_PATH, UI_PATH, RADIAL_MENU_XML))
+-	{
+-		inherited::Init(&uiXml);
+-	}
+-}
+-
+-bool CUIRadialMenuWeapon::OnGamepadKeyAction(int key, EUIMessages gamepad_action)
+-{
+-	if (inherited::OnGamepadKeyAction(key, gamepad_action)) 
+-		return true;
+-
+-	if (gamepad_action == WINDOW_KEY_PRESSED)
+-	{
+-		CActor* owner = g_pGameLevel->CurrentViewEntity()->cast_actor();
+-		switch (get_binded_action(key, agUIRadialWeapon))
+-		{
+-			case kNIGHT_VISION:
+-			{
+-				owner->SwitchNightVision();
+-				return true;
+-			}
+-			case kWPN_NEXT:
+-			{
+-				owner->inventory().Action(kWPN_NEXT, CMD_START);
+-				return true;
+-			}
+-			case kWPN_FIREMODE_NEXT:
+-			{
+-				owner->inventory().Action(kWPN_FIREMODE_NEXT, CMD_START);
+-				PlaySnd(eSndFireMode);
+-				return true;
+-			}
+-			case kWPN_FUNC:
+-			{
+-				owner->inventory().Action(kWPN_FUNC, CMD_START);
+-				PlaySnd(eSndGrenadeMode);
+-				return true;
+-			}
+-			case kLASER:
+-			{
+-				owner->inventory().Action(kLASER, CMD_START);
+-				return true;
+-			}
+-			case kTACTICALTORCH:
+-			{
+-				owner->inventory().Action(kTACTICALTORCH, CMD_START);
+-				return true;
+-			}
+-			case kDROP:
+-			{
+-				owner->g_PerformDrop();
+-				return true;
+-			}
+-		}
+-	}
+-
+-	return false;
+-}
+-
+-void CUIRadialMenuWeapon::TryActivateSelectedSector()
+-{
+-	CActor* owner = g_pGameLevel->CurrentViewEntity()->cast_actor();
+-	CInventory& inventory = owner->inventory();
+-
+-	if (selected_index == -1)
+-		return;
+-
+-	u16 slotId = GetSlotIdInSector(selected_index);
+-
+-	PlaySnd(eSndSelect);
+-
+-	if (slotId == DEVICE_SLOT)
+-	{
+-		PIItem det_active = inventory.ItemFromSlot(slotId);
+-		if (det_active)
+-		{
+-			if (CCustomDevice* det = det_active->cast_custom_device())
+-				det->switch_device();
+-		}
+-	}
+-	else if (slotId != NO_ACTIVE_SLOT)
+-	{
+-		PIItem item = inventory.ItemFromSlot(slotId);
+-
+-		// Dont switch if weapon are blocked
+-		if (item && !inventory.IsSlotBlocked(item) && inventory.ActiveItem() != item)
+-			inventory.ActiveWeapon(slotId);
+-	}
+-	else
+-	{
+-		// HANDS
+-
+-		// turn off device (detector/flashlight)
+-		PIItem det_active = inventory.ItemFromSlot(DEVICE_SLOT);
+-		if (det_active)
+-		{
+-			CCustomDevice* det = det_active->cast_custom_device();
+-			if (det && det->GetState() == CCustomDevice::eIdle)
+-				det->switch_device();
+-		}
+-
+-		inventory.Activate(NO_ACTIVE_SLOT);
+-	}
+-}
+-
+-u16 CUIRadialMenuWeapon::GetSlotIdInSector(u16 sector_index)
+-{
+-	if (sector_index >= 0 && sector_index < sectors_count)
+-		return slotList[sector_index].slot;
+-
+-	return NO_ACTIVE_SLOT;
+-}
+-
+-CInventoryItem* CUIRadialMenuWeapon::GetInventorySlotFromSector(CInventory& inventory, u32 sector_index)
+-{
+-	CInventoryItem* item = inventory.ItemFromSlot(GetSlotIdInSector(sector_index));
+-	return item;
+-}
+-
+-void	CUIRadialMenuWeapon::Draw()
+-{
+-	CActor* owner = g_pGameLevel->CurrentViewEntity()->cast_actor();
+-
+-	if (owner)
+-	{
+-		inherited::Draw();
+-		for (RadialMenuItem itm : slotList)
+-		{
+-			CInventoryItem* item = GetSelectedItem(itm);
+-			itm.background->Draw();
+-			if (item)
+-			{
+-				Irect grect = item->GetInvGridRect();
+-				if (grect.y2 > 0 && grect.x2 > 0)
+-				{
+-					itm.icon->TextureOn();
+-					itm.icon->SetShader(InventoryUtilities::GetEquipmentIconsShader(item->IconsTexture.c_str()));
+-
+-					float scaleIcon = item->ScaleIcon;
+-					Frect texture_rect = {};
+-					texture_rect.lt.set(grect.x1 * INV_GRID_WIDTH(scaleIcon), grect.y1 * INV_GRID_HEIGHT(scaleIcon));
+-					texture_rect.rb.set(grect.x2 * INV_GRID_WIDTH(scaleIcon), grect.y2 * INV_GRID_HEIGHT(scaleIcon));
+-					texture_rect.rb.add(texture_rect.lt);
+-					itm.icon->SetTextureRect(texture_rect);
+-
+-					shared_str sect_name = item->object().cNameSect();
+-					InventoryUtilities::InventoryIconParams icons_struct = InventoryUtilities::GetInventoryIconParams(sect_name.c_str());
+-					if (item->Use3DIcon())
+-					{
+-						itm.icon->SetIconVisual(item->GetIconVisualName());
+-						itm.icon->SetXYZ(icons_struct._3d_static_rotate);
+-						itm.icon->SetScaleFactor(icons_struct._3d_static_scale);
++#include "StdAfx.h"
++#include "UIRadialMenuWeapon.h"
++
++#include "../Actor.h"
++#include "../Inventory.h"
++#include "../../xrUI/xrUIXmlParser.h"
++#include "../../xrUI/UIXmlInit.h"
++#include "../CustomDevice.h"
++#include "../player_hud.h"
++#include "../../xrEngine/xr_input.h"
++#include "../../xrUI/Widgets/UI3dStatic.h"
++#include "UIInventoryUtilities.h"
++#include "../../xrUI/Widgets/UIGamepadLegend.h"
++#include "../CustomOutfit.h"
++#include "../ActorHelmet.h"
++#include "../WeaponMagazined.h"
++#include "../Grenade.h"
++#include "../WeaponMagazinedWGrenade.h"
++
++#define RADIAL_MENU_XML "radial_menu.xml"
++
++CUIRadialMenuWeapon::CUIRadialMenuWeapon()
++{
++	Init();
++}
++CUIRadialMenuWeapon::~CUIRadialMenuWeapon()
++{
++}
++
++void CUIRadialMenuWeapon::Init()
++{
++	CUIXml					uiXml;
++	if (uiXml.Load(CONFIG_PATH, UI_PATH, RADIAL_MENU_XML))
++	{
++		inherited::Init(&uiXml);
++	}
++}
++
++bool CUIRadialMenuWeapon::OnGamepadKeyAction(int key, EUIMessages gamepad_action)
++{
++	if (inherited::OnGamepadKeyAction(key, gamepad_action)) 
++		return true;
++
++	if (gamepad_action == WINDOW_KEY_PRESSED)
++	{
++		CActor* owner = g_pGameLevel->CurrentViewEntity()->cast_actor();
++		switch (get_binded_action(key, agUIRadialWeapon))
++		{
++			case kNIGHT_VISION:
++			{
++				owner->SwitchNightVision();
++				return true;
++			}
++			case kWPN_NEXT:
++			{
++				owner->inventory().Action(kWPN_NEXT, CMD_START);
++				return true;
++			}
++			case kWPN_FIREMODE_NEXT:
++			{
++				owner->inventory().Action(kWPN_FIREMODE_NEXT, CMD_START);
++				PlaySnd(eSndFireMode);
++				return true;
++			}
++			case kWPN_FUNC:
++			{
++				owner->inventory().Action(kWPN_FUNC, CMD_START);
++				PlaySnd(eSndGrenadeMode);
++				return true;
++			}
++			case kLASER:
++			{
++				owner->inventory().Action(kLASER, CMD_START);
++				return true;
++			}
++			case kTACTICALTORCH:
++			{
++				owner->inventory().Action(kTACTICALTORCH, CMD_START);
++				return true;
++			}
++			case kDROP:
++			{
++				owner->g_PerformDrop();
++				return true;
++			}
++		}
++	}
++
++	return false;
++}
++
++void CUIRadialMenuWeapon::TryActivateSelectedSector()
++{
++	CActor* owner = g_pGameLevel->CurrentViewEntity()->cast_actor();
++	CInventory& inventory = owner->inventory();
++
++	if (selected_index == -1)
++		return;
++
++	u16 slotId = GetSlotIdInSector(selected_index);
++
++	PlaySnd(eSndSelect);
++
++	if (slotId == DEVICE_SLOT)
++	{
++		PIItem det_active = inventory.ItemFromSlot(slotId);
++		if (det_active)
++		{
++			if (CCustomDevice* det = det_active->cast_custom_device())
++				det->switch_device();
++		}
++	}
++	else if (slotId != NO_ACTIVE_SLOT)
++	{
++		PIItem item = inventory.ItemFromSlot(slotId);
++
++		// Dont switch if weapon are blocked
++		if (item && !inventory.IsSlotBlocked(item) && inventory.ActiveItem() != item)
++			inventory.ActiveWeapon(slotId);
++	}
++	else
++	{
++		// HANDS
++
++		// turn off device (detector/flashlight)
++		PIItem det_active = inventory.ItemFromSlot(DEVICE_SLOT);
++		if (det_active)
++		{
++			CCustomDevice* det = det_active->cast_custom_device();
++			if (det && det->GetState() == CCustomDevice::eIdle)
++				det->switch_device();
++		}
++
++		inventory.Activate(NO_ACTIVE_SLOT);
++	}
++}
++
++u16 CUIRadialMenuWeapon::GetSlotIdInSector(u16 sector_index)
++{
++	if (sector_index >= 0 && sector_index < sectors_count)
++		return slotList[sector_index].slot;
++
++	return NO_ACTIVE_SLOT;
++}
++
++CInventoryItem* CUIRadialMenuWeapon::GetInventorySlotFromSector(CInventory& inventory, u32 sector_index)
++{
++	CInventoryItem* item = inventory.ItemFromSlot(GetSlotIdInSector(sector_index));
++	return item;
++}
++
++void	CUIRadialMenuWeapon::Draw()
++{
++	CActor* owner = g_pGameLevel->CurrentViewEntity()->cast_actor();
++
++	if (owner)
++	{
++		inherited::Draw();
++		for (RadialMenuItem itm : slotList)
++		{
++			CInventoryItem* item = GetSelectedItem(itm);
++			itm.background->Draw();
++			if (item)
++			{
++				Irect grect = item->GetInvGridRect();
++				if (grect.y2 > 0 && grect.x2 > 0)
++				{
++					itm.icon->TextureOn();
++					itm.icon->SetShader(InventoryUtilities::GetEquipmentIconsShader(item->IconsTexture.c_str()));
++
++					float scaleIcon = item->ScaleIcon;
++					Frect texture_rect = {};
++					texture_rect.lt.set(grect.x1 * INV_GRID_WIDTH(scaleIcon), grect.y1 * INV_GRID_HEIGHT(scaleIcon));
++					texture_rect.rb.set(grect.x2 * INV_GRID_WIDTH(scaleIcon), grect.y2 * INV_GRID_HEIGHT(scaleIcon));
++					texture_rect.rb.add(texture_rect.lt);
++					itm.icon->SetTextureRect(texture_rect);
++
++					shared_str sect_name = item->object().cNameSect();
++					InventoryUtilities::InventoryIconParams icons_struct = InventoryUtilities::GetInventoryIconParams(sect_name.c_str());
++					if (item->Use3DIcon())
++					{
++						itm.icon->SetIconVisual(item->GetIconVisualName());
++						itm.icon->SetXYZ(icons_struct._3d_static_rotate);
++						itm.icon->SetScaleFactor(icons_struct._3d_static_scale);
+ 						itm.icon->SetIconOffset(icons_struct.IconOffset);
+-						InventoryUtilities::CopyItemIconBones(*itm.icon, *item);
+-					}
+-					else
+-					{
+-						itm.icon->SetVisual(nullptr);
+-					}
+-
+-					Fvector2 v_r = {grect.x2 * itm.defaultSize.x, grect.y2 * itm.defaultSize.y};
+-					v_r.x *= UI().get_current_kx();
+-
+-					if (grect.x2 < 5 && grect.y2 == 1)
+-					{
+-						v_r.mul(2.f);
+-					}
+-
+-					itm.icon->GetUIStaticItem().SetSize(v_r);
+-					itm.icon->SetWidth(v_r.x);
+-					itm.icon->SetHeight(v_r.y);
+-
+-					CInventory& inventory = owner->inventory();
+-					if (!inventory.IsSlotBlocked(item) || itm.slot == DEVICE_SLOT)
+-					{
+-						itm.icon->SetTextureColor(clrSlotIcon);
+-					}
+-					else
+-					{
+-						itm.icon->SetTextureColor(clrSlotIconBlocked);
+-					}
+-
+-				}
+-			}
+-			else
+-			{
+-				if (!itm.alwaysShowIcon)
+-				{
+-					itm.icon->TextureOff();
+-				}
+-				itm.icon->SetVisual(nullptr);
+-				itm.icon->SetWidth(itm.defaultSize.x * UI().get_current_kx());
+-				itm.icon->SetHeight(itm.defaultSize.y);
+-			}
+-			itm.icon->Draw();
+-		}
+-	}
+-}
+-
+-CInventoryItem* CUIRadialMenuWeapon::GetSelectedItem(RadialMenuItem itm)
+-{
+-	CActor* owner = g_pGameLevel->CurrentViewEntity()->cast_actor();
+-	CInventory& inventory = owner->inventory();
+-	u16 activeSlot = inventory.GetActiveSlot();
+-	CInventoryItem* item = nullptr;
+-	CCustomDevice* dev = nullptr;
+-	if (inventory.ItemFromSlot(DEVICE_SLOT))
+-	{
+-		dev = inventory.ItemFromSlot(DEVICE_SLOT)->cast_custom_device();
+-	}
+-
+-	u32 slotId = itm.slot;
+-	shared_str backTexture = textureDefault;
+-	bool isSelected = slotList[selected_index].slot == itm.slot;
+-	const auto chooseBackground = [&]()
+-	{
+-		if (isSelected)
+-		{
+-			return textureFocusedSelected;
+-		}
+-		else
+-		{
+-			return textureFocused;
+-		}
+-	};
+-
+-	if (slotId == NO_ACTIVE_SLOT) // Empty hands
+-	{
+-		if (activeSlot == NO_ACTIVE_SLOT && (!dev || !dev->IsWorking()))
+-		{
+-			backTexture = chooseBackground();
+-		}
+-	}
+-	else
+-	{
+-		item = inventory.ItemFromSlot(slotId);
+-		if (item)
+-		{
+-			if (slotId == DEVICE_SLOT)
+-			{
+-				if (dev->IsWorking())
+-				{
+-					backTexture = chooseBackground();
+-				}
+-			}
+-			else if (slotId == activeSlot)
+-			{
+-				backTexture = chooseBackground();
+-			}
+-		}
+-	}
+-	bool isBlocked = false;
+-	if (slotId != NO_ACTIVE_SLOT)
+-	{
+-		CInventoryItem* iitem = inventory.ItemFromSlot(slotId);
+-		isBlocked = iitem && inventory.IsSlotBlocked(iitem);
+-	}
+-	if (backTexture == textureDefault && isSelected && !isBlocked)
+-	{
+-		backTexture = textureSelected;
+-	}
+-	itm.background->InitTexture(backTexture.c_str());
+-	return item;
+-}
+-
+-void CUIRadialMenuWeapon::Update()
+-{
+-	inherited::Update();
+-	UpdateGamepadLegend();
+-}
+-
+-void CUIRadialMenuWeapon::UpdateGamepadLegend() 
+-{
+-	CActor* owner = g_pGameLevel->CurrentViewEntity()->cast_actor();
+-
+-	CUIWindow* dropWeapon = m_pGamepadLegend->FindChild("rmw_drop_weapon");
+-	if (dropWeapon)
+-	{
+-		u16 slot = owner->inventory().GetActiveSlot();
+-		dropWeapon->Show(slot == NO_ACTIVE_SLOT ? false : !owner->inventory().SlotIsPersistent(slot));
+-	}
+-
+-	CUIWindow* nightVision = m_pGamepadLegend->FindChild("rmw_night_vision");
+-	if (nightVision)
+-	{
+-		PIItem item_from_slot = owner->inventory().ItemFromSlot(NVG_SLOT);
+-		CNVG* oNVG = item_from_slot != nullptr ? smart_cast<CNVG*>(item_from_slot) : nullptr;
+-
 -		bool has_nvg = owner->GetOutfit() && owner->GetOutfit()->GetNV_Sect().size() > 0 || owner->GetHelmet() && owner->GetHelmet()->GetNV_Sect().size() > 0 || oNVG;
+-
+-		nightVision->Show(has_nvg);
+-	}
+-
+-	CUIWindow* wpnFunc = m_pGamepadLegend->FindChild("rmw_wpn_func");
+-	if (wpnFunc)
+-	{
+-		CWeaponMagazinedWGrenade* wpn = owner->inventory().ActiveItem() ? owner->inventory().ActiveItem()->cast_weapon_magazined_w_grenade() : nullptr;
+-		wpnFunc->Show(wpn && wpn->IsGrenadeLauncherAttached());
+-	}
+-
+-	CUIWindow* fireMode = m_pGamepadLegend->FindChild("rmw_fire_mode");
+-	if (fireMode)
+-	{
+-		CWeaponMagazined* wpn = owner->inventory().ActiveItem() ? owner->inventory().ActiveItem()->cast_weapon_magazined() : nullptr;
+-		fireMode->Show(wpn && wpn->HasFireModes());
+-	}
+-
+-	CUIWindow* ammoNext = m_pGamepadLegend->FindChild("rmw_ammo_next");
+-	if (ammoNext)
+-	{
+-		CInventoryItem* itm = owner->inventory().ActiveItem();
+-		CGrenade* grenade = itm ? itm->cast_grenade() : nullptr;
+-		CWeaponMagazined* wpn = itm ? itm->cast_weapon_magazined() : nullptr;
+-		bool updateShow = true;
+-		if (wpn)
+-		{
+-			ammoNext->Show(wpn->getAmmoTypes().size() > 1);
+-			if (ammoNext->ui_cast_static())
+-			{
+-				ammoNext->ui_cast_static()->SetTextST("ui_rmw_ammo_next");
+-			}
+-			updateShow = false;
+-		}
+-		else if (grenade)
+-		{
+-			for (PIItem item : owner->inventory().m_ruck)
+-			{
+-				CGrenade* pGrenade = item->cast_grenade();
+-				if (pGrenade && xr_strcmp(pGrenade->cNameSect(), grenade->cNameSect()))
+-				{
+-					ammoNext->Show(true);
+-					if (ammoNext->ui_cast_static())
+-					{
+-						ammoNext->ui_cast_static()->SetTextST("ui_rmw_grenade_next");
+-					}
+-					updateShow = false;
+-					break;
+-				}
+-			}
+-		}
+-		if (updateShow)
+-		{
+-			ammoNext->Show(false);
+-		}
+-	}
+-
+-	CUIWindow* wpnLaser = m_pGamepadLegend->FindChild("rmw_wpn_laser");
+-	if (wpnLaser)
+-	{
+-		CWeaponMagazined* wpn = owner->inventory().ActiveItem() ? owner->inventory().ActiveItem()->cast_weapon_magazined() : nullptr;
+-		wpnLaser->Show(wpn && wpn->GetLightLaser());
+-	}
+-
+-	CUIWindow* wpnTorch = m_pGamepadLegend->FindChild("rmw_wpn_torch");
+-	if (wpnTorch)
+-	{
+-		CWeaponMagazined* wpn = owner->inventory().ActiveItem() ? owner->inventory().ActiveItem()->cast_weapon_magazined() : nullptr;
+-		wpnTorch->Show(wpn && wpn->GetHudLight());
+-	}
+-}
++						InventoryUtilities::CopyItemIconBones(*itm.icon, *item);
++					}
++					else
++					{
++						itm.icon->SetVisual(nullptr);
++					}
++
++					Fvector2 v_r = {grect.x2 * itm.defaultSize.x, grect.y2 * itm.defaultSize.y};
++					v_r.x *= UI().get_current_kx();
++
++					if (grect.x2 < 5 && grect.y2 == 1)
++					{
++						v_r.mul(2.f);
++					}
++
++					itm.icon->GetUIStaticItem().SetSize(v_r);
++					itm.icon->SetWidth(v_r.x);
++					itm.icon->SetHeight(v_r.y);
++
++					CInventory& inventory = owner->inventory();
++					if (!inventory.IsSlotBlocked(item) || itm.slot == DEVICE_SLOT)
++					{
++						itm.icon->SetTextureColor(clrSlotIcon);
++					}
++					else
++					{
++						itm.icon->SetTextureColor(clrSlotIconBlocked);
++					}
++
++				}
++			}
++			else
++			{
++				if (!itm.alwaysShowIcon)
++				{
++					itm.icon->TextureOff();
++				}
++				itm.icon->SetVisual(nullptr);
++				itm.icon->SetWidth(itm.defaultSize.x * UI().get_current_kx());
++				itm.icon->SetHeight(itm.defaultSize.y);
++			}
++			itm.icon->Draw();
++		}
++	}
++}
++
++CInventoryItem* CUIRadialMenuWeapon::GetSelectedItem(RadialMenuItem itm)
++{
++	CActor* owner = g_pGameLevel->CurrentViewEntity()->cast_actor();
++	CInventory& inventory = owner->inventory();
++	u16 activeSlot = inventory.GetActiveSlot();
++	CInventoryItem* item = nullptr;
++	CCustomDevice* dev = nullptr;
++	if (inventory.ItemFromSlot(DEVICE_SLOT))
++	{
++		dev = inventory.ItemFromSlot(DEVICE_SLOT)->cast_custom_device();
++	}
++
++	u32 slotId = itm.slot;
++	shared_str backTexture = textureDefault;
++	bool isSelected = slotList[selected_index].slot == itm.slot;
++	const auto chooseBackground = [&]()
++	{
++		if (isSelected)
++		{
++			return textureFocusedSelected;
++		}
++		else
++		{
++			return textureFocused;
++		}
++	};
++
++	if (slotId == NO_ACTIVE_SLOT) // Empty hands
++	{
++		if (activeSlot == NO_ACTIVE_SLOT && (!dev || !dev->IsWorking()))
++		{
++			backTexture = chooseBackground();
++		}
++	}
++	else
++	{
++		item = inventory.ItemFromSlot(slotId);
++		if (item)
++		{
++			if (slotId == DEVICE_SLOT)
++			{
++				if (dev->IsWorking())
++				{
++					backTexture = chooseBackground();
++				}
++			}
++			else if (slotId == activeSlot)
++			{
++				backTexture = chooseBackground();
++			}
++		}
++	}
++	bool isBlocked = false;
++	if (slotId != NO_ACTIVE_SLOT)
++	{
++		CInventoryItem* iitem = inventory.ItemFromSlot(slotId);
++		isBlocked = iitem && inventory.IsSlotBlocked(iitem);
++	}
++	if (backTexture == textureDefault && isSelected && !isBlocked)
++	{
++		backTexture = textureSelected;
++	}
++	itm.background->InitTexture(backTexture.c_str());
++	return item;
++}
++
++void CUIRadialMenuWeapon::Update()
++{
++	inherited::Update();
++	UpdateGamepadLegend();
++}
++
++void CUIRadialMenuWeapon::UpdateGamepadLegend() 
++{
++	CActor* owner = g_pGameLevel->CurrentViewEntity()->cast_actor();
++
++	CUIWindow* dropWeapon = m_pGamepadLegend->FindChild("rmw_drop_weapon");
++	if (dropWeapon)
++	{
++		u16 slot = owner->inventory().GetActiveSlot();
++		dropWeapon->Show(slot == NO_ACTIVE_SLOT ? false : !owner->inventory().SlotIsPersistent(slot));
++	}
++
++	CUIWindow* nightVision = m_pGamepadLegend->FindChild("rmw_night_vision");
++	if (nightVision)
++	{
++		PIItem item_from_slot = owner->inventory().ItemFromSlot(NVG_SLOT);
++		CNVG* oNVG = item_from_slot != nullptr ? smart_cast<CNVG*>(item_from_slot) : nullptr;
++		const bool has_legacy_nvg = owner->GetNightVisionEffector() && owner->GetNightVisionEffector()->HasLegacySlotNV();
++
 +		bool has_nvg = (owner->GetOutfit() && owner->GetOutfit()->GetNV_Sect().size() > 0) || (owner->GetHelmet() && owner->GetHelmet()->GetNV_Sect().size() > 0) || oNVG || has_legacy_nvg;
- 
- 		nightVision->Show(has_nvg);
- 	}
++
++		nightVision->Show(has_nvg);
++	}
++
++	CUIWindow* wpnFunc = m_pGamepadLegend->FindChild("rmw_wpn_func");
++	if (wpnFunc)
++	{
++		CWeaponMagazinedWGrenade* wpn = owner->inventory().ActiveItem() ? owner->inventory().ActiveItem()->cast_weapon_magazined_w_grenade() : nullptr;
++		wpnFunc->Show(wpn && wpn->IsGrenadeLauncherAttached());
++	}
++
++	CUIWindow* fireMode = m_pGamepadLegend->FindChild("rmw_fire_mode");
++	if (fireMode)
++	{
++		CWeaponMagazined* wpn = owner->inventory().ActiveItem() ? owner->inventory().ActiveItem()->cast_weapon_magazined() : nullptr;
++		fireMode->Show(wpn && wpn->HasFireModes());
++	}
++
++	CUIWindow* ammoNext = m_pGamepadLegend->FindChild("rmw_ammo_next");
++	if (ammoNext)
++	{
++		CInventoryItem* itm = owner->inventory().ActiveItem();
++		CGrenade* grenade = itm ? itm->cast_grenade() : nullptr;
++		CWeaponMagazined* wpn = itm ? itm->cast_weapon_magazined() : nullptr;
++		bool updateShow = true;
++		if (wpn)
++		{
++			ammoNext->Show(wpn->getAmmoTypes().size() > 1);
++			if (ammoNext->ui_cast_static())
++			{
++				ammoNext->ui_cast_static()->SetTextST("ui_rmw_ammo_next");
++			}
++			updateShow = false;
++		}
++		else if (grenade)
++		{
++			for (PIItem item : owner->inventory().m_ruck)
++			{
++				CGrenade* pGrenade = item->cast_grenade();
++				if (pGrenade && xr_strcmp(pGrenade->cNameSect(), grenade->cNameSect()))
++				{
++					ammoNext->Show(true);
++					if (ammoNext->ui_cast_static())
++					{
++						ammoNext->ui_cast_static()->SetTextST("ui_rmw_grenade_next");
++					}
++					updateShow = false;
++					break;
++				}
++			}
++		}
++		if (updateShow)
++		{
++			ammoNext->Show(false);
++		}
++	}
++
++	CUIWindow* wpnLaser = m_pGamepadLegend->FindChild("rmw_wpn_laser");
++	if (wpnLaser)
++	{
++		CWeaponMagazined* wpn = owner->inventory().ActiveItem() ? owner->inventory().ActiveItem()->cast_weapon_magazined() : nullptr;
++		wpnLaser->Show(wpn && wpn->GetLightLaser());
++	}
++
++	CUIWindow* wpnTorch = m_pGamepadLegend->FindChild("rmw_wpn_torch");
++	if (wpnTorch)
++	{
++		CWeaponMagazined* wpn = owner->inventory().ActiveItem() ? owner->inventory().ActiveItem()->cast_weapon_magazined() : nullptr;
++		wpnTorch->Show(wpn && wpn->GetHudLight());
++	}
++}
 diff --git a/src/xrGame/ui/UIScriptWnd_script.cpp b/src/xrGame/ui/UIScriptWnd_script.cpp
-index 04b8e3b5bd..d660e124f9 100644
+index 04b8e3b5b..d660e124f 100644
 --- a/src/xrGame/ui/UIScriptWnd_script.cpp
 +++ b/src/xrGame/ui/UIScriptWnd_script.cpp
 @@ -15,6 +15,7 @@
@@ -1330,8 +2167,25 @@ index 04b8e3b5bd..d660e124f9 100644
 +		.def("GetRadioButton",	(CUIRadioButton* (BaseType::*)(const char*)) &BaseType::GetControl<CUIRadioButton>)
  	;
  }
+diff --git a/src/xrGame/ui/UITalkDialogWnd.cpp b/src/xrGame/ui/UITalkDialogWnd.cpp
+index 953ab3e4f..dcaedb642 100644
+--- a/src/xrGame/ui/UITalkDialogWnd.cpp
++++ b/src/xrGame/ui/UITalkDialogWnd.cpp
+@@ -118,6 +118,12 @@ void CUITalkDialogWnd::InitTalkDialogWnd()
+ 		AttachChild(UIOurPhrasesFrame);
+ 		CUIXmlInit::InitFrameLine(*m_uiXml, "frame_line_window", 1, UIOurPhrasesFrame);
+ 		questionsParent = UIOurPhrasesFrame;
++
++		if (EngineExternal().LostAlphaMode())
++		{
++			UIDialogFrame->SetStretchTexture(true);
++			UIOurPhrasesFrame->SetStretchTexture(true);
++		}
+ 	}
+ 
+ 	//Ответы
 diff --git a/src/xrGame/ui/UITaskItem.cpp b/src/xrGame/ui/UITaskItem.cpp
-index 3689a85d7c..148ab3d771 100644
+index 3689a85d7..148ab3d77 100644
 --- a/src/xrGame/ui/UITaskItem.cpp
 +++ b/src/xrGame/ui/UITaskItem.cpp
 @@ -221,6 +221,7 @@ void CUITaskSubItem::Init			()
@@ -1354,7 +2208,7 @@ index 3689a85d7c..148ab3d771 100644
  		NODEFAULT;
  	};
 diff --git a/src/xrGame/ui/UITaskItem.h b/src/xrGame/ui/UITaskItem.h
-index cef0a8c1ec..c672be0ca2 100644
+index cef0a8c1e..c672be0ca 100644
 --- a/src/xrGame/ui/UITaskItem.h
 +++ b/src/xrGame/ui/UITaskItem.h
 @@ -64,6 +64,7 @@ class CUITaskSubItem :public CUITaskItemLegacy
@@ -1365,11 +2219,24 @@ index cef0a8c1ec..c672be0ca2 100644
  	u32				m_selected_color;
  protected:
  	CUIStatic*		m_ActiveObjectiveStatic;
+diff --git a/src/xrGame/ui/UITradeWnd.cpp b/src/xrGame/ui/UITradeWnd.cpp
+index bfd2e2be8..59f766d1a 100644
+--- a/src/xrGame/ui/UITradeWnd.cpp
++++ b/src/xrGame/ui/UITradeWnd.cpp
+@@ -374,7 +374,7 @@ void CUITradeWnd::SetCurrentItem(CUICellItem* itm)
+ 
+ 	bool bBuying				= (owner==&UIOurBagList) || (owner==&UIOurTradeList);
+ 
+-	m_ItemInfo->InitItem	(CurrentItem(), nullptr, itm ? m_pOthersTrade->GetItemPrice(CurrentIItem(), bBuying) : u32(-1));
++	m_ItemInfo->InitItem	(CurrentItem(), nullptr, itm ? m_pOthersTrade->GetItemPrice(CurrentIItem(), bBuying) : u32(-1), nullptr, true);
+ 	TryHidePropertiesBox();
+ }
+ 
 diff --git a/src/xrGame/ui/ui_export_script.cpp b/src/xrGame/ui/ui_export_script.cpp
-index a5fb385810..a09f443145 100644
+index dd494b504..9d31b7796 100644
 --- a/src/xrGame/ui/ui_export_script.cpp
 +++ b/src/xrGame/ui/ui_export_script.cpp
-@@ -104,6 +104,7 @@ void UIRegistrator::script_register(lua_State *L)
+@@ -106,6 +106,7 @@ void UIRegistrator::script_register(lua_State *L)
  			.def("GetProgress",		&Patch_Dawnload_Progress::GetProgress),
  
  		class_<CMainMenu>("CMainMenu")
@@ -1377,8 +2244,21 @@ index a5fb385810..a09f443145 100644
  			.def("GetPatchProgress",		&CMainMenu::GetPatchProgress)
  			.def("CancelDownload",			&CMainMenu::CancelDownload)
  			.def("ValidateCDKey",			&CMainMenu::ValidateCDKey)
+diff --git a/src/xrGame/ui/uiinventorywnd2.cpp b/src/xrGame/ui/uiinventorywnd2.cpp
+index 0cbc0c9df..ed8387df2 100644
+--- a/src/xrGame/ui/uiinventorywnd2.cpp
++++ b/src/xrGame/ui/uiinventorywnd2.cpp
+@@ -20,7 +20,7 @@
+ void CUIInventoryWnd::SetCurrentItem(CUICellItem* itm)
+ {
+ 	m_pCurrentCellItem				= itm;
+-	m_ItemInfo->InitItem			(CurrentItem(), nullptr, CurrentIItem() ? CurrentIItem()->Cost() : u32(-1));
++	m_ItemInfo->InitItem			(CurrentItem(), nullptr, CurrentIItem() ? CurrentIItem()->Cost() : u32(-1), nullptr, true);
+ 	TryHidePropertiesBox();
+ }
+ 
 diff --git a/src/xrUI/UITextureMaster.cpp b/src/xrUI/UITextureMaster.cpp
-index 09dca3d76a..378ab7b567 100644
+index c3bc3de9b..3fef7401d 100644
 --- a/src/xrUI/UITextureMaster.cpp
 +++ b/src/xrUI/UITextureMaster.cpp
 @@ -32,30 +32,55 @@ void CUITextureMaster::FreeCachedShaders()
@@ -1454,7 +2334,7 @@ index 09dca3d76a..378ab7b567 100644
  }
  void CUITextureMaster::ParseShTexInfo(const char* xml_file)
  {
-@@ -108,7 +133,10 @@ bool CUITextureMaster::InitTexture(const shared_str& texture_name, const shared_
+@@ -117,7 +142,10 @@ bool CUITextureMaster::InitTexture(const shared_str& texture_name, const shared_
  	}
  	// Step 2 - if texture is not in XML, try to load existing file
  	string_path tmp;
@@ -1466,7 +2346,7 @@ index 09dca3d76a..378ab7b567 100644
  	if (texExist || warn_about_missing_tex)
  	{
  		out_shader = CreateTextureShader(texture_name, shader_name);
-@@ -133,7 +161,10 @@ bool CUITextureMaster::InitTexture(const shared_str& texture_name, CUIStaticItem
+@@ -142,7 +170,10 @@ bool CUITextureMaster::InitTexture(const shared_str& texture_name, CUIStaticItem
  	}
  	// Step 2 - if texture is not in XML, try to load existing file
  	string_path tmp;
@@ -1479,10 +2359,45 @@ index 09dca3d76a..378ab7b567 100644
  	{
  		tc->SetShader(CreateTextureShader(texture_name, shader_name));
 diff --git a/src/xrUI/UIXmlInit.cpp b/src/xrUI/UIXmlInit.cpp
-index 04bbae563b..aa790e2045 100644
+index d15672913..591ec8292 100644
 --- a/src/xrUI/UIXmlInit.cpp
 +++ b/src/xrUI/UIXmlInit.cpp
-@@ -1211,7 +1211,14 @@ bool CUIXmlInit::InitFrameLine(CUIXml& xml_doc, const char* path, int index, CUI
+@@ -651,6 +651,7 @@ bool CUIXmlInit::InitProgressBar(CUIXml& xml_doc, const char* path,
+ 	pWnd->SetRange			(min, max);
+ 	pWnd->SetProgressPos	(ppos);
+ 	pWnd->m_inertion		= xml_doc.ReadAttribFlt(path, index, "inertion", 0.0f);
++	const bool parentStretch = xml_doc.ReadAttribInt(path, index, "stretch", 0) != 0;
+ 	// progress
+ 	xr_strconcat(buf,path,":progress");
+ 
+@@ -658,6 +659,8 @@ bool CUIXmlInit::InitProgressBar(CUIXml& xml_doc, const char* path,
+ 		return false;
+ 
+ 	InitStatic								(xml_doc, buf, index, &pWnd->m_UIProgressItem);
++	if (parentStretch && xml_doc.ReadAttrib(buf, index, "stretch", nullptr) == nullptr)
++		pWnd->m_UIProgressItem.SetStretchTexture(true);
+ 	
+ 	pWnd->m_UIProgressItem.SetWndSize		(pWnd->GetWndSize());
+ 	
+@@ -667,6 +670,8 @@ bool CUIXmlInit::InitProgressBar(CUIXml& xml_doc, const char* path,
+ 	if (xml_doc.NavigateToNode(buf, index))
+ 	{
+ 		InitStatic							(xml_doc, buf, index, &pWnd->m_UIBackgroundItem);
++		if (parentStretch && xml_doc.ReadAttrib(buf, index, "stretch", nullptr) == nullptr)
++			pWnd->m_UIBackgroundItem.SetStretchTexture(true);
+ 		pWnd->m_bBackgroundPresent			= true;
+ 		pWnd->m_UIBackgroundItem.SetWndSize(pWnd->GetWndSize());
+ 	}
+@@ -1184,7 +1189,7 @@ bool CUIXmlInit::InitFrameLine(CUIXml& xml_doc, const char* path, int index, CUI
+ 	bool stretch_flag = xml_doc.ReadAttribInt(path, index, "stretch");
+ 	if (stretch_flag)
+ 	{
+-		//.	pWnd->SetStretchTexture( stretch_flag );
++		pWnd->SetStretchTexture(stretch_flag);
+ 	}
+ 
+ 	Fvector2 pos, size;
+@@ -1212,7 +1217,14 @@ bool CUIXmlInit::InitFrameLine(CUIXml& xml_doc, const char* path, int index, CUI
  	InitWindow		(xml_doc, path, index, pWnd);
  
  	xr_strconcat(buf, path, ":title");
@@ -1498,7 +2413,7 @@ index 04bbae563b..aa790e2045 100644
  
  	return pWnd->InitFrameLineWnd(*base_name, pos, size, !vertical, fatal);
  }
-@@ -1653,6 +1660,10 @@ bool CUIXmlInit::InitListBox(CUIXml& xml_doc, const char* path, int index, CUILi
+@@ -1671,6 +1683,10 @@ bool CUIXmlInit::InitListBox(CUIXml& xml_doc, const char* path, int index, CUILi
  {
  	InitScrollView(xml_doc, path, index, pWnd);
  
@@ -1510,7 +2425,7 @@ index 04bbae563b..aa790e2045 100644
  	u32				t_color;
  	CGameFont*		pFnt;
 diff --git a/src/xrUI/Widgets/UI3tButton.cpp b/src/xrUI/Widgets/UI3tButton.cpp
-index f316f9ef79..8015eb58f7 100644
+index f316f9ef7..8015eb58f 100644
 --- a/src/xrUI/Widgets/UI3tButton.cpp
 +++ b/src/xrUI/Widgets/UI3tButton.cpp
 @@ -1,5 +1,6 @@
@@ -1534,7 +2449,7 @@ index f316f9ef79..8015eb58f7 100644
  	xr_strcpy				(tex_disabled,   tex_name);
  	xr_strcat				(tex_disabled,   "_d");
 diff --git a/src/xrUI/Widgets/UIButton_script.cpp b/src/xrUI/Widgets/UIButton_script.cpp
-index ceba689dbc..52e75f2325 100644
+index ceba689db..52e75f232 100644
 --- a/src/xrUI/Widgets/UIButton_script.cpp
 +++ b/src/xrUI/Widgets/UIButton_script.cpp
 @@ -38,12 +38,16 @@ void CheckButton_Toggle(CUICheckButton* btn)
@@ -1600,7 +2515,7 @@ index ceba689dbc..52e75f2325 100644
  		.def("SetCheck",				&CUICheckButton::SetCheck)
  		.def("SetDependControl",		&CUICheckButton::SetDependControl)
 diff --git a/src/xrUI/Widgets/UICheckButton.cpp b/src/xrUI/Widgets/UICheckButton.cpp
-index 5746cead22..2ad51b6dbb 100644
+index 5746cead2..2ad51b6db 100644
 --- a/src/xrUI/Widgets/UICheckButton.cpp
 +++ b/src/xrUI/Widgets/UICheckButton.cpp
 @@ -30,6 +30,17 @@ void CUICheckButton::Update()
@@ -1622,7 +2537,7 @@ index 5746cead22..2ad51b6dbb 100644
  void CUICheckButton::SetCurrentOptValue()
  {
 diff --git a/src/xrUI/Widgets/UICheckButton.h b/src/xrUI/Widgets/UICheckButton.h
-index 4a4c87ab8b..5c8d386015 100644
+index 4a4c87ab8..5c8d38601 100644
 --- a/src/xrUI/Widgets/UICheckButton.h
 +++ b/src/xrUI/Widgets/UICheckButton.h
 @@ -16,6 +16,7 @@ public:
@@ -1634,7 +2549,7 @@ index 4a4c87ab8b..5c8d386015 100644
  	// CUIOptionsItem
  	virtual void	SetCurrentOptValue	();	// opt->current
 diff --git a/src/xrUI/Widgets/UIComboBox.cpp b/src/xrUI/Widgets/UIComboBox.cpp
-index b8936a6816..e75bda9bda 100644
+index b8936a681..e75bda9bd 100644
 --- a/src/xrUI/Widgets/UIComboBox.cpp
 +++ b/src/xrUI/Widgets/UIComboBox.cpp
 @@ -58,7 +58,8 @@ void CUIComboBox::InitComboBox(Fvector2 pos, float width)
@@ -1690,7 +2605,7 @@ index b8936a6816..e75bda9bda 100644
  }
  
 diff --git a/src/xrUI/Widgets/UIEditKeyBind.cpp b/src/xrUI/Widgets/UIEditKeyBind.cpp
-index dcdecb5786..b258b12f09 100644
+index ebb06d6c0..fa8c80293 100644
 --- a/src/xrUI/Widgets/UIEditKeyBind.cpp
 +++ b/src/xrUI/Widgets/UIEditKeyBind.cpp
 @@ -17,6 +17,15 @@ CUIEditKeyBind::CUIEditKeyBind(bool bPrim)
@@ -1796,17 +2711,8 @@ index dcdecb5786..b258b12f09 100644
  		return;
  
  	if( 0 != xr_strcmp(m_keyboard->key_name, message + eq + 1)  )
-@@ -265,7 +301,7 @@ void CUIEditKeyBind::OnMessage(const char* message)
- 		return;// fuck
- 
- 	_action* other_action	= action_name_to_ptr(command);
--	if( is_group_not_conflicted(m_action->key_group,other_action->key_group) )	
-+	if( !other_action || is_group_not_conflicted(m_action->key_group,other_action->key_group) || !is_action_group_matching(m_action->action_group, other_action->action_group) )
- 		return;
- 
- 	m_keyboard = nullptr;
 diff --git a/src/xrUI/Widgets/UIEditKeyBind.h b/src/xrUI/Widgets/UIEditKeyBind.h
-index f0d4fac87c..82535003fe 100644
+index f0d4fac87..82535003f 100644
 --- a/src/xrUI/Widgets/UIEditKeyBind.h
 +++ b/src/xrUI/Widgets/UIEditKeyBind.h
 @@ -19,7 +19,7 @@ class UI_API CUIEditKeyBind :
@@ -1818,8 +2724,182 @@ index f0d4fac87c..82535003fe 100644
  
  	// options item
  	virtual void	AssignProps				(const shared_str& entry, const shared_str& group);
+diff --git a/src/xrUI/Widgets/UIFrameLineWnd.cpp b/src/xrUI/Widgets/UIFrameLineWnd.cpp
+index 5ba5761af..eec6255e1 100644
+--- a/src/xrUI/Widgets/UIFrameLineWnd.cpp
++++ b/src/xrUI/Widgets/UIFrameLineWnd.cpp
+@@ -4,7 +4,8 @@
+ 
+ CUIFrameLineWnd::CUIFrameLineWnd()
+ 	: bHorizontal(true),
+-	  m_bTextureVisible(false)
++	  m_bTextureVisible(false),
++	  m_bStretchTexture(false)
+ {
+ 	m_texture_color				= color_argb(255,255,255,255);
+ 	AttachChild(&UITitleText);
+@@ -134,24 +135,41 @@ void CUIFrameLineWnd::DrawElements()
+ 	UI().ClientToScreenScaled	(rect.lt);
+ 	UI().ClientToScreenScaled	(rect.rb);
+ 	
++	float scale = 1.0f;
++	if (m_bStretchTexture)
++	{
++		Fvector2 s = { 1.0f, 1.0f };
++		UI().ClientToScreenScaled(s);
++		if (bHorizontal && m_tex_rect[flBack].height() > EPS_S)
++			scale = rect.height() / m_tex_rect[flBack].height();
++		else if (s.y > EPS_S)
++			scale = s.y;
++	}
++
+ 	float back_len				= 0.0f;
+ 	u32 prim_count				= 6*2; //first&second 
+ 	if(bHorizontal)
+ 	{
+-		back_len				= rect.width()-m_tex_rect[flFirst].width()-m_tex_rect[flSecond].width();
++		const float first_len	= m_tex_rect[flFirst].width() * scale;
++		const float second_len	= m_tex_rect[flSecond].width() * scale;
++		const float back_unit	= m_tex_rect[flBack].width() * scale;
++		back_len				= rect.width() - first_len - second_len;
+ 		if(back_len<0.0f)
+ 			rect.x2				-= back_len;
+ 
+-		if(back_len>0.0f)
+-			prim_count				+= 6* iCeil(back_len / m_tex_rect[flBack].width());
++		if(back_len>0.0f && back_unit > EPS_S)
++			prim_count				+= 6* iCeil(back_len / back_unit);
+ 	}else
+ 	{
+-		back_len				= rect.height()-m_tex_rect[flFirst].height()-m_tex_rect[flSecond].height();
++		const float first_len	= m_tex_rect[flFirst].height() * scale;
++		const float second_len	= m_tex_rect[flSecond].height() * scale;
++		const float back_unit	= m_tex_rect[flBack].height() * scale;
++		back_len				= rect.height() - first_len - second_len;
+ 		if(back_len<0)
+ 			rect.y2				-= back_len;
+ 
+-		if(back_len>0.0f)
+-			prim_count				+= 6* iCeil(back_len / m_tex_rect[flBack].height());
++		if(back_len>0.0f && back_unit > EPS_S)
++			prim_count				+= 6* iCeil(back_len / back_unit);
+ 	}
+ 
+ 	UIRender->StartPrimitive	(prim_count, IUIRender::ptTriList, UI().m_currentPointType);
+@@ -162,7 +180,7 @@ void CUIFrameLineWnd::DrawElements()
+ 		Fvector2 LTp, RBp;
+ 		int counter				= 0;
+ 
+-		while(inc_pos(rect, counter, i, LTp, RBp, LTt, RBt))
++		while(inc_pos(rect, counter, i, LTp, RBp, LTt, RBt, scale))
+ 		{
+ 			draw_rect				(LTp, RBp, LTt, RBt, m_texture_color, ts);
+ 			++counter;
+@@ -172,8 +190,11 @@ void CUIFrameLineWnd::DrawElements()
+ }
+ 
+ 
+-bool  CUIFrameLineWnd::inc_pos(Frect& rect, int counter, int i, Fvector2& LTp, Fvector2& RBp, Fvector2& LTt, Fvector2& RBt)
++bool  CUIFrameLineWnd::inc_pos(Frect& rect, int counter, int i, Fvector2& LTp, Fvector2& RBp, Fvector2& LTt, Fvector2& RBt, float scale)
+ {
++	const float seg_w = m_tex_rect[i].width() * scale;
++	const float seg_h = m_tex_rect[i].height() * scale;
++
+ 	if(i==flFirst || i==flSecond)
+ 	{
+ 		if(counter!=0)	return false;
+@@ -184,39 +205,42 @@ bool  CUIFrameLineWnd::inc_pos(Frect& rect, int counter, int i, Fvector2& LTp, F
+ 		LTp				= rect.lt; 
+ 
+ 		RBp				= rect.lt; 
+-		RBp.x			+= m_tex_rect[i].width();
+-		RBp.y			+= m_tex_rect[i].height();
++		RBp.x			+= seg_w;
++		RBp.y			+= seg_h;
+ 	}else //i==flBack
+ 	{
+-		if(	(bHorizontal && rect.lt.x + m_tex_rect[flSecond].width()+EPS_L >= rect.rb.x)|| 
+-			(!bHorizontal && rect.lt.y + m_tex_rect[flSecond].height()+EPS_L >= rect.rb.y) )
++		const float second_len = (bHorizontal ? m_tex_rect[flSecond].width() : m_tex_rect[flSecond].height()) * scale;
++		const float back_unit  = (bHorizontal ? m_tex_rect[flBack].width() : m_tex_rect[flBack].height()) * scale;
++
++		if(	(bHorizontal && rect.lt.x + second_len + EPS_L >= rect.rb.x)|| 
++			(!bHorizontal && rect.lt.y + second_len + EPS_L >= rect.rb.y) )
+ 			return false;
+ 
+ 		LTt				= m_tex_rect[i].lt;
+ 		LTp				= rect.lt; 
+ 
+-		bool b_draw_reminder = (bHorizontal) ?	(rect.lt.x+m_tex_rect[flBack].width() > rect.rb.x-m_tex_rect[flSecond].width()) :
+-												(rect.lt.y+m_tex_rect[flBack].height() > rect.rb.y-m_tex_rect[flSecond].height());
++		bool b_draw_reminder = (bHorizontal) ?	(rect.lt.x + back_unit > rect.rb.x - second_len) :
++												(rect.lt.y + back_unit > rect.rb.y - second_len);
+ 		if(b_draw_reminder)
+ 		{ //draw reminder
+-			float rem_len	= (bHorizontal) ?	rect.rb.x-m_tex_rect[flSecond].width()-rect.lt.x : 
+-												rect.rb.y-m_tex_rect[flSecond].height()-rect.lt.y;
++			float rem_len	= (bHorizontal) ?	rect.rb.x - second_len - rect.lt.x : 
++												rect.rb.y - second_len - rect.lt.y;
+ 
+ 			if(bHorizontal)
+ 			{
+ 				RBt.y			= m_tex_rect[i].rb.y;
+-				RBt.x			= m_tex_rect[i].lt.x + rem_len;
++				RBt.x			= m_tex_rect[i].lt.x + (scale > EPS_S ? rem_len / scale : rem_len);
+ 
+ 				RBp				= rect.lt; 
+ 				RBp.x			+= rem_len;
+-				RBp.y			+= m_tex_rect[i].height();
++				RBp.y			+= seg_h;
+ 			}else
+ 			{
+-				RBt.y			= m_tex_rect[i].lt.y + rem_len;
++				RBt.y			= m_tex_rect[i].lt.y + (scale > EPS_S ? rem_len / scale : rem_len);
+ 				RBt.x			= m_tex_rect[i].rb.x;
+ 
+ 				RBp				= rect.lt; 
+-				RBp.x			+= m_tex_rect[i].width();
++				RBp.x			+= seg_w;
+ 				RBp.y			+= rem_len;
+ 			}
+ 		}else
+@@ -224,8 +248,8 @@ bool  CUIFrameLineWnd::inc_pos(Frect& rect, int counter, int i, Fvector2& LTp, F
+ 			RBt				= m_tex_rect[i].rb;
+ 
+ 			RBp				= rect.lt; 
+-			RBp.x			+= m_tex_rect[i].width();
+-			RBp.y			+= m_tex_rect[i].height();
++			RBp.x			+= seg_w;
++			RBp.y			+= seg_h;
+ 		}
+ 	}
+ 
+diff --git a/src/xrUI/Widgets/UIFrameLineWnd.h b/src/xrUI/Widgets/UIFrameLineWnd.h
+index b8363db38..c611c65a3 100644
+--- a/src/xrUI/Widgets/UIFrameLineWnd.h
++++ b/src/xrUI/Widgets/UIFrameLineWnd.h
+@@ -30,6 +30,7 @@ public:
+ 			void SetHorizontal		(bool horiz)					{bHorizontal = horiz;}
+ 
+ 			void SetTextureVisible(bool value) { m_bTextureVisible = value; }
++			void SetStretchTexture(bool stretch) { m_bStretchTexture = stretch; }
+ 			void SetShader(ui_shader sh) { m_shader = sh; }
+ 			void SetTextureRect(Frect rect, RectSegment idx)
+ 			{
+@@ -44,9 +45,10 @@ public:
+ 
+ protected:
+ 	bool			bHorizontal;
+-			bool					inc_pos(Frect& rect, int counter, int i, Fvector2& LTp, Fvector2& RBp, Fvector2& LTt, Fvector2& RBt);
++			bool					inc_pos(Frect& rect, int counter, int i, Fvector2& LTp, Fvector2& RBp, Fvector2& LTt, Fvector2& RBt, float scale);
+ 	u32					m_texture_color;
+ 	bool				m_bTextureVisible;
++	bool				m_bStretchTexture;
+ 	void				DrawElements		();
+ 
+ 	ui_shader			m_shader;
 diff --git a/src/xrUI/Widgets/UIListBox_script.cpp b/src/xrUI/Widgets/UIListBox_script.cpp
-index c24abc4aaa..f46d3a96ae 100644
+index 6c26bd79f..9f5185e58 100644
 --- a/src/xrUI/Widgets/UIListBox_script.cpp
 +++ b/src/xrUI/Widgets/UIListBox_script.cpp
 @@ -14,6 +14,7 @@ using namespace luabind;
@@ -1830,7 +2910,7 @@ index c24abc4aaa..f46d3a96ae 100644
  	CUIListBoxItemWrapper(float h):CUIListBoxItem(h){}
  };
  
-@@ -32,23 +33,35 @@ void CUIListBox::script_register(lua_State *L)
+@@ -42,23 +43,35 @@ void CUIListBox::script_register(lua_State *L)
  
  		class_<CUIListBox, CUIScrollView>("CUIListBox")
  		.def(							constructor<>())
@@ -1869,7 +2949,7 @@ index c24abc4aaa..f46d3a96ae 100644
  		.def(							constructor<float>())
  		.def("GetTextItem",             &CUIListBoxItem::GetTextItem)
  		.def("AddTextField",            &CUIListBoxItem::AddTextField)
-@@ -58,4 +71,11 @@ void CUIListBox::script_register(lua_State *L)
+@@ -70,4 +83,11 @@ void CUIListBox::script_register(lua_State *L)
  		class_<CUIListBoxItemMsgChain, CUIListBoxItem, CUIListBoxItemMsgChainWrapper>("CUIListBoxItemMsgChain")
  		.def(							constructor<float>())
  	];
@@ -1883,7 +2963,7 @@ index c24abc4aaa..f46d3a96ae 100644
  }
 \ No newline at end of file
 diff --git a/src/xrUI/Widgets/UIOptionsManagerScript.cpp b/src/xrUI/Widgets/UIOptionsManagerScript.cpp
-index 5579871cdc..5bea33d027 100644
+index 5579871cd..5bea33d02 100644
 --- a/src/xrUI/Widgets/UIOptionsManagerScript.cpp
 +++ b/src/xrUI/Widgets/UIOptionsManagerScript.cpp
 @@ -39,6 +39,10 @@ bool CUIOptionsManagerScript::NeedVidRestart()
@@ -1908,7 +2988,7 @@ index 5579871cdc..5bea33d027 100644
  		class_<enum_exporter<CUIOptionsItem::ESystemDepends> >("system_depends")
  			.enum_("depends")
 diff --git a/src/xrUI/Widgets/UIOptionsManagerScript.h b/src/xrUI/Widgets/UIOptionsManagerScript.h
-index 0fdc7164ec..87734f7b89 100644
+index 0fdc7164e..87734f7b8 100644
 --- a/src/xrUI/Widgets/UIOptionsManagerScript.h
 +++ b/src/xrUI/Widgets/UIOptionsManagerScript.h
 @@ -13,5 +13,6 @@ public:
@@ -1919,7 +2999,7 @@ index 0fdc7164ec..87734f7b89 100644
  	DECLARE_SCRIPT_REGISTER_FUNCTION
  };
 diff --git a/src/xrUI/Widgets/UIStatic_script.cpp b/src/xrUI/Widgets/UIStatic_script.cpp
-index 30b67ab315..bc53357640 100644
+index 30b67ab31..bc5335764 100644
 --- a/src/xrUI/Widgets/UIStatic_script.cpp
 +++ b/src/xrUI/Widgets/UIStatic_script.cpp
 @@ -53,6 +53,32 @@ void CUIStatic::script_register(lua_State *L)
@@ -1967,7 +3047,7 @@ index 30b67ab315..bc53357640 100644
  
  		.def("SetStretchTexture",	&CUIStatic::SetStretchTexture)
 diff --git a/src/xrUI/Widgets/UITrackBar.cpp b/src/xrUI/Widgets/UITrackBar.cpp
-index e346e7b776..25e5ccaac1 100644
+index e346e7b77..25e5ccaac 100644
 --- a/src/xrUI/Widgets/UITrackBar.cpp
 +++ b/src/xrUI/Widgets/UITrackBar.cpp
 @@ -230,9 +230,12 @@ void CUITrackBar::UpdateText()
@@ -2022,7 +3102,7 @@ index e346e7b776..25e5ccaac1 100644
  	}
  	else
 diff --git a/src/xrUI/Widgets/UIWindow_script.cpp b/src/xrUI/Widgets/UIWindow_script.cpp
-index 6180a608e3..f489312095 100644
+index 99a1e40e5..8e68d74f7 100644
 --- a/src/xrUI/Widgets/UIWindow_script.cpp
 +++ b/src/xrUI/Widgets/UIWindow_script.cpp
 @@ -213,8 +213,8 @@ void CUIWindow::script_register(lua_State *L)
@@ -2088,7 +3168,7 @@ index 6180a608e3..f489312095 100644
  
  		class_<CUIStackPanel, CUIWindow>("CUIStackPanel")
  		.def(							constructor<>())
-@@ -371,6 +400,8 @@ void CUIWindow::script_register(lua_State *L)
+@@ -405,6 +434,8 @@ void CUIWindow::script_register(lua_State *L)
  				value("MESSAGE_BOX_QUIT_WIN_CLICKED",	int(MESSAGE_BOX_QUIT_WIN_CLICKED)),
  
  				value("EDIT_TEXT_COMMIT",				int(EDIT_TEXT_COMMIT)),
@@ -2098,7 +3178,7 @@ index 6180a608e3..f489312095 100644
  				value("MAIN_MENU_RELOADED",				int(MAIN_MENU_RELOADED)),
  	// CUITrackBar
 diff --git a/src/xrUI/ui_base.cpp b/src/xrUI/ui_base.cpp
-index a063efec28..e2106c8a20 100644
+index 8431356c6..98d1b58f3 100644
 --- a/src/xrUI/ui_base.cpp
 +++ b/src/xrUI/ui_base.cpp
 @@ -9,6 +9,7 @@
@@ -2107,9 +3187,9 @@ index a063efec28..e2106c8a20 100644
  UI_API ui_core* m_pUI_core = nullptr;
 +UI_API u32 g_la_hud_type = 3;
  
- UI_API CUICursor& GetUICursor()	
+ namespace
  {
-@@ -585,6 +586,68 @@ shared_str	ui_core::get_xml_name(const char* fn)
+@@ -621,6 +622,68 @@ shared_str	ui_core::ResolveXmlName(const char* fn)
  		Msg("[16-9] get_xml_name for[%s] returns [%s]", fn, str);
  #endif // #ifdef DEBUG
  	}
@@ -2179,10 +3259,10 @@ index a063efec28..e2106c8a20 100644
  }
  
 diff --git a/src/xrUI/ui_base.h b/src/xrUI/ui_base.h
-index b8fd7f00aa..262fcc6342 100644
+index de63d494b..f1d8de361 100644
 --- a/src/xrUI/ui_base.h
 +++ b/src/xrUI/ui_base.h
-@@ -85,4 +85,5 @@ public:
+@@ -87,4 +87,5 @@ public:
  extern UI_API CUICursor&		GetUICursor				();
  extern UI_API ui_core&			UI						();
  

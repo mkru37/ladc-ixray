@@ -5,6 +5,11 @@ Platform = soc
 title = S.T.A.L.K.E.R.: Lost Alpha DC [IX-Ray x64]
 SaveImageSize = 128, 128
 
+[game_difficulty]
+available = gd_novice, gd_stalker, gd_veteran, gd_master
+default = gd_stalker
+allow_change = true
+
 [shaders_options]
 USE_LEGACY_LIGHT = 1
 USE_DIFFUSE_SKY_COLOR = 1
@@ -12,6 +17,7 @@ USE_LEGACY_SKY_TONEMAP = 1
 USE_LA_FILMIC_TONEMAP = 1
 
 [ui]
+DisableAddonManagerButton = false
 DisableCharacterInfo = false
 DisableInventoryGrid = false
 WeaponIconScale = 0.9
@@ -73,6 +79,8 @@ EnableSpawnOnceRandomItemPerEachLoadouts = true
 EnableSpawnOnceRandomitemByRandomLoadout = false
 
 [render]
+ViewportNear = 0.2
+HudViewportNear = 0.2
 DisableLoadScreenTips = true
 UseDynamicSnowMask = false
 FontAtlasSize = 4096

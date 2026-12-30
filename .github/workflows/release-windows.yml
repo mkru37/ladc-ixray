@@ -25,7 +25,7 @@ concurrency:
 
 env:
   IXRAY_REPO: ixray-team/ixray-1.6-stcop
-  IXRAY_BASE_COMMIT: f2e49121954384ee0c57ec878b29fc3b5287b460
+  IXRAY_BASE_COMMIT: dd95d55d3d015b893cafa02ebb8bf738534216e6
   IXRAY_DIR: _work/engine/ixray-1.6-stcop
   BUILD_CONFIG: RelWithDebInfo
 

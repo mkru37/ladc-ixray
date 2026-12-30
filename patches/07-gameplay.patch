@@ -1,8 +1,8 @@
 diff --git a/src/xrGame/Actor.cpp b/src/xrGame/Actor.cpp
-index 5279edb342..68b5080f86 100644
+index 2cf333fbe..7eb1df921 100644
 --- a/src/xrGame/Actor.cpp
 +++ b/src/xrGame/Actor.cpp
-@@ -1081,6 +1081,12 @@ float CActor::CalcHitDamage(SHit* pHDS)
+@@ -1119,6 +1119,12 @@ float CActor::CalcHitDamage(SHit* pHDS)
  			m_fHealthLost = hit_power * actorCondition.m_fHealthHitPart * actorCondition.m_fHitBoneScale;
  			break;
  		case ALife::eHitTypeChemicalBurn:
@@ -15,7 +15,7 @@ index 5279edb342..68b5080f86 100644
  			if (IsShadowOfChernobylBalance)
  			{
  				break;
-@@ -3725,7 +3731,7 @@ bool CActor::can_attach(const CInventoryItem* inventory_item) const
+@@ -3810,7 +3816,7 @@ bool CActor::can_attach(const CInventoryItem* inventory_item) const
  {
  	PIItem inv_item = const_cast<PIItem>(inventory_item);
  	const CAttachableItem* item = inv_item != nullptr ? inv_item->cast_attachable_item() : nullptr;
@@ -25,10 +25,10 @@ index 5279edb342..68b5080f86 100644
  
  	//можно ли присоединять объекты такого типа
 diff --git a/src/xrGame/ActorAnimation.cpp b/src/xrGame/ActorAnimation.cpp
-index 7fcdf81b83..1244360c5f 100644
+index ecde03c3d..a70ce8a4b 100644
 --- a/src/xrGame/ActorAnimation.cpp
 +++ b/src/xrGame/ActorAnimation.cpp
-@@ -290,10 +290,34 @@ SVehicleAnimCollection::SVehicleAnimCollection()
+@@ -345,10 +345,34 @@ SVehicleAnimCollection::SVehicleAnimCollection()
  
  void SVehicleAnimCollection::Create(IKinematicsAnimated* V,u16 num)
  {
@@ -63,7 +63,7 @@ index 7fcdf81b83..1244360c5f 100644
  }
  
  void CActor::steer_Vehicle(float angle)	
-@@ -305,22 +329,37 @@ void CActor::steer_Vehicle(float angle)
+@@ -360,22 +384,37 @@ void CActor::steer_Vehicle(float angle)
  	}
  
  	CCar* car = holder->cast_car();
@@ -106,10 +106,10 @@ index 7fcdf81b83..1244360c5f 100644
  }
  
 diff --git a/src/xrGame/ActorCondition.cpp b/src/xrGame/ActorCondition.cpp
-index 268e5aad7b..9edda76cd4 100644
+index 38b416251..e122adf92 100644
 --- a/src/xrGame/ActorCondition.cpp
 +++ b/src/xrGame/ActorCondition.cpp
-@@ -170,7 +170,7 @@ void CActorCondition::LoadCondition(const char* entity_section)
+@@ -178,7 +178,7 @@ void CActorCondition::LoadCondition(const char* entity_section)
  
  	//////////////////////////////////////////////////////////////////////////////////////////////
  	// Satiety
@@ -118,7 +118,7 @@ index 268e5aad7b..9edda76cd4 100644
  	clamp(Satiety.Critical, 0.0f, 1.0f);
  
  	Satiety.Variability			= pSettings->r_float(section,"satiety_v");
-@@ -1120,13 +1120,13 @@ void CActorCondition::DisableBoostParameters(const SBooster& B)
+@@ -1148,13 +1148,13 @@ void CActorCondition::DisableBoostParameters(const SBooster& B)
  void CActorCondition::UpdateTutorialThresholds()
  {
  	string256						cb_name;
@@ -139,7 +139,7 @@ index 268e5aad7b..9edda76cd4 100644
  
  
  
-@@ -1184,10 +1184,17 @@ void CActorCondition::UpdateTutorialThresholds()
+@@ -1212,10 +1212,17 @@ void CActorCondition::UpdateTutorialThresholds()
  		}
  	}
  	
@@ -162,7 +162,7 @@ index 268e5aad7b..9edda76cd4 100644
  }
  
 diff --git a/src/xrGame/ActorInput.cpp b/src/xrGame/ActorInput.cpp
-index 210eb12c1f..86e9dffe89 100644
+index 8c5c17a27..6e239c623 100644
 --- a/src/xrGame/ActorInput.cpp
 +++ b/src/xrGame/ActorInput.cpp
 @@ -52,6 +52,8 @@
@@ -228,185 +228,31 @@ index 210eb12c1f..86e9dffe89 100644
  	if (!has_nvg)
  	{
 diff --git a/src/xrGame/Actor_Feel.cpp b/src/xrGame/Actor_Feel.cpp
-index 92d2a3dc2d..294bcac353 100644
+index b1e31430d..3640eb8d0 100644
 --- a/src/xrGame/Actor_Feel.cpp
 +++ b/src/xrGame/Actor_Feel.cpp
-@@ -117,32 +117,37 @@ void CActor::PickupModeUpdate()
+@@ -168,7 +168,7 @@ void CActor::PickupModeUpdate(CInventoryItem* DirectItem, const SPickParam& Aim)
  		return;
  	}
  
--	if (g_b_COD_PickUpMode)
-+	if (pPickup->GetPickupTrigger())
+-	if (Item)
++	if (Item && pPickup->GetPickupTrigger())
  	{
--		if (m_pObjectWeLookingAt &&
--			m_pObjectWeLookingAt->cast_inventory_item() &&
--			m_pObjectWeLookingAt->cast_inventory_item()->Useful() &&
--			m_pUsableObject &&
--			!Level().m_feel_deny.is_object_denied(m_pObjectWeLookingAt) &&
--			pPickup->CanPickItem(CamPivot, m_pObjectWeLookingAt))
-+		if (g_b_COD_PickUpMode)
+ 		CGameObject* Object = &Item->object();
+ 		const u16 ItemID = Object->ID();
+@@ -181,6 +181,7 @@ void CActor::PickupModeUpdate(CInventoryItem* DirectItem, const SPickParam& Aim)
+ 		if (Level().Objects.net_Find(ItemID) == Object && !Object->getDestroy() && !Object->H_Parent())
  		{
--			m_pUsableObject->use(this);
--			Game().SendPickUpEvent(ID(), m_pObjectWeLookingAt->ID());
-+			if (m_pObjectWeLookingAt &&
-+				m_pObjectWeLookingAt->cast_inventory_item() &&
-+				m_pObjectWeLookingAt->cast_inventory_item()->Useful() &&
-+				m_pUsableObject &&
-+				!Level().m_feel_deny.is_object_denied(m_pObjectWeLookingAt) &&
-+				pPickup->CanPickItem(CamPivot, m_pObjectWeLookingAt))
-+			{
-+				m_pUsableObject->use(this);
-+				Game().SendPickUpEvent(ID(), m_pObjectWeLookingAt->ID());
-+				pPickup->ConsumePickupTrigger();
-+			}
+ 			Game().SendPickUpEvent(ID(), ItemID);
++			pPickup->ConsumePickupTrigger();
  		}
--	}
--	else
--	{
--		if (m_pObjectWeLookingAt && m_pObjectWeLookingAt->cast_inventory_item() &&
--			m_pObjectWeLookingAt->cast_inventory_item()->Useful() &&
--			m_pObjectWeLookingAt->cast_inventory_item()->CanTake() &&
--			!Level().m_feel_deny.is_object_denied(m_pObjectWeLookingAt) &&
--			pPickup->CanPickItem(CamPivot, m_pObjectWeLookingAt))
-+		else
+ 		else if (MainWindow)
  		{
--			if (m_pUsableObject && !m_pUsableObject->nonscript_usable())
-+			if (m_pObjectWeLookingAt && m_pObjectWeLookingAt->cast_inventory_item() &&
-+				m_pObjectWeLookingAt->cast_inventory_item()->Useful() &&
-+				m_pObjectWeLookingAt->cast_inventory_item()->CanTake() &&
-+				!Level().m_feel_deny.is_object_denied(m_pObjectWeLookingAt) &&
-+				pPickup->CanPickItem(CamPivot, m_pObjectWeLookingAt))
- 			{
--				m_pUsableObject->use(this);
-+				if (m_pUsableObject && !m_pUsableObject->nonscript_usable())
-+				{
-+					m_pUsableObject->use(this);
-+				}
-+				Game().SendPickUpEvent(ID(), m_pObjectWeLookingAt->ID());
-+				pPickup->ConsumePickupTrigger();
- 			}
--			Game().SendPickUpEvent(ID(), m_pObjectWeLookingAt->ID());
- 		}
- 	}
- 
-@@ -166,49 +171,62 @@ void CActor::PickupModeUpdate_COD()
- 		return;
- 	};
- 
--	Fmatrix project, view, transform;
--	view.build_camera_dir(CamPivot, cam_Active()->vDirection, cam_Active()->vNormal);
--	project.build_projection(deg2rad(cam_Active()->f_fov), cam_Active()->f_aspect, Device.fViewportNear, CHUDTarget::PICKUP_DISTANCE);
--	transform.mul(project, view);
--	CFrustum pickup_frustum; pickup_frustum.CreateFromMatrix(transform, FRUSTUM_P_LRTB | FRUSTUM_P_FAR);
--
--	g_SpatialSpace->q_frustum(ISpatialResult, 0, ESPATIAL_TYPE::ITEM, pickup_frustum);
--
--	float maxlen = 1000.0f;
- 	CInventoryItem* pNearestItem = nullptr;
--
--	for (ISpatialShared& spatial : ISpatialResult)
-+	if (m_pObjectWeLookingAt && !m_pObjectWeLookingAt->getDestroy() && m_pObjectWeLookingAt->getVisible() &&
-+		!m_pObjectWeLookingAt->H_Parent() && !m_pObjectWeLookingAt->cast_explosive_rocket())
- 	{
--		ISpatial* spatial_ = spatial.get();
--		CObject* O = spatial_->dcast_CObject();
--		if (O == nullptr || O->getDestroy() || !O->getVisible() || O->H_Parent() || O->cast_explosive_rocket())
-+		CInventoryItem* pLookItem = m_pObjectWeLookingAt->cast_inventory_item();
-+		if (pLookItem && pLookItem->CanTake() && pLookItem->Useful())
- 		{
--			continue;
-+			pNearestItem = pLookItem;
- 		}
-+	}
- 
--		CInventoryItem* pIItem = O->cast_inventory_item();
--		if (!pIItem || !pIItem->CanTake() || !pIItem->Useful())
--		{
--			continue;
--		}
-+	if (pNearestItem == nullptr)
-+	{
-+		Fmatrix project, view, transform;
-+		view.build_camera_dir(CamPivot, cam_Active()->vDirection, cam_Active()->vNormal);
-+		project.build_projection(deg2rad(cam_Active()->f_fov), cam_Active()->f_aspect, Device.fViewportNear, CHUDTarget::PICKUP_DISTANCE);
-+		transform.mul(project, view);
-+		CFrustum pickup_frustum; pickup_frustum.CreateFromMatrix(transform, FRUSTUM_P_LRTB | FRUSTUM_P_FAR);
- 
--		Fvector A, B, tmp;
--		O->Center(A);
-+		g_SpatialSpace->q_frustum(ISpatialResult, 0, ESPATIAL_TYPE::ITEM, pickup_frustum);
- 
--		tmp.sub(A, CamPivot);
--		B.mad(CamPivot, cam_Active()->vDirection, tmp.dotproduct(cam_Active()->vDirection));
-+		float maxlen = 1000.0f;
- 
--		float len = B.distance_to_sqr(A);
--		if (len > 1.0f)
-+		for (ISpatialShared& spatial : ISpatialResult)
- 		{
--			continue;
--		}
-+			ISpatial* spatial_ = spatial.get();
-+			CObject* O = spatial_->dcast_CObject();
-+			if (O == nullptr || O->getDestroy() || !O->getVisible() || O->H_Parent() || O->cast_explosive_rocket())
-+			{
-+				continue;
-+			}
- 
--		if (maxlen > len)
--		{
--			maxlen = len;
--			pNearestItem = pIItem;
--		};
-+			CInventoryItem* pIItem = O->cast_inventory_item();
-+			if (!pIItem || !pIItem->CanTake() || !pIItem->Useful())
-+			{
-+				continue;
-+			}
-+
-+			Fvector A, B, tmp;
-+			O->Center(A);
-+
-+			tmp.sub(A, CamPivot);
-+			B.mad(CamPivot, cam_Active()->vDirection, tmp.dotproduct(cam_Active()->vDirection));
-+
-+			float len = B.distance_to_sqr(A);
-+			if (len > 1.0f)
-+			{
-+				continue;
-+			}
-+
-+			if (maxlen > len)
-+			{
-+				maxlen = len;
-+				pNearestItem = pIItem;
-+			};
-+		}
- 	}
- 
- 	if (pNearestItem != nullptr)
-@@ -232,7 +250,7 @@ void CActor::PickupModeUpdate_COD()
- 		CurrentGameUI()->UIMainIngameWnd->SetPickUpItem(pNearestItem);
- 	}
- 
--	if (pNearestItem && pPickup->GetPickupMode())
-+	if (pNearestItem && pPickup->GetPickupTrigger())
- 	{
- 		CUsableScriptObject* pUsableObject = pNearestItem->object().cast_usable_script_object();
- 		if (pUsableObject != nullptr && m_pUsableObject == nullptr)
-@@ -242,6 +260,7 @@ void CActor::PickupModeUpdate_COD()
- 
- 		//подбирание объекта
- 		Game().SendPickUpEvent(ID(), pNearestItem->object().ID());
-+		pPickup->ConsumePickupTrigger();
- 	}
- };
- 
 diff --git a/src/xrGame/Actor_Network.cpp b/src/xrGame/Actor_Network.cpp
-index 5e4253038d..3b33fe3d54 100644
+index 6516fa452..5b4901b06 100644
 --- a/src/xrGame/Actor_Network.cpp
 +++ b/src/xrGame/Actor_Network.cpp
-@@ -1539,7 +1539,8 @@ void CActor::save(NET_Packet &output_packet)
+@@ -1592,7 +1592,8 @@ void CActor::save(NET_Packet &output_packet)
  		const CCustomOutfit* Outfit = GetOutfit();
  		// A standalone NVG already saves its own power state.
  		if (GetNightVisionEffector()->GetStatus() &&
@@ -417,7 +263,7 @@ index 5e4253038d..3b33fe3d54 100644
  			SaveFlags |= SaveNightVision;
  		}
 diff --git a/src/xrGame/AnomalyZone.cpp b/src/xrGame/AnomalyZone.cpp
-index 7dc8459a32..e39f75ad5b 100644
+index 65146ab18..346396d7b 100644
 --- a/src/xrGame/AnomalyZone.cpp
 +++ b/src/xrGame/AnomalyZone.cpp
 @@ -1,6 +1,7 @@
@@ -460,7 +306,7 @@ index 7dc8459a32..e39f75ad5b 100644
  	float power = (radius<dist) ? 0 : (1.f - m_fAttenuation*(dist/radius)*(dist/radius));
  	return (power<0.0f) ? 0.0f : power;
 diff --git a/src/xrGame/ArmorBase.cpp b/src/xrGame/ArmorBase.cpp
-index c68c24576c..0add9334ff 100644
+index c68c24576..0add9334f 100644
 --- a/src/xrGame/ArmorBase.cpp
 +++ b/src/xrGame/ArmorBase.cpp
 @@ -136,10 +136,15 @@ void CArmorBase::Load(const char* section)
@@ -510,7 +356,7 @@ index c68c24576c..0add9334ff 100644
  		{
  			float one = 0.1f;
 diff --git a/src/xrGame/Artefact.cpp b/src/xrGame/Artefact.cpp
-index 608f7efe07..eef721265a 100644
+index 608f7efe0..eef721265 100644
 --- a/src/xrGame/Artefact.cpp
 +++ b/src/xrGame/Artefact.cpp
 @@ -123,7 +123,13 @@ void CArtefact::Load(const char* section)
@@ -608,7 +454,7 @@ index 608f7efe07..eef721265a 100644
  	{
  		PPlayer->StartParticles(curr, Fvector().set(0.f, 1.f, 0.f), m_parent->ID(), 1000, true);
 diff --git a/src/xrGame/Creature.cpp b/src/xrGame/Creature.cpp
-index 020bef68dd..f31ace840c 100644
+index 4248c9e2b..6a65e6701 100644
 --- a/src/xrGame/Creature.cpp
 +++ b/src/xrGame/Creature.cpp
 @@ -111,9 +111,13 @@ CCreature::~CCreature()
@@ -641,10 +487,10 @@ index 020bef68dd..f31ace840c 100644
  
  bool CCreature::UsedAI_Locations()
 diff --git a/src/xrGame/CustomDetector.cpp b/src/xrGame/CustomDetector.cpp
-index b0f2f660bf..a3197791ed 100644
+index 8159e3c54..2e39a2839 100644
 --- a/src/xrGame/CustomDetector.cpp
 +++ b/src/xrGame/CustomDetector.cpp
-@@ -15,8 +15,10 @@ void CCustomDetector::Load(const char* section)
+@@ -16,8 +16,10 @@ void CCustomDetector::Load(const char* section)
      m_animation_slot = 7;
  	inherited::Load(section);
  
@@ -658,7 +504,7 @@ index b0f2f660bf..a3197791ed 100644
  
  	SpatialComponent->type |= ESPATIAL_TYPE::ANOMALY_DETECTOR;
 diff --git a/src/xrGame/CustomDetectorZones.cpp b/src/xrGame/CustomDetectorZones.cpp
-index fe0fcf3dab..255055c0a1 100644
+index fe0fcf3da..255055c0a 100644
 --- a/src/xrGame/CustomDetectorZones.cpp
 +++ b/src/xrGame/CustomDetectorZones.cpp
 @@ -15,7 +15,7 @@ bool CAfList::feel_touch_contact(CObject* O)
@@ -671,7 +517,7 @@ index fe0fcf3dab..255055c0a1 100644
  			res = false;
  		}
 diff --git a/src/xrGame/CustomDetectorZones.h b/src/xrGame/CustomDetectorZones.h
-index 0f1905b6b0..eb63babc29 100644
+index 0f1905b6b..eb63babc2 100644
 --- a/src/xrGame/CustomDetectorZones.h
 +++ b/src/xrGame/CustomDetectorZones.h
 @@ -31,6 +31,7 @@ protected:
@@ -728,7 +574,7 @@ index 0f1905b6b0..eb63babc29 100644
  };
  
 diff --git a/src/xrGame/CustomOutfit.cpp b/src/xrGame/CustomOutfit.cpp
-index 64b2efa602..5e81e920f6 100644
+index 64b2efa60..5e81e920f 100644
 --- a/src/xrGame/CustomOutfit.cpp
 +++ b/src/xrGame/CustomOutfit.cpp
 @@ -33,7 +33,14 @@ void CCustomOutfit::Load(const char* section)
@@ -748,7 +594,7 @@ index 64b2efa602..5e81e920f6 100644
  	IsExo = READ_IF_EXISTS(pSettings, r_bool, section, "is_exo", false);
  	IsExoProto = READ_IF_EXISTS(pSettings, r_bool, section, "is_exo_proto", false);
 diff --git a/src/xrGame/EffectorBobbing.cpp b/src/xrGame/EffectorBobbing.cpp
-index b0dee67ea6..a136708fd3 100644
+index b0dee67ea..a136708fd 100644
 --- a/src/xrGame/EffectorBobbing.cpp
 +++ b/src/xrGame/EffectorBobbing.cpp
 @@ -96,8 +96,10 @@ bool CEffectorBobbing::ProcessCam(SCamEffectorInfo& info)
@@ -765,7 +611,7 @@ index b0dee67ea6..a136708fd3 100644
          // apply footstep bobbing effect
          Fvector dangle;
 diff --git a/src/xrGame/EffectorNightVision.cpp b/src/xrGame/EffectorNightVision.cpp
-index 77f69ef938..6e7109e4be 100644
+index 31805485d..a8134b3ec 100644
 --- a/src/xrGame/EffectorNightVision.cpp
 +++ b/src/xrGame/EffectorNightVision.cpp
 @@ -27,6 +27,28 @@ void CNightVisionEffector::SwitchNightVision()
@@ -867,20 +713,128 @@ index 77f69ef938..6e7109e4be 100644
  		GameUI.AddCustomStatic("nv_tunnel", true);
  	}
 diff --git a/src/xrGame/EffectorNightVision.h b/src/xrGame/EffectorNightVision.h
-index 7ce57b9bda..1d939e5e7d 100644
+index 7ce57b9bd..4bd6ff707 100644
 --- a/src/xrGame/EffectorNightVision.h
 +++ b/src/xrGame/EffectorNightVision.h
-@@ -32,6 +32,8 @@ public:
- 	void	SwitchNightVision();
- 	void	SwitchNightVision(bool vision_on, bool use_sounds = true);
- 	bool	GetStatus() const { return m_bNightVisionOn; }
+@@ -1,59 +1,61 @@
+-#pragma once
+-
+-#include "HudSound.h"
+-#include "Actor.h"
++#pragma once
++
++#include "HudSound.h"
++#include "Actor.h"
+ #include "PostprocessAnimator.h"
+-
+-class CUIGameCustom;
+-
+-class CNightVisionEffector
+-{
+-	CActor*					m_pActor = nullptr;
+-	HUD_SOUND_COLLECTION	m_sounds;
+-	RStringVec				m_disabled_maps = {};
+-	bool					m_bNightVisionOn = false;
+-	bool ShaderNightVision = false;
+-public:
+-
+-	enum EPlaySounds
+-	{
+-		eStartSound = 0,
+-		eStopSound,
+-		eIdleSound,
+-		eBrokeSound
+-	};
+-
+-			CNightVisionEffector(CActor* actor);
+-			~CNightVisionEffector();
+-	void	Start(const shared_str& sect, bool play_sound, const Fcolor& color);
+-	void	Stop(const float factor, bool play_sound = true);
+-	bool	IsActive();
+-	void	PlaySounds(EPlaySounds which);
+-	void	SwitchNightVision();
+-	void	SwitchNightVision(bool vision_on, bool use_sounds = true);
+-	bool	GetStatus() const { return m_bNightVisionOn; }
++
++class CUIGameCustom;
++
++class CNightVisionEffector
++{
++	CActor*					m_pActor = nullptr;
++	HUD_SOUND_COLLECTION	m_sounds;
++	RStringVec				m_disabled_maps = {};
++	bool					m_bNightVisionOn = false;
++	bool ShaderNightVision = false;
++public:
++
++	enum EPlaySounds
++	{
++		eStartSound = 0,
++		eStopSound,
++		eIdleSound,
++		eBrokeSound
++	};
++
++			CNightVisionEffector(CActor* actor);
++			~CNightVisionEffector();
++	void	Start(const shared_str& sect, bool play_sound, const Fcolor& color);
++	void	Stop(const float factor, bool play_sound = true);
++	bool	IsActive();
++	void	PlaySounds(EPlaySounds which);
++	void	SwitchNightVision();
++	void	SwitchNightVision(bool vision_on, bool use_sounds = true);
++	bool	GetStatus() const { return m_bNightVisionOn; }
 +	shared_str GetLegacySlotNVSection() const;
 +	bool	HasLegacySlotNV() const { return GetLegacySlotNVSection().size() > 0; }
  	void RefreshNightVision();
- 	void UpdateMask(CUIGameCustom& GameUI);
+-	void UpdateMask(CUIGameCustom& GameUI);
+-};
+-
+-struct TWeaponNightVision
+-{
+-private:
+-	bool m_bNightVisionOn = false;
+-	shared_str m_section;
++	void UpdateMask(CUIGameCustom& GameUI);
++};
++
++struct TWeaponNightVision
++{
++private:
++	bool m_bNightVisionOn = false;
++	shared_str m_section;
+ 	xr_unique_ptr<CPostprocessAnimator> ScopeAnimator;
+-
+-public:
+-	void EndComponent();
+-
+-	void Load(const shared_str& sect);
++
++public:
++	void EndComponent();
++
++	void Load(const shared_str& sect);
+ 	void UpdateScopePostprocess(float Factor);
+-	void SwitchNightVision(bool vision_on);
+-	bool IsActive();
+-	bool GetStatus() const { return m_bNightVisionOn; }
+-
+-private:
+-	ECS_COMPONENT(TWeaponNightVision)
+-		ECS_STRING(m_section.c_str(), "NightVision Section")
+-	ECS_END
++	void SwitchNightVision(bool vision_on);
++	bool IsActive();
++	bool GetStatus() const { return m_bNightVisionOn; }
++
++private:
++	ECS_COMPONENT(TWeaponNightVision)
++		ECS_STRING(m_section.c_str(), "NightVision Section")
++	ECS_END
  };
+\ No newline at end of file
 diff --git a/src/xrGame/EffectorZoomInertion.cpp b/src/xrGame/EffectorZoomInertion.cpp
-index fce80b9196..083046af18 100644
+index fce80b919..083046af1 100644
 --- a/src/xrGame/EffectorZoomInertion.cpp
 +++ b/src/xrGame/EffectorZoomInertion.cpp
 @@ -27,12 +27,19 @@ CEffectorZoomInertion::~CEffectorZoomInertion	()
@@ -910,7 +864,7 @@ index fce80b9196..083046af18 100644
  
  void CEffectorZoomInertion::Load		()
 diff --git a/src/xrGame/Entity.cpp b/src/xrGame/Entity.cpp
-index aef059fde4..5f412c3276 100644
+index aef059fde..5f412c327 100644
 --- a/src/xrGame/Entity.cpp
 +++ b/src/xrGame/Entity.cpp
 @@ -255,16 +255,21 @@ void CEntity::KillEntity(u16 whoID, bool bypass_actor_check /*AVO: added for act
@@ -940,7 +894,7 @@ index aef059fde4..5f412c3276 100644
  
  	if (whoID != ID()) {
 diff --git a/src/xrGame/EntityCondition.cpp b/src/xrGame/EntityCondition.cpp
-index 2782e891bb..5a0c6e2280 100644
+index e1d0b3ec6..4d38a88ca 100644
 --- a/src/xrGame/EntityCondition.cpp
 +++ b/src/xrGame/EntityCondition.cpp
 @@ -622,6 +622,14 @@ CWound* CEntityCondition::ConditionHit(SHit* pHDS)
@@ -959,10 +913,10 @@ index 2782e891bb..5a0c6e2280 100644
  		{
  			hit_power *= GetHitImmunity(pHDS->hit_type);
 diff --git a/src/xrGame/GameObject.cpp b/src/xrGame/GameObject.cpp
-index 26012e5aab..105735cf5d 100644
+index c85612d70..f5bd986a8 100644
 --- a/src/xrGame/GameObject.cpp
 +++ b/src/xrGame/GameObject.cpp
-@@ -280,7 +280,14 @@ bool CGameObject::net_Spawn		(CSE_Abstract*	DC)
+@@ -292,7 +292,14 @@ bool CGameObject::net_Spawn		(CSE_Abstract*	DC)
  		Msg("* Spawning demo spectator ...");
  		demo_spectator = true;
  	} else {
@@ -979,7 +933,7 @@ index 26012e5aab..105735cf5d 100644
  
  	setID							(E->ID);
 diff --git a/src/xrGame/GameTask.cpp b/src/xrGame/GameTask.cpp
-index e0d75a4c3c..a9a6796d4b 100644
+index 08f0f044b..b1056539b 100644
 --- a/src/xrGame/GameTask.cpp
 +++ b/src/xrGame/GameTask.cpp
 @@ -7,6 +7,8 @@
@@ -1135,7 +1089,7 @@ index e0d75a4c3c..a9a6796d4b 100644
  	m_active_objective = idx;
  }
  
-@@ -587,6 +656,18 @@ ETaskState SGameTaskObjective::UpdateState()
+@@ -593,6 +662,18 @@ ETaskState SGameTaskObjective::UpdateState()
  		if( CheckFunctions(m_complete_lua_functions) )
  			return		eTaskStateCompleted;
  	}
@@ -1154,7 +1108,7 @@ index e0d75a4c3c..a9a6796d4b 100644
  	
  	return GetTaskState();
  }
-@@ -636,7 +717,13 @@ void SGameTaskObjective::CallAllFuncs(const task_state_functors& v)
+@@ -642,7 +723,13 @@ void SGameTaskObjective::CallAllFuncs(const task_state_functors& v)
  	{
  		for (const luabind::functor<bool>& functor : v)
  		{
@@ -1169,7 +1123,7 @@ index e0d75a4c3c..a9a6796d4b 100644
  		}
  	}catch(...){}
  }
-@@ -705,12 +792,6 @@ void SGameTaskObjective::load(IReader& stream)
+@@ -711,12 +798,6 @@ void SGameTaskObjective::load(IReader& stream)
  	load_data				(m_failInfos,		stream);
  	load_data				(m_infos_on_complete, stream);
  	load_data				(m_infos_on_fail,	stream);
@@ -1182,7 +1136,7 @@ index e0d75a4c3c..a9a6796d4b 100644
  }
  
  void CGameTask::save(IWriter& stream)
-@@ -752,9 +833,31 @@ void CGameTask::load(IReader& stream)
+@@ -758,9 +839,31 @@ void CGameTask::load(IReader& stream)
  
  	CommitScriptHelperContents();
  
@@ -1215,7 +1169,7 @@ index e0d75a4c3c..a9a6796d4b 100644
  	}
  
  	CreateMapLocation		(true);
-@@ -781,6 +884,12 @@ void SGameTaskObjective::CommitScriptHelperContents()
+@@ -787,6 +890,12 @@ void SGameTaskObjective::CommitScriptHelperContents()
  
  	if (!m_pScriptHelper.m_s_lua_functions_on_fail.empty())
  		m_pScriptHelper.init_functors	(m_pScriptHelper.m_s_lua_functions_on_fail,		m_lua_functions_on_fail);
@@ -1228,7 +1182,7 @@ index e0d75a4c3c..a9a6796d4b 100644
  }
  
  
-@@ -824,6 +933,63 @@ void SGameTaskObjective::AddOnFailFunc_script(const char* str)
+@@ -830,6 +939,65 @@ void SGameTaskObjective::AddOnFailFunc_script(const char* str)
  	m_pScriptHelper.m_s_lua_functions_on_fail.emplace_back(str); 
  }
  
@@ -1276,7 +1230,9 @@ index e0d75a4c3c..a9a6796d4b 100644
 +	{
 +		if (CMapLocation* ml = LinkedMapLocation())
 +		{
-+			if (!Level().GameTaskManager()->FindMapLocationUser(ml, m_parent))
++			if (CGameTask* user = Level().GameTaskManager()->FindMapLocationUser(ml, nullptr, this))
++				ml->m_owner_task_id = user->m_ID;
++			else
 +				Level().MapManager().RemoveMapLocation(ml);
 +			m_linked_map_location = nullptr;
 +		}
@@ -1293,7 +1249,7 @@ index e0d75a4c3c..a9a6796d4b 100644
  void SScriptTaskHelper::init_functors(xr_vector<shared_str>& v_src, task_state_functors& v_dest)
  {
 diff --git a/src/xrGame/GameTask.h b/src/xrGame/GameTask.h
-index 653a609699..4ef534e8f3 100644
+index 653a60969..4ef534e8f 100644
 --- a/src/xrGame/GameTask.h
 +++ b/src/xrGame/GameTask.h
 @@ -63,6 +63,11 @@ public:
@@ -1347,7 +1303,7 @@ index 653a609699..4ef534e8f3 100644
  };
  
 diff --git a/src/xrGame/GameTaskDefs.h b/src/xrGame/GameTaskDefs.h
-index 35a8f3ff7d..ae383649be 100644
+index 35a8f3ff7..ae383649b 100644
 --- a/src/xrGame/GameTaskDefs.h
 +++ b/src/xrGame/GameTaskDefs.h
 @@ -5,6 +5,7 @@ enum ETaskState{
@@ -1359,7 +1315,7 @@ index 35a8f3ff7d..ae383649be 100644
  };
  
 diff --git a/src/xrGame/GametaskManager.cpp b/src/xrGame/GametaskManager.cpp
-index ad35606219..bb36b64286 100644
+index ef2a6ac90..e30cfc19a 100644
 --- a/src/xrGame/GametaskManager.cpp
 +++ b/src/xrGame/GametaskManager.cpp
 @@ -135,7 +135,7 @@ CGameTask*	CGameTaskManager::GiveGameTaskToActor(CGameTask* t, u32 timeToComplet
@@ -1373,7 +1329,7 @@ index ad35606219..bb36b64286 100644
  			if(obj->m_map_hint.size())	
 @@ -188,7 +188,7 @@ void CGameTaskManager::SetTaskState(CGameTask* t, ETaskState state, u16 objectiv
  	
- 	auto releaseMapLocation = [this, t, state](SGameTaskObjective& o)
+ 	auto releaseMapLocation = [this, t, state, objective_id](SGameTaskObjective& o)
  	{
 -		if ((state != eTaskStateFail) && (state != eTaskStateCompleted))
 +		if ((state != eTaskStateFail) && (state != eTaskStateCompleted) && (state != eTaskStateSkipped))
@@ -1433,7 +1389,7 @@ index ad35606219..bb36b64286 100644
  				
  				SetActiveTask					(activeTask);
 diff --git a/src/xrGame/GraviZone.cpp b/src/xrGame/GraviZone.cpp
-index d438109b4a..ae3e65cd9b 100644
+index d438109b4..ae3e65cd9 100644
 --- a/src/xrGame/GraviZone.cpp
 +++ b/src/xrGame/GraviZone.cpp
 @@ -26,6 +26,7 @@ void CBaseGraviZone ::Load(const char* section)
@@ -1470,7 +1426,7 @@ index d438109b4a..ae3e65cd9b 100644
  	Fvector vel;
  	vel.set(throw_in_dir);
 diff --git a/src/xrGame/GraviZone.h b/src/xrGame/GraviZone.h
-index dd07cb37cc..3ace02c8f4 100644
+index dd07cb37c..3ace02c8f 100644
 --- a/src/xrGame/GraviZone.h
 +++ b/src/xrGame/GraviZone.h
 @@ -39,6 +39,7 @@ public:
@@ -1491,7 +1447,7 @@ index dd07cb37cc..3ace02c8f4 100644
  	float m_fBlowoutRadiusPercent;
  
 diff --git a/src/xrGame/Inventory.cpp b/src/xrGame/Inventory.cpp
-index 6198f0db64..28826e4747 100644
+index ad07e16c6..09bce16d6 100644
 --- a/src/xrGame/Inventory.cpp
 +++ b/src/xrGame/Inventory.cpp
 @@ -9,6 +9,8 @@
@@ -1539,7 +1495,7 @@ index 6198f0db64..28826e4747 100644
  			if (!result)
  				pIItem->m_ItemCurrPlace.type = eItemPlaceUndefined;
  #ifdef DEBUG
-@@ -982,6 +1000,10 @@ bool CInventory::Action(u16 cmd, u32 flags)
+@@ -986,6 +1004,10 @@ bool CInventory::Action(u16 cmd, u32 flags)
  	case kWPN_5:
  	case kWPN_6:
  	{
@@ -1550,7 +1506,7 @@ index 6198f0db64..28826e4747 100644
  		b_send_event = true;
  		if (cmd == kWPN_6 && !IsGameTypeSingleCompatible())
  		{
-@@ -989,6 +1011,21 @@ bool CInventory::Action(u16 cmd, u32 flags)
+@@ -993,6 +1015,21 @@ bool CInventory::Action(u16 cmd, u32 flags)
  		}
  
  		u16 slot = u16(cmd - kWPN_1 + 1);
@@ -1572,7 +1528,7 @@ index 6198f0db64..28826e4747 100644
  		if (flags & CMD_START)
  		{
  			ActiveWeapon(slot);
-@@ -996,6 +1033,10 @@ bool CInventory::Action(u16 cmd, u32 flags)
+@@ -1000,6 +1037,10 @@ bool CInventory::Action(u16 cmd, u32 flags)
  	}break;
  	case kARTEFACT:
  	{
@@ -1583,7 +1539,7 @@ index 6198f0db64..28826e4747 100644
  		b_send_event = true;
  		if (flags & CMD_START)
  		{
-@@ -1011,16 +1052,23 @@ bool CInventory::Action(u16 cmd, u32 flags)
+@@ -1015,16 +1056,23 @@ bool CInventory::Action(u16 cmd, u32 flags)
  	}break;
  	case kWPN_7:
  	{
@@ -1609,7 +1565,7 @@ index 6198f0db64..28826e4747 100644
  			}
  		}
  	}break;
-@@ -1903,7 +1951,10 @@ void CInventory::SetSlotsBlocked(u16 mask, bool bBlock)
+@@ -1907,7 +1955,10 @@ void CInventory::SetSlotsBlocked(u16 mask, bool bBlock)
  
  	for (u16 i = FirstSlot(), ie = LastSlot(); i <= ie; ++i)
  	{
@@ -1621,7 +1577,7 @@ index 6198f0db64..28826e4747 100644
  		{
  			if (bBlock)
  			{
-@@ -1992,6 +2043,9 @@ void CInventory::TryDeactivateActiveSlot(bool Force)
+@@ -1996,6 +2047,9 @@ void CInventory::TryDeactivateActiveSlot(bool Force)
  
  void CInventory::BlockSlot(u16 slot_id)
  {
@@ -1631,7 +1587,7 @@ index 6198f0db64..28826e4747 100644
  	++m_blocked_slots[slot_id];
  
  	VERIFY2(m_blocked_slots[slot_id] < 5, make_string<const char*>("blocked slot [%d] overflow"));
-@@ -1999,13 +2053,25 @@ void CInventory::BlockSlot(u16 slot_id)
+@@ -2003,13 +2057,25 @@ void CInventory::BlockSlot(u16 slot_id)
  
  void CInventory::UnblockSlot(u16 slot_id)
  {
@@ -1659,7 +1615,7 @@ index 6198f0db64..28826e4747 100644
  	{
  		return false;
 diff --git a/src/xrGame/Inventory.h b/src/xrGame/Inventory.h
-index a70a67220d..cd935864fd 100644
+index a70a67220..cd935864f 100644
 --- a/src/xrGame/Inventory.h
 +++ b/src/xrGame/Inventory.h
 @@ -157,6 +157,7 @@ public:
@@ -1679,10 +1635,10 @@ index a70a67220d..cd935864fd 100644
  	void TryDeactivateActiveSlot(bool Force = false);
  
 diff --git a/src/xrGame/InventoryOwner.cpp b/src/xrGame/InventoryOwner.cpp
-index 718e677c0f..978f06004a 100644
+index da365ea07..bdc5dd8b3 100644
 --- a/src/xrGame/InventoryOwner.cpp
 +++ b/src/xrGame/InventoryOwner.cpp
-@@ -173,7 +173,10 @@ void CInventoryOwner::net_Destroy()
+@@ -174,7 +174,10 @@ void CInventoryOwner::net_Destroy()
  	inventory().Clear();
  	inventory().SetActiveSlot(NO_ACTIVE_SLOT);
  
@@ -1694,7 +1650,7 @@ index 718e677c0f..978f06004a 100644
  }
  
  void CInventoryOwner::save(NET_Packet& output_packet)
-@@ -575,6 +578,16 @@ void CInventoryOwner::OnItemDrop(CInventoryItem* inventory_item, bool just_befor
+@@ -600,6 +603,16 @@ void CInventoryOwner::OnItemDrop(CInventoryItem* inventory_item, bool just_befor
  	{
  		nvg->OnItemDrop();
  	}
@@ -1711,7 +1667,7 @@ index 718e677c0f..978f06004a 100644
  
  	CGameObject* object = cast_game_object();
  	VERIFY(object);
-@@ -596,6 +609,15 @@ void CInventoryOwner::OnItemRuck(CInventoryItem* inventory_item, const SInvItemP
+@@ -621,6 +634,15 @@ void CInventoryOwner::OnItemRuck(CInventoryItem* inventory_item, const SInvItemP
  	{
  		nvg->OnItemRuck();
  	}
@@ -1727,7 +1683,7 @@ index 718e677c0f..978f06004a 100644
  
  	CGameObject* object = cast_game_object();
  	VERIFY(object);
-@@ -610,6 +632,15 @@ void CInventoryOwner::OnItemSlot(CInventoryItem* inventory_item, const SInvItemP
+@@ -635,6 +657,15 @@ void CInventoryOwner::OnItemSlot(CInventoryItem* inventory_item, const SInvItemP
  	{
  		nvg->OnItemToSlot();
  	}
@@ -1744,7 +1700,7 @@ index 718e677c0f..978f06004a 100644
  	CGameObject* object = cast_game_object();
  	VERIFY(object);
 diff --git a/src/xrGame/InventoryWeaponSlotLayout.cpp b/src/xrGame/InventoryWeaponSlotLayout.cpp
-index 2868c587ac..e396743cb3 100644
+index 2868c587a..e396743cb 100644
 --- a/src/xrGame/InventoryWeaponSlotLayout.cpp
 +++ b/src/xrGame/InventoryWeaponSlotLayout.cpp
 @@ -2,6 +2,7 @@
@@ -1801,7 +1757,7 @@ index 2868c587ac..e396743cb3 100644
  	{
  		return kWPN_7;
 diff --git a/src/xrGame/Level_input.cpp b/src/xrGame/Level_input.cpp
-index b458e90d75..a1c6a41784 100644
+index b458e90d7..a1c6a4178 100644
 --- a/src/xrGame/Level_input.cpp
 +++ b/src/xrGame/Level_input.cpp
 @@ -352,6 +352,7 @@ void CLevel::IR_OnKeyboardPress	(int key)
@@ -1821,7 +1777,7 @@ index b458e90d75..a1c6a41784 100644
  		if (!Server)
  			break;
 diff --git a/src/xrGame/Mincer.cpp b/src/xrGame/Mincer.cpp
-index b43e8e8c3b..8a2b4586ec 100644
+index b43e8e8c3..8a2b4586e 100644
 --- a/src/xrGame/Mincer.cpp
 +++ b/src/xrGame/Mincer.cpp
 @@ -159,9 +159,14 @@ void CMincer::NotificateDestroy(CPHDestroyableNotificate* dn)
@@ -1841,7 +1797,7 @@ index b43e8e8c3b..8a2b4586ec 100644
  		Fvector pos_in_bone_space;
  		pos_in_bone_space.set(0,0,0);
 diff --git a/src/xrGame/PickupManager.cpp b/src/xrGame/PickupManager.cpp
-index be3dd12da7..3c0c9f4d11 100644
+index 2ff70ac76..8623264e5 100644
 --- a/src/xrGame/PickupManager.cpp
 +++ b/src/xrGame/PickupManager.cpp
 @@ -12,9 +12,29 @@ CPickUpManager::CPickUpManager(CActor* NewOwner) :
@@ -1875,7 +1831,7 @@ index be3dd12da7..3c0c9f4d11 100644
  {
  	Owner->feel_touch_update(Owner->CamPivot, PickupInfoRadius);
 diff --git a/src/xrGame/PickupManager.h b/src/xrGame/PickupManager.h
-index 5c9c82d2d9..8e2765e2f9 100644
+index a78cb1cb1..664b91e25 100644
 --- a/src/xrGame/PickupManager.h
 +++ b/src/xrGame/PickupManager.h
 @@ -10,6 +10,8 @@ class CPickUpManager
@@ -1887,8 +1843,8 @@ index 5c9c82d2d9..8e2765e2f9 100644
  	collide::rq_results RQR;
  public:
  	CPickUpManager(CActor* Owner);
-@@ -18,8 +20,10 @@ public:
- 	bool CanPickItem(const Fvector& from, CObject* item);
+@@ -19,8 +21,10 @@ public:
+ 	bool HasPickupLineOfSight(const Fvector& From, const Fvector& To, const CObject* Item);
  
  	IC void SetPickupRadius(float Radius) { PickupInfoRadius = Radius; }
 -	IC void SetPickupMode(bool State) { PickupMode = State; }
@@ -1898,9 +1854,9 @@ index 5c9c82d2d9..8e2765e2f9 100644
 +	IC void ConsumePickupTrigger() { PickupTrigger = false; }
  
  private:
- 	void PickupInfoDraw(CObject* object);
+ 	void PickupInfoDraw(CInventoryItem& Item);
 diff --git a/src/xrGame/SimpleDetector.cpp b/src/xrGame/SimpleDetector.cpp
-index 8269640982..470543ae0d 100644
+index 826964098..470543ae0 100644
 --- a/src/xrGame/SimpleDetector.cpp
 +++ b/src/xrGame/SimpleDetector.cpp
 @@ -78,8 +78,8 @@ void CUIArtefactDetectorSimple::construct(CSimpleDetector* p)
@@ -1971,10 +1927,10 @@ index 8269640982..470543ae0d 100644
 +	}
  }
 diff --git a/src/xrGame/Torch.cpp b/src/xrGame/Torch.cpp
-index 847d4aba25..be4b4942b0 100644
+index c01acec40..32a25ee63 100644
 --- a/src/xrGame/Torch.cpp
 +++ b/src/xrGame/Torch.cpp
-@@ -182,14 +182,31 @@ bool CTorch::net_Spawn(CSE_Abstract* DC)
+@@ -190,14 +190,31 @@ bool CTorch::net_Spawn(CSE_Abstract* DC)
  		lanim = LALib.FindItem(pUserData->r_string("torch_definition", "color_animator"));
  		guid_bone = K->LL_BoneID(pUserData->r_string("torch_definition", "guide_bone"));	VERIFY(guid_bone != BI_NONE);
  
@@ -2011,10 +1967,10 @@ index 847d4aba25..be4b4942b0 100644
  		light_omni->set_range(range_o);
  
 diff --git a/src/xrGame/Weapon.cpp b/src/xrGame/Weapon.cpp
-index 486fca2716..692bd4e852 100644
+index 910d83ed2..7435b2597 100644
 --- a/src/xrGame/Weapon.cpp
 +++ b/src/xrGame/Weapon.cpp
-@@ -3265,7 +3265,7 @@ void CWeapon::reload(const char* section)
+@@ -3637,7 +3637,7 @@ void CWeapon::reload(const char* section)
  
  	bUseAltScope = !!bReloadSectionScope(section);
  
@@ -2024,7 +1980,7 @@ index 486fca2716..692bd4e852 100644
  			pSettings, r_float, GetScopeName(), "holder_range_modifier", m_holder_range_modifier);
  		m_addon_holder_fov_modifier = READ_IF_EXISTS(pSettings, r_float, GetScopeName(),
 diff --git a/src/xrGame/WeaponBinoculars.cpp b/src/xrGame/WeaponBinoculars.cpp
-index 309adb112c..f3869f0cff 100644
+index 309adb112..f3869f0cf 100644
 --- a/src/xrGame/WeaponBinoculars.cpp
 +++ b/src/xrGame/WeaponBinoculars.cpp
 @@ -14,7 +14,7 @@ void CWeaponBinoculars::Load(const char* section)
@@ -2037,10 +1993,10 @@ index 309adb112c..f3869f0cff 100644
  	if (m_bVision)
  	{
 diff --git a/src/xrGame/WeaponStatMgun.cpp b/src/xrGame/WeaponStatMgun.cpp
-index a7943f7584..e2f1676482 100644
+index e9227df65..725e74b3c 100644
 --- a/src/xrGame/WeaponStatMgun.cpp
 +++ b/src/xrGame/WeaponStatMgun.cpp
-@@ -44,26 +44,52 @@ CWeaponStatMgun::~CWeaponStatMgun()
+@@ -45,26 +45,52 @@ CWeaponStatMgun::~CWeaponStatMgun()
  
  void CWeaponStatMgun::SetBoneCallbacks()
  {
@@ -2105,7 +2061,7 @@ index a7943f7584..e2f1676482 100644
  }
  
  void CWeaponStatMgun::Load(const char* section)
-@@ -107,29 +133,76 @@ bool CWeaponStatMgun::net_Spawn(CSE_Abstract* DC)
+@@ -108,29 +134,76 @@ bool CWeaponStatMgun::net_Spawn(CSE_Abstract* DC)
  
  	R_ASSERT2(pUserData, "Empty WeaponStatMgun user data!");
  
@@ -2196,7 +2152,7 @@ index a7943f7584..e2f1676482 100644
  
  	m_cur_x_rot = m_bind_x_rot;
  	m_cur_y_rot = m_bind_y_rot;
-@@ -176,6 +249,18 @@ void CWeaponStatMgun::net_Import(NET_Packet& P)	// import from server
+@@ -178,6 +251,18 @@ void CWeaponStatMgun::net_Import(NET_Packet& P)	// import from server
  void CWeaponStatMgun::UpdateCL()
  {
  	inheritedPH::UpdateCL			();
@@ -2215,7 +2171,7 @@ index a7943f7584..e2f1676482 100644
  	UpdateBarrelDir					();
  	UpdateFire						();
  
-@@ -200,6 +285,9 @@ void	CWeaponStatMgun::Hit(SHit* pHDS)
+@@ -202,6 +287,9 @@ void	CWeaponStatMgun::Hit(SHit* pHDS)
  
  void CWeaponStatMgun::UpdateBarrelDir()
  {
@@ -2225,7 +2181,7 @@ index a7943f7584..e2f1676482 100644
  	IKinematics* K		= Visual()->dcast_PKinematics();
  	m_fire_bone_xform	= K->LL_GetTransform(m_fire_bone);
  
-@@ -292,6 +380,20 @@ void CWeaponStatMgun::Action				(u16 id, u32 flags)
+@@ -300,6 +388,20 @@ void CWeaponStatMgun::Action				(u16 id, u32 flags)
  			if(flags==CMD_START)	FireStart	();
  			else					FireEnd		();
  		}break;
@@ -2246,7 +2202,7 @@ index a7943f7584..e2f1676482 100644
  	}
  }
  
-@@ -300,11 +402,44 @@ void CWeaponStatMgun::SetParam			(int id, Fvector2 val)
+@@ -308,11 +410,44 @@ void CWeaponStatMgun::SetParam			(int id, Fvector2 val)
  	inheritedHolder::SetParam(id, val);
  	switch (id){
  		case DESIRED_DIR:
@@ -2292,10 +2248,10 @@ index a7943f7584..e2f1676482 100644
  {
  	if (Owner())
 diff --git a/src/xrGame/WeaponStatMgun.h b/src/xrGame/WeaponStatMgun.h
-index 94fa43af85..09b4e8eb02 100644
+index 26cf82430..9bf77b8ff 100644
 --- a/src/xrGame/WeaponStatMgun.h
 +++ b/src/xrGame/WeaponStatMgun.h
-@@ -80,6 +80,8 @@ private:
+@@ -110,6 +110,8 @@ private:
  	float					m_vibration_time = 0.1f;
  	float					m_vibration_factor_left = 1.0f;
  	float					m_vibration_factor_right = 1.0f;
@@ -2304,10 +2260,11 @@ index 94fa43af85..09b4e8eb02 100644
  protected:
  	void					UpdateBarrelDir		();
  	virtual const Fvector&	get_CurrentFirePoint();
-@@ -120,4 +122,21 @@ public:
+@@ -150,4 +152,21 @@ public:
  
  	virtual void			Action				(u16 id, u32 flags);
  	virtual void			SetParam			(int id, Fvector2 val);
+-};
 +	virtual void			SetParam			(int id, Fvector val);
 +
 +	// Lost Alpha DC CMountedTurret compatibility
@@ -2325,10 +2282,10 @@ index 94fa43af85..09b4e8eb02 100644
 +			void			SetDesiredEnemyPos	(Fvector pos);
 +			Fvector			GetFirePoint		() const { return m_fire_pos; }
 +			Fvector			GetFireDir			() const { return m_destEnemyDir; }
- };
++};
 \ No newline at end of file
 diff --git a/src/xrGame/WeaponStatMgunFire.cpp b/src/xrGame/WeaponStatMgunFire.cpp
-index fd795582dc..bdf5fa9f02 100644
+index fd795582d..bdf5fa9f0 100644
 --- a/src/xrGame/WeaponStatMgunFire.cpp
 +++ b/src/xrGame/WeaponStatMgunFire.cpp
 @@ -113,9 +113,9 @@ void CWeaponStatMgun::UpdateFire()
@@ -2355,7 +2312,7 @@ index fd795582dc..bdf5fa9f02 100644
  	if (Owner() && Owner() == Level().CurrentControlEntity())
  	{
 diff --git a/src/xrGame/WeaponUpgrade.cpp b/src/xrGame/WeaponUpgrade.cpp
-index 473e9ac742..840e2c922d 100644
+index 473e9ac74..840e2c922 100644
 --- a/src/xrGame/WeaponUpgrade.cpp
 +++ b/src/xrGame/WeaponUpgrade.cpp
 @@ -260,7 +260,7 @@ bool CWeapon::install_upgrade_hit(const char* section, bool test)
@@ -2469,7 +2426,7 @@ index 473e9ac742..840e2c922d 100644
  			if (m_eGrenadeLauncherStatus == ALife::eAddonPermanent)
  				InitAddons();
 diff --git a/src/xrGame/ZoneVisual.cpp b/src/xrGame/ZoneVisual.cpp
-index 392d3103cc..031a21c52c 100644
+index 392d3103c..031a21c52 100644
 --- a/src/xrGame/ZoneVisual.cpp
 +++ b/src/xrGame/ZoneVisual.cpp
 @@ -22,24 +22,45 @@ bool CVisualZone::	net_Spawn						(CSE_Abstract* DC)
@@ -2527,7 +2484,7 @@ index 392d3103cc..031a21c52c 100644
  		)
  	) ;
 diff --git a/src/xrGame/attachable_item_inline.h b/src/xrGame/attachable_item_inline.h
-index 747866240b..33cb68764a 100644
+index 747866240..33cb68764 100644
 --- a/src/xrGame/attachable_item_inline.h
 +++ b/src/xrGame/attachable_item_inline.h
 @@ -13,6 +13,7 @@ IC CAttachableItem::CAttachableItem()
@@ -2539,7 +2496,7 @@ index 747866240b..33cb68764a 100644
  #ifdef DEBUG
  	m_valid = false;
 diff --git a/src/xrGame/attachment_owner.cpp b/src/xrGame/attachment_owner.cpp
-index 36a64a34a8..08472fd745 100644
+index 22ae372ca..1b82c2363 100644
 --- a/src/xrGame/attachment_owner.cpp
 +++ b/src/xrGame/attachment_owner.cpp
 @@ -54,7 +54,10 @@ void CAttachmentOwner::renderable_Render()
@@ -2586,10 +2543,11 @@ index 36a64a34a8..08472fd745 100644
  		it->item().object().XFORM().mul_43(bone_mtx, it->offset());
  		it->item().object().XFORM().mulA_43(game_object->XFORM());
  	}
-@@ -105,13 +119,25 @@ void CAttachmentOwner::attach(CInventoryItem* inventory_item)
+@@ -105,14 +119,26 @@ void CAttachmentOwner::attach(CInventoryItem* inventory_item)
  		CGameObject* game_object = cast_game_object();
  		VERIFY(game_object && game_object->Visual());
  
+-		IKinematics::CallbackGuard Guard(PKinematics(game_object->Visual()));
 +		IKinematics* kinematics = (game_object != nullptr && game_object->Visual() != nullptr) ? PKinematics(game_object->Visual()) : nullptr;
 +		if (kinematics == nullptr || !attachable_item->bone_name().size())
 +		{
@@ -2602,6 +2560,7 @@ index 36a64a34a8..08472fd745 100644
 +			return;
 +		}
 +
++		IKinematics::CallbackGuard Guard(kinematics);
  		if (m_attached_objects.empty())
  		{
  			game_object->add_visual_callback(AttachmentCallback);
@@ -2614,7 +2573,7 @@ index 36a64a34a8..08472fd745 100644
  
  		inventory_item->object().setVisible(true);
  		attachable_item->afterAttach();
-@@ -157,7 +183,7 @@ bool CAttachmentOwner::can_attach(const CInventoryItem* inventory_item) const
+@@ -159,7 +185,7 @@ bool CAttachmentOwner::can_attach(const CInventoryItem* inventory_item) const
  {
  	PIItem cast_piitem = const_cast<PIItem>(inventory_item);
  	const CAttachableItem* item = cast_piitem != nullptr ? cast_piitem->cast_attachable_item() : nullptr;
@@ -2623,11 +2582,13 @@ index 36a64a34a8..08472fd745 100644
  	{
  		return false;
  	}
-@@ -182,9 +208,17 @@ void CAttachmentOwner::reattach_items()
+@@ -184,10 +210,18 @@ void CAttachmentOwner::reattach_items()
  	CGameObject* game_object = cast_game_object();
  	VERIFY(game_object && game_object->Visual());
  
+-	IKinematics::CallbackGuard Guard(PKinematics(game_object->Visual()));
 +	IKinematics* kinematics = (game_object != nullptr && game_object->Visual() != nullptr) ? PKinematics(game_object->Visual()) : nullptr;
++	IKinematics::CallbackGuard Guard(kinematics);
  	for (CAttachableItem* attachable_item : m_attached_objects)
  	{
 -		attachable_item->set_bone_id(PKinematics(game_object->Visual())->LL_BoneID(attachable_item->bone_name()));
@@ -2643,10 +2604,10 @@ index 36a64a34a8..08472fd745 100644
  }
  
 diff --git a/src/xrGame/console_commands.cpp b/src/xrGame/console_commands.cpp
-index bb9bc7b713..d9d5f1fa33 100644
+index 58170eece..0d00fb695 100644
 --- a/src/xrGame/console_commands.cpp
 +++ b/src/xrGame/console_commands.cpp
-@@ -83,6 +83,28 @@ extern	bool	g_bShowHitSectors;
+@@ -88,6 +88,28 @@ extern	bool	g_bShowHitSectors;
  //extern	bool	g_bDebugDumpPhysicsStep	;
  extern	ESingleGameDifficulty g_SingleGameDifficulty;
  extern	UI_API bool	g_show_wnd_rect2;
@@ -2675,7 +2636,7 @@ index bb9bc7b713..d9d5f1fa33 100644
  //-----------------------------------------------------------
  extern	float	g_fTimeFactor;
  extern	bool	b_toggle_weapon_aim;
-@@ -612,7 +634,7 @@ public:
+@@ -636,7 +658,7 @@ public:
  
  	virtual void fill_tips(vecTips& tips, u32 mode)
  	{
@@ -2684,7 +2645,7 @@ index bb9bc7b713..d9d5f1fa33 100644
  	}
  
  };//CCC_ALifeSave
-@@ -667,7 +689,7 @@ public:
+@@ -691,7 +713,7 @@ public:
  
  	virtual void fill_tips(vecTips& tips, u32 mode)
  	{
@@ -2693,7 +2654,7 @@ index bb9bc7b713..d9d5f1fa33 100644
  	}
  
  };//CCC_ALifeLoadFrom
-@@ -1304,6 +1326,43 @@ public:
+@@ -1394,6 +1416,43 @@ public:
  	}
  };
  
@@ -2737,16 +2698,7 @@ index bb9bc7b713..d9d5f1fa33 100644
  #include "GamePersistent.h"
  
  
-@@ -2599,7 +2658,7 @@ void CCC_RegisterCommands()
- 	CMD3(CCC_Mask32, "hud_crosshair_dist", &psHUD_Flags, HUD_CROSSHAIR_DIST);
- 
- 	CMD4(CCC_Float, "hud_fov", &psHUD_FOV_def, 5.0f, 120.0f);
--	CMD4(CCC_Float, "fov", &g_base_fov, 5.0f, 120.0f);
-+	CMD4(CCC_Float, "fov", &g_base_fov, 5.0f, EngineExternal()[EEngineExternalGame::EnableLostAlphaMode] ? 165.0f : 120.0f);
- 	CMD2(CCC_Boolean, "g_3d_scopes", &g_3d_scopes);
- 
- 	// Demo
-@@ -2907,7 +2966,12 @@ void CCC_RegisterCommands()
+@@ -3066,7 +3125,12 @@ void CCC_RegisterCommands()
  	CMD2(CCC_Boolean, "dbg_bones_snd_player", &dbg_moving_bones_snd_player);
  #endif
  	CMD4(CCC_Float, "con_sensitive", &g_console_sensitive, 0.01f, 1.0f);
@@ -2761,7 +2713,7 @@ index bb9bc7b713..d9d5f1fa33 100644
  	CMD2(CCC_Boolean, "g_fight_fast_respawn", &g_fight_fast_respawn);
  
 diff --git a/src/xrGame/entity_alive.cpp b/src/xrGame/entity_alive.cpp
-index b632e8bec6..a21fdf24b0 100644
+index b632e8bec..a21fdf24b 100644
 --- a/src/xrGame/entity_alive.cpp
 +++ b/src/xrGame/entity_alive.cpp
 @@ -387,7 +387,7 @@ void CEntityAlive::Die	(CObject* who)
@@ -2808,7 +2760,7 @@ index b632e8bec6..a21fdf24b0 100644
  
  	switch(relation) {
 diff --git a/src/xrGame/holder_custom.h b/src/xrGame/holder_custom.h
-index 5a8a79b128..ba945c6014 100644
+index 5a8a79b12..ba945c601 100644
 --- a/src/xrGame/holder_custom.h
 +++ b/src/xrGame/holder_custom.h
 @@ -49,6 +49,7 @@ public:
@@ -2820,7 +2772,7 @@ index 5a8a79b128..ba945c6014 100644
  	virtual bool			HUDView				() const		= 0;
  	virtual Fvector			ExitPosition		()				= 0;
 diff --git a/src/xrGame/inventory_quickswitch.cpp b/src/xrGame/inventory_quickswitch.cpp
-index 01e0e13092..6f3dfa75f8 100644
+index 01e0e1309..6f3dfa75f 100644
 --- a/src/xrGame/inventory_quickswitch.cpp
 +++ b/src/xrGame/inventory_quickswitch.cpp
 @@ -259,6 +259,8 @@ void CInventory::InitPriorityGroupsForQSwitch()
@@ -2833,10 +2785,10 @@ index 01e0e13092..6f3dfa75f8 100644
  	string256 dststr = {};
  	u32 count = _GetItemCount(tmp_string.c_str());
 diff --git a/src/xrGame/player_hud.cpp b/src/xrGame/player_hud.cpp
-index d1abac1562..dd72b7f0c1 100644
+index b39419484..41bccd714 100644
 --- a/src/xrGame/player_hud.cpp
 +++ b/src/xrGame/player_hud.cpp
-@@ -117,7 +117,7 @@ void player_hud_motion_container::load(IKinematicsAnimated* model, const shared_
+@@ -118,7 +118,7 @@ void player_hud_motion_container::load(IKinematicsAnimated* model, const shared_
  		if (strstr(res.c_str(), "anim_") == res.c_str() &&
  			res.find_first_of("anim_") != xr_string::npos)
  		{
@@ -2846,7 +2798,7 @@ index d1abac1562..dd72b7f0c1 100644
  				// don't load this if using CoP system
  				continue;
 diff --git a/src/xrGame/restricted_object.cpp b/src/xrGame/restricted_object.cpp
-index 79da568763..1397081757 100644
+index 79da56876..139708175 100644
 --- a/src/xrGame/restricted_object.cpp
 +++ b/src/xrGame/restricted_object.cpp
 @@ -95,7 +95,7 @@ bool CRestrictedObject::net_Spawn			(CSE_Abstract* data)
@@ -2877,10 +2829,10 @@ index 79da568763..1397081757 100644
  
  void CRestrictedObject::actual(bool value)
 diff --git a/src/xrGame/sound_memory_manager.cpp b/src/xrGame/sound_memory_manager.cpp
-index 78fa6a9928..8ce4d0ca72 100644
+index 9b5f888d0..8d4193c06 100644
 --- a/src/xrGame/sound_memory_manager.cpp
 +++ b/src/xrGame/sound_memory_manager.cpp
-@@ -195,7 +195,7 @@ void CSoundMemoryManager::feel_sound_new(CObject* object, int sound_type, CSound
+@@ -201,7 +201,7 @@ void CSoundMemoryManager::feel_sound_new(CObject* object, int sound_type, CSound
  		if (is_sound_type(sound_type, SOUND_TYPE_WEAPON_SHOOTING)) {
  			// this is fake!
  			CEntityAlive* _entity_alive = object ? object->cast_entity_alive() : NULL;
@@ -2890,7 +2842,7 @@ index 78fa6a9928..8ce4d0ca72 100644
  		}
  		if (!m_stalker || !m_stalker->memory().enemy().selected())
 diff --git a/src/xrGame/space_restriction_manager.cpp b/src/xrGame/space_restriction_manager.cpp
-index 7ec075b825..7206971f6f 100644
+index 7ec075b82..7206971f6 100644
 --- a/src/xrGame/space_restriction_manager.cpp
 +++ b/src/xrGame/space_restriction_manager.cpp
 @@ -19,6 +19,7 @@ struct CSpaceRestrictionManager::CClientRestriction {
@@ -2984,7 +2936,7 @@ index 7ec075b825..7206971f6f 100644
  }
  
 diff --git a/src/xrGame/space_restriction_manager.h b/src/xrGame/space_restriction_manager.h
-index f6908f4edf..f30040f512 100644
+index f6908f4ed..f30040f51 100644
 --- a/src/xrGame/space_restriction_manager.h
 +++ b/src/xrGame/space_restriction_manager.h
 @@ -50,8 +50,8 @@ protected:
@@ -2999,10 +2951,10 @@ index f6908f4edf..f30040f512 100644
  			void				remove_restrictions				(ALife::_OBJECT_ID id, shared_str out_restrictions, shared_str in_restrictions);
  			void				change_restrictions				(ALife::_OBJECT_ID id, shared_str add_out_restrictions, shared_str add_in_restrictions, shared_str remove_out_restrictions, shared_str remove_in_restrictions);
 diff --git a/src/xrGame/stalker_movement_manager_obstacles.cpp b/src/xrGame/stalker_movement_manager_obstacles.cpp
-index 8983aa77eb..ee7aa0befb 100644
+index 631509609..d5476f800 100644
 --- a/src/xrGame/stalker_movement_manager_obstacles.cpp
 +++ b/src/xrGame/stalker_movement_manager_obstacles.cpp
-@@ -192,14 +192,17 @@ void stalker_movement_manager_obstacles::move_along_path					(CPHMovementControl
+@@ -234,14 +234,17 @@ void stalker_movement_manager_obstacles::move_along_path					(CPHMovementControl
  	}
  #endif // MASTER_GOLD
  
@@ -3023,7 +2975,7 @@ index 8983aa77eb..ee7aa0befb 100644
  		inherited::move_along_path	( movement_control, dest_position, time_delta);
  		return;
  	}
-@@ -240,8 +243,8 @@ bool stalker_movement_manager_obstacles::TryBuildDetour(const CAI_Stalker& Block
+@@ -360,8 +363,8 @@ bool stalker_movement_manager_obstacles::TryBuildDetour(const CAI_Stalker& Block
  
  void stalker_movement_manager_obstacles::RecoverBlockedPath(CPHMovementControl& MovementControl)
  {
@@ -3034,7 +2986,7 @@ index 8983aa77eb..ee7aa0befb 100644
  	constexpr float MinProgress = 0.2f;
  	const u32 Now = Device.dwTimeGlobal;
  	const Fvector& Position = object().Position();
-@@ -267,12 +270,18 @@ void stalker_movement_manager_obstacles::RecoverBlockedPath(CPHMovementControl&
+@@ -387,12 +390,18 @@ void stalker_movement_manager_obstacles::RecoverBlockedPath(CPHMovementControl&
  		return;
  	}
  
@@ -3055,4 +3007,4 @@ index 8983aa77eb..ee7aa0befb 100644
 +		}
  	}
  
- 	if (LastDetourBlockerId != BlockerId)
+ 	if (LastDetourBlockerId != BlockerId && !level_path_builder().HasAsyncSearch())

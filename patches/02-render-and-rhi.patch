@@ -1,8 +1,8 @@
 diff --git a/src/Layers/xrRender/Light_DB.cpp b/src/Layers/xrRender/Light_DB.cpp
-index fc4623a21a..65ce4f1e96 100644
+index 42a846c84..4fd48add4 100644
 --- a/src/Layers/xrRender/Light_DB.cpp
 +++ b/src/Layers/xrRender/Light_DB.cpp
-@@ -282,10 +282,32 @@ void			CLight_DB::Update			()
+@@ -286,10 +286,32 @@ void			CLight_DB::Update			()
  		sun_adapted->set_color		(E.sun_color.x*ps_r2_sun_lumscale,E.sun_color.y*ps_r2_sun_lumscale,E.sun_color.z*ps_r2_sun_lumscale);
  		sun_adapted->set_range		(600.f	);
  		
@@ -39,10 +39,10 @@ index fc4623a21a..65ce4f1e96 100644
  	}
  
 diff --git a/src/Layers/xrRender/ModelPool.cpp b/src/Layers/xrRender/ModelPool.cpp
-index 0dc8cecca4..c6cbfc0af4 100644
+index ee76d04bf..64ccb4d66 100644
 --- a/src/Layers/xrRender/ModelPool.cpp
 +++ b/src/Layers/xrRender/ModelPool.cpp
-@@ -417,23 +417,45 @@ void CModelPool::Prefetch()
+@@ -432,23 +432,45 @@ void CModelPool::Prefetch()
  	xr_string section = "prefetch_visuals_";
  	section += g_pGamePersistent->m_game_params.m_game_type;
  
@@ -93,43 +93,11 @@ index 0dc8cecca4..c6cbfc0af4 100644
  	}
  }
  
-diff --git a/src/Layers/xrRender/R_sun.cpp b/src/Layers/xrRender/R_sun.cpp
-index d329d0d467..47b0474cc7 100644
---- a/src/Layers/xrRender/R_sun.cpp
-+++ b/src/Layers/xrRender/R_sun.cpp
-@@ -301,13 +301,25 @@ void CRender::render_sun_cascades()
- 		SunUpdatedMask = 0;
- 		for (u32 Index = 0; Index < m_sun_cascades.size(); ++Index)
- 		{
--			if (ShouldRenderAll || !m_sun_cascades[Index].IsValid || Index == NextSunCascade)
-+			// Always refresh cascade 0 (near player & characters) every frame so dynamic character shadows stay smooth.
-+			if (ShouldRenderAll || !m_sun_cascades[Index].IsValid || Index == 0 || Index == NextSunCascade)
- 			{
- 				render_sun_cascade(Index);
- 				SunUpdatedMask |= 1u << Index;
- 			}
- 		}
--		NextSunCascade = ShouldRenderAll ? 0 : (NextSunCascade + 1) % static_cast<u32>(m_sun_cascades.size());
-+		if (ShouldRenderAll)
-+		{
-+			NextSunCascade = m_sun_cascades.size() > 1 ? 1 : 0;
-+		}
-+		else if (m_sun_cascades.size() > 1)
-+		{
-+			NextSunCascade = (NextSunCascade + 1) % static_cast<u32>(m_sun_cascades.size());
-+			if (NextSunCascade == 0)
-+			{
-+				NextSunCascade = 1;
-+			}
-+		}
- 		IsSunCacheInitialized = true;
- 		LastSunUpdateFrame = Device.dwFrame;
- 		LastSunCameraPosition = Device.vCameraPosition;
 diff --git a/src/Layers/xrRender/TextureDescrManager.cpp b/src/Layers/xrRender/TextureDescrManager.cpp
-index 3a504b0f4a..f0f3b50f6d 100644
+index 81ba0d5d1..4a9770a97 100644
 --- a/src/Layers/xrRender/TextureDescrManager.cpp
 +++ b/src/Layers/xrRender/TextureDescrManager.cpp
-@@ -28,11 +28,14 @@ void fix_texture_thm_name(LPSTR fn)
+@@ -34,11 +34,14 @@ void fix_texture_thm_name(LPSTR fn)
  }
  void CTextureDescrMngr::LoadLTX()
  {
@@ -148,7 +116,7 @@ index 3a504b0f4a..f0f3b50f6d 100644
  		CInifile			ini(fname);
  		if (ini.section_exist("association"))
  		{
-@@ -42,24 +45,25 @@ void CTextureDescrMngr::LoadLTX()
+@@ -48,24 +51,25 @@ void CTextureDescrMngr::LoadLTX()
  			for ( ; I!=E; ++I)	
  			{
  				const CInifile::Item& item	= *I;
@@ -182,7 +150,7 @@ index 3a504b0f4a..f0f3b50f6d 100644
  				desc.m_assoc->usage		= 0;
  				if(strstr(item.second.c_str(),"usage[diffuse_or_bump]"))
  					desc.m_assoc->usage	= (1<<0)|(1<<1);
-@@ -78,33 +82,34 @@ void CTextureDescrMngr::LoadLTX()
+@@ -84,33 +88,34 @@ void CTextureDescrMngr::LoadLTX()
  			for (CInifile::SectCIt I2=sect.Data.begin(); I2!=sect.Data.end(); ++I2)	
  			{
  				const CInifile::Item& item	= *I2;
@@ -235,7 +203,7 @@ index 3a504b0f4a..f0f3b50f6d 100644
  				}
  			}
  		}//"specification"
-@@ -121,7 +126,11 @@ void CTextureDescrMngr::LoadLTX()
+@@ -127,7 +132,11 @@ void CTextureDescrMngr::LoadLTX()
  			}
  		}//"types"
  #endif
@@ -248,80 +216,11 @@ index 3a504b0f4a..f0f3b50f6d 100644
  }
  
  void CTextureDescrMngr::LoadTHM(const char* initial)
-diff --git a/src/Layers/xrRender/dxEnvironmentRender.cpp b/src/Layers/xrRender/dxEnvironmentRender.cpp
-index 311cf6e03d..0c7b63457b 100644
---- a/src/Layers/xrRender/dxEnvironmentRender.cpp
-+++ b/src/Layers/xrRender/dxEnvironmentRender.cpp
-@@ -174,14 +174,14 @@ void dxEnvironmentRender::OnFrame(CEnvironment& env) {
- 
- 	//. Setup skybox textures, somewhat ugly
- 
--	if (!mixRen.sky_r_textures.empty())
-+	if (!mixRen.sky_r_textures.empty() && mixRen.sky_r_textures[0].second)
- 	{
- 		IRHISurface* E0 = mixRen.sky_r_textures[0].second->surface_get();
- 		tsky0->surface_set(E0);
- 		_RELEASE(E0);
- 	}
- 
--	if (mixRen.sky_r_textures.size() >= 2)
-+	if (mixRen.sky_r_textures.size() >= 2 && mixRen.sky_r_textures[1].second)
- 	{
- 		IRHISurface* E1 = mixRen.sky_r_textures[1].second->surface_get();
- 		tsky1->surface_set(E1);
-diff --git a/src/xrRHI/D3D11/Device.cpp b/src/xrRHI/D3D11/Device.cpp
-index be524d759e..f815e09b55 100644
---- a/src/xrRHI/D3D11/Device.cpp
-+++ b/src/xrRHI/D3D11/Device.cpp
-@@ -52,7 +52,7 @@ namespace SwapChainSetup
- 		Desc.SampleDesc.Quality = 0;
- 		Desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
- 		Desc.OutputWindow = Window;
--		Desc.Windowed = !psDeviceFlags.is(rsFullscreen);
-+		Desc.Windowed = TRUE;
- 		Desc.Flags = Flags;
- 
- 		Desc.BufferCount = FlipModel ? 2 : 1;
-@@ -479,6 +479,16 @@ bool InternalDevice11::CreateD3D11()
- 		}
- 	}
- 
-+	if (HWSwapchain != nullptr)
-+	{
-+		IDXGIFactory* Factory = nullptr;
-+		if (SUCCEEDED(((IDXGISwapChain*)HWSwapchain)->GetParent(__uuidof(IDXGIFactory), (void**)&Factory)) && Factory)
-+		{
-+			Factory->MakeWindowAssociation(hwnd, DXGI_MWA_NO_ALT_ENTER);
-+			Factory->Release();
-+		}
-+	}
-+
- 	if (!UpdateBuffersD3D11())
- 	{
- 		return false;
-@@ -532,10 +542,14 @@ void InternalDevice11::ResizeBuffers(u32 Width, u32 Height)
- 	Desc.RefreshRate.Numerator = 0;
- 	Desc.RefreshRate.Denominator = 0;
- 
--	HRESULT R = ((IDXGISwapChain*)HWSwapchain)->ResizeTarget(&Desc);
--	R_CHK(R);
-+	BOOL Fullscreen = FALSE;
-+	if (SUCCEEDED(((IDXGISwapChain*)HWSwapchain)->GetFullscreenState(&Fullscreen, nullptr)) && Fullscreen)
-+	{
-+		HRESULT R = ((IDXGISwapChain*)HWSwapchain)->ResizeTarget(&Desc);
-+		R_CHK(R);
-+	}
- 
--	R = ((IDXGISwapChain*)HWSwapchain)->ResizeBuffers(0, Width, Height, DXGI_FORMAT_UNKNOWN, SwapChainFlags);
-+	HRESULT R = ((IDXGISwapChain*)HWSwapchain)->ResizeBuffers(0, Width, Height, DXGI_FORMAT_UNKNOWN, SwapChainFlags);
- 	R_CHK(R);
- 
- 	UpdateBuffersD3D11();
 diff --git a/src/xrRHI/RHI.cpp b/src/xrRHI/RHI.cpp
-index 0de73cf7b9..86bcf2dcfb 100644
+index 667cd19ed..d7ec825ac 100644
 --- a/src/xrRHI/RHI.cpp
 +++ b/src/xrRHI/RHI.cpp
-@@ -22,7 +22,7 @@
+@@ -23,7 +23,7 @@
  #include "Private/RHIRenderViewManager.h"
  
  RHI_API u32 psCurrentVidMode[2] = { 1024,768 };

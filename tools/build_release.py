@@ -101,13 +101,19 @@ def build_release(
     # 2. IX-Ray open-source runtime base files (shaders, shader textures, fonts, backend configs)
     ix_gd = ixray_dir / "gamedata"
     base_count = 0
-    for sub in ("d3d11", "shared"):
+    for sub in ("d3d11", "r1", "r2", "shared"):
         base_count += copy_tree(ix_gd / "shaders" / sub, out_dir / "gamedata" / "shaders" / sub)
     base_count += copy_tree(ix_gd / "fonts", out_dir / "gamedata" / "fonts")
     base_count += copy_tree(ix_gd / "configs" / "ixray_settings", out_dir / "gamedata" / "config" / "ixray_settings")
     base_count += copy_tree(ix_gd / "configs" / "animations", out_dir / "gamedata" / "config" / "animations")
     base_count += copy_tree(ix_gd / "configs" / "ui" / "backend", out_dir / "gamedata" / "config" / "ui" / "backend")
     base_count += copy_tree(ix_gd / "textures" / "shaders", out_dir / "gamedata" / "textures" / "shaders")
+    quest_mark_src = ix_gd / "textures" / "ui" / "quest_item.svg"
+    if quest_mark_src.exists():
+        quest_mark_dst = out_dir / "gamedata" / "textures" / "ui" / "quest_item.svg"
+        quest_mark_dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(quest_mark_src, quest_mark_dst)
+        base_count += 1
     grenade_mark_src = ixray_dir / "gamedata_soc" / "textures" / "ui" / "ui_hud_grenade_mark.dds"
     if grenade_mark_src.exists():
         grenade_mark_dst = out_dir / "gamedata" / "textures" / "ui" / "ui_hud_grenade_mark.dds"

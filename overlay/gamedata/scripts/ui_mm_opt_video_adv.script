@@ -202,6 +202,8 @@ function opt_video_adv:InitControls(x, y, xml, handler)
 	self:AddTrack("ui_mm_light_distance",   "r2_slight_fade",              0.05, false, "float", false, sdNothing,    mode_2)
 	self:AddCheck("ui_mm_npc_torch",        "ai_use_torch_dynamic_lights", sdNothing,    all_modes)
 	self:AddCheck("ui_mm_volumetric_light", "r2_volumetric_lights",        sdVidRestart, mode_2)
+	self:AddCheck("ui_mm_flashlight_beam",  "r4_flashlight_beam",          sdNothing,    mode_4)
+	self:AddTrack("ui_mm_flashlight_beam_brightness", "r4_flashlight_beam_brightness", 0.01, false, "float", true, sdNothing, mode_4, nil, 100, 0)
 	self:AddCheck("ui_mm_r4_hud_shadows",   "r4_hud_shadows",              sdVidRestart, mode_4)
 	self:AddCheck("ui_mm_r_actor_shadow",   "r_actor_shadow",              sdNothing,    all_modes)
 
@@ -300,7 +302,7 @@ function opt_video_adv:InitControls(x, y, xml, handler)
 	check_dof_reload = self:AddCheck("ui_mm_dof_reload", "enable_dof_reload", sdNothing, mode_2)
 	check_dof_talk   = self:AddCheck("ui_mm_dof_talk",   "enable_dof_talk",   sdNothing, mode_2)
 
-	self:AddCombo("st_motion_blur_quality", "r4_mblur_quality", 6, false, sdSystemRestart, mode_4)
+	self:AddCombo("st_motion_blur_quality", "r4_mblur_quality", 6, false, sdNothing, mode_4)
 	self:AddTrack("st_motion_blur_power",   "r4_mblur_power",   0.05, false, "float", true, sdNothing, mode_4, nil, nil, 2)
 
 	local btn = xml:Init3tButton(VIDEO_ADV_PREFIX .. "btn_to_simply", self)

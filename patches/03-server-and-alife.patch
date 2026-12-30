@@ -1,5 +1,5 @@
 diff --git a/src/xrGame/alife_anomalous_zone.cpp b/src/xrGame/alife_anomalous_zone.cpp
-index 64d0789ce0..b2260fee16 100644
+index 64d0789ce..b2260fee1 100644
 --- a/src/xrGame/alife_anomalous_zone.cpp
 +++ b/src/xrGame/alife_anomalous_zone.cpp
 @@ -51,8 +51,9 @@ void CSE_ALifeAnomalousZone::spawn_artefacts				()
@@ -15,7 +15,7 @@ index 64d0789ce0..b2260fee16 100644
  	u32						m_max_artefact_count= READ_IF_EXISTS(pSettings, r_u32, name(), "max_artefact_count", 0);
      u32						m_artefact_count;
 diff --git a/src/xrGame/alife_spawn_registry.cpp b/src/xrGame/alife_spawn_registry.cpp
-index 0ad9a39b0d..0868dd5e59 100644
+index 43cee8144..0592f8bfe 100644
 --- a/src/xrGame/alife_spawn_registry.cpp
 +++ b/src/xrGame/alife_spawn_registry.cpp
 @@ -165,37 +165,8 @@ void CALifeSpawnRegistry::load				(IReader &file_stream, xrGUID *save_guid)
@@ -79,7 +79,7 @@ index 0ad9a39b0d..0868dd5e59 100644
  
  	build_root_spawns			();
 diff --git a/src/xrGame/alife_storage_manager.cpp b/src/xrGame/alife_storage_manager.cpp
-index 788feb70f6..d52ff67207 100644
+index f1aee2248..8ab75ad46 100644
 --- a/src/xrGame/alife_storage_manager.cpp
 +++ b/src/xrGame/alife_storage_manager.cpp
 @@ -35,14 +35,15 @@ void CALifeStorageManager::save(const char* save_name_no_check, bool update_name
@@ -209,7 +209,7 @@ index 788feb70f6..d52ff67207 100644
  	g_pGamePersistent->LoadTitle();
  
 diff --git a/src/xrGame/alife_trader_abstract.cpp b/src/xrGame/alife_trader_abstract.cpp
-index 52df3964ba..4b52855a28 100644
+index 52df3964b..4b52855a2 100644
 --- a/src/xrGame/alife_trader_abstract.cpp
 +++ b/src/xrGame/alife_trader_abstract.cpp
 @@ -10,6 +10,7 @@
@@ -391,7 +391,7 @@ index 52df3964ba..4b52855a28 100644
  {
  }
 diff --git a/src/xrGame/alife_update_manager.cpp b/src/xrGame/alife_update_manager.cpp
-index 4b32a48022..43752bd9e6 100644
+index 4b32a4802..43752bd9e 100644
 --- a/src/xrGame/alife_update_manager.cpp
 +++ b/src/xrGame/alife_update_manager.cpp
 @@ -21,6 +21,7 @@
@@ -412,7 +412,7 @@ index 4b32a48022..43752bd9e6 100644
  		if (!FS.exist(file_name)) 
  		{
 diff --git a/src/xrGame/saved_game_wrapper.cpp b/src/xrGame/saved_game_wrapper.cpp
-index 85a3441546..8fbc52e04b 100644
+index 098dc8ac2..03de9119a 100644
 --- a/src/xrGame/saved_game_wrapper.cpp
 +++ b/src/xrGame/saved_game_wrapper.cpp
 @@ -21,6 +21,11 @@
@@ -435,8 +435,8 @@ index 85a3441546..8fbc52e04b 100644
 +	return FS.exist(saved_game_full_name(saved_game_name, file_name, save_extension()));
  }
  
- bool CSavedGameWrapper::valid_saved_game		(IReader &stream)
-@@ -52,7 +57,7 @@ bool CSavedGameWrapper::valid_saved_game		(IReader &stream)
+ u32 CSavedGameWrapper::SaveFormatId()
+@@ -61,7 +66,7 @@ bool CSavedGameWrapper::valid_saved_game		(IReader &stream)
  bool CSavedGameWrapper::valid_saved_game		(const char* saved_game_name)
  {
  	string_path					file_name;
@@ -445,7 +445,7 @@ index 85a3441546..8fbc52e04b 100644
  		return false;
  
  	IReader						*stream = FS.r_open(file_name);
-@@ -68,7 +73,7 @@ xr_string CSavedGameWrapper::FindLatest()
+@@ -77,7 +82,7 @@ xr_string CSavedGameWrapper::FindLatest()
  	FS.rescan_pathes(false);
  
  	string32 Mask;
@@ -454,7 +454,7 @@ index 85a3441546..8fbc52e04b 100644
  
  	FS_FileSet Files;
  	FS.file_list(Files, "$game_saves$", FS_ListFiles | FS_RootOnly | FS_ClampExt, Mask);
-@@ -99,7 +104,7 @@ xr_string CSavedGameWrapper::FindLatest()
+@@ -108,7 +113,7 @@ xr_string CSavedGameWrapper::FindLatest()
  CSavedGameWrapper::CSavedGameWrapper			(const char* saved_game_name)
  {
  	string_path					file_name;
@@ -464,7 +464,7 @@ index 85a3441546..8fbc52e04b 100644
      R_ASSERT3(FS.exist(file_name), "There is no saved game ", saved_game_name);
  
 diff --git a/src/xrGame/saved_game_wrapper.h b/src/xrGame/saved_game_wrapper.h
-index ac275660d6..588caa0d25 100644
+index fc0410d9f..8050f50a7 100644
 --- a/src/xrGame/saved_game_wrapper.h
 +++ b/src/xrGame/saved_game_wrapper.h
 @@ -25,6 +25,7 @@ private:
@@ -474,9 +474,9 @@ index ac275660d6..588caa0d25 100644
 +	static	const char*			save_extension		();
  	static	const char*			saved_game_full_name(const char* saved_game_name, string_path& result, const char* extension);
  	static	bool			saved_game_exist	(const char* saved_game_name);
- 	static	bool			valid_saved_game	(IReader &stream);
+ 	static u32 SaveFormatId();
 diff --git a/src/xrGame/saved_game_wrapper_script.cpp b/src/xrGame/saved_game_wrapper_script.cpp
-index 2ceb048080..0ca4d13d64 100644
+index 2ceb04808..0ca4d13d6 100644
 --- a/src/xrGame/saved_game_wrapper_script.cpp
 +++ b/src/xrGame/saved_game_wrapper_script.cpp
 @@ -22,7 +22,7 @@ xrTime CSavedGameWrapper__game_time		(const CSavedGameWrapper *self_)
@@ -489,7 +489,7 @@ index 2ceb048080..0ca4d13d64 100644
  
  #pragma optimize("s",on)
 diff --git a/src/xrGame/xrgame_dll_detach.cpp b/src/xrGame/xrgame_dll_detach.cpp
-index 3808fcb6a6..89f68948e6 100644
+index 3808fcb6a..89f68948e 100644
 --- a/src/xrGame/xrgame_dll_detach.cpp
 +++ b/src/xrGame/xrgame_dll_detach.cpp
 @@ -52,6 +52,8 @@ void init_game_globals()
@@ -512,7 +512,7 @@ index 3808fcb6a6..89f68948e6 100644
  	CHARACTER_RANK::DeleteIdToIndexData				();
 diff --git a/src/xrServerEntities/character_supplies.cpp b/src/xrServerEntities/character_supplies.cpp
 new file mode 100644
-index 0000000000..e27a22d5d0
+index 000000000..e27a22d5d
 --- /dev/null
 +++ b/src/xrServerEntities/character_supplies.cpp
 @@ -0,0 +1,187 @@
@@ -705,7 +705,7 @@ index 0000000000..e27a22d5d0
 +}
 diff --git a/src/xrServerEntities/character_supplies.h b/src/xrServerEntities/character_supplies.h
 new file mode 100644
-index 0000000000..15d807d27c
+index 000000000..15d807d27
 --- /dev/null
 +++ b/src/xrServerEntities/character_supplies.h
 @@ -0,0 +1,87 @@
@@ -797,7 +797,7 @@ index 0000000000..15d807d27c
 +	const SSpecificCharacterSupplies& Supplies() const;
 +};
 diff --git a/src/xrServerEntities/clsid_game.h b/src/xrServerEntities/clsid_game.h
-index a295e8338c..12c5f327a2 100644
+index a295e8338..12c5f327a 100644
 --- a/src/xrServerEntities/clsid_game.h
 +++ b/src/xrServerEntities/clsid_game.h
 @@ -249,4 +249,20 @@
@@ -825,7 +825,7 @@ index a295e8338c..12c5f327a2 100644
 +#define CLSID_IITEM_BATTERY				MK_CLSID('I','I','_','B','A','T','T','E')
 \ No newline at end of file
 diff --git a/src/xrServerEntities/object_factory_register.cpp b/src/xrServerEntities/object_factory_register.cpp
-index 1aa729a531..f42c5d40f4 100644
+index 1aa729a53..f42c5d40f 100644
 --- a/src/xrServerEntities/object_factory_register.cpp
 +++ b/src/xrServerEntities/object_factory_register.cpp
 @@ -365,7 +365,7 @@ void CObjectFactory::register_classes	()
@@ -869,7 +869,7 @@ index 1aa729a531..f42c5d40f4 100644
  	// hack, for dedicated server only
  	// because we do not have scripts
 diff --git a/src/xrServerEntities/script_engine_export.cpp b/src/xrServerEntities/script_engine_export.cpp
-index 1e03777081..eb279bba91 100644
+index 1e0377708..eb279bba9 100644
 --- a/src/xrServerEntities/script_engine_export.cpp
 +++ b/src/xrServerEntities/script_engine_export.cpp
 @@ -28,6 +28,7 @@
@@ -889,7 +889,7 @@ index 1e03777081..eb279bba91 100644
  	if (EngineExternal()[EEngineExternalSystem::EngineScriptStoryID]){
  		CScriptStoryIDManager::script_register(L); //-> Конфликт с оригинальные скриптами
 diff --git a/src/xrServerEntities/specific_character.cpp b/src/xrServerEntities/specific_character.cpp
-index 48fc3da007..c011e6f3cc 100644
+index 48fc3da00..c011e6f3c 100644
 --- a/src/xrServerEntities/specific_character.cpp
 +++ b/src/xrServerEntities/specific_character.cpp
 @@ -231,6 +231,11 @@ void CSpecificCharacter::load_shared	(const char*)
@@ -917,7 +917,7 @@ index 48fc3da007..c011e6f3cc 100644
  {
  	return data()->m_sNpcConfigSect.c_str();
 diff --git a/src/xrServerEntities/specific_character.h b/src/xrServerEntities/specific_character.h
-index bacd749752..678f9a05bd 100644
+index bacd74975..678f9a05b 100644
 --- a/src/xrServerEntities/specific_character.h
 +++ b/src/xrServerEntities/specific_character.h
 @@ -8,6 +8,9 @@
@@ -948,23 +948,23 @@ index bacd749752..678f9a05bd 100644
  	const char*						sound_voice_prefix		() const ;
  	float						panic_threshold			() const ;
 diff --git a/src/xrServerEntities/xrServer_Object_Base.cpp b/src/xrServerEntities/xrServer_Object_Base.cpp
-index a75d70fe71..5d67c48c0a 100644
+index 385373612..eb0914ad1 100644
 --- a/src/xrServerEntities/xrServer_Object_Base.cpp
 +++ b/src/xrServerEntities/xrServer_Object_Base.cpp
-@@ -286,7 +286,7 @@ bool CSE_Abstract::Spawn_Read				(NET_Packet	&tNetPacket)
- 	if (s_flags.is(M_SPAWN_VERSION))
- 		tNetPacket.r_u16		(m_wVersion);
- 	
+@@ -302,7 +302,7 @@ bool CSE_Abstract::Spawn_Read				(NET_Packet	&tNetPacket)
+ 		s_flags.set(M_SPAWN_FLAG_A, true);
+ 	}
+ 
 -	if(m_wVersion > 120)
 +	if (m_wVersion > 120 && !(EngineExternal().LostAlphaMode() && m_wVersion == 121))
  	{
  		u16 gt;
  		tNetPacket.r_u16			(gt);
 diff --git a/src/xrServerEntities/xrServer_Objects_ALife.cpp b/src/xrServerEntities/xrServer_Objects_ALife.cpp
-index e0d0f133b0..9178797740 100644
+index d5e34e74e..68678c0fd 100644
 --- a/src/xrServerEntities/xrServer_Objects_ALife.cpp
 +++ b/src/xrServerEntities/xrServer_Objects_ALife.cpp
-@@ -1494,12 +1494,18 @@ void CSE_ALifeObjectHangingLamp::STATE_Read	(NET_Packet	&tNetPacket, u16 size)
+@@ -1510,12 +1510,18 @@ void CSE_ALifeObjectHangingLamp::STATE_Read	(NET_Packet	&tNetPacket, u16 size)
  		light_ambient_bone			= light_main_bone;
  	}
  
@@ -984,7 +984,7 @@ index e0d0f133b0..9178797740 100644
  }
  
  void CSE_ALifeObjectHangingLamp::STATE_Write(NET_Packet	&tNetPacket)
-@@ -1529,9 +1535,12 @@ void CSE_ALifeObjectHangingLamp::STATE_Write(NET_Packet	&tNetPacket)
+@@ -1545,9 +1551,12 @@ void CSE_ALifeObjectHangingLamp::STATE_Write(NET_Packet	&tNetPacket)
  	
  	tNetPacket.w_stringZ		(light_ambient_bone);
  
@@ -1000,7 +1000,7 @@ index e0d0f133b0..9178797740 100644
  }
  
  
-@@ -1878,6 +1887,7 @@ CSE_ALifeCar::CSE_ALifeCar				(const char* caSection) : CSE_ALifeDynamicObjectVi
+@@ -1898,6 +1907,7 @@ CSE_ALifeCar::CSE_ALifeCar				(const char* caSection) : CSE_ALifeDynamicObjectVi
  	m_flags.set					(flUseSwitches,false);
  	m_flags.set					(flSwitchOffline,false);
  	health						=1.0f;
@@ -1008,7 +1008,7 @@ index e0d0f133b0..9178797740 100644
  }
  
  CSE_ALifeCar::~CSE_ALifeCar				()
-@@ -1895,6 +1905,8 @@ void CSE_ALifeCar::STATE_Read			(NET_Packet	&tNetPacket, u16 size)
+@@ -1915,6 +1925,8 @@ void CSE_ALifeCar::STATE_Read			(NET_Packet	&tNetPacket, u16 size)
  	if(m_wVersion>92)
  			health=tNetPacket.r_float();
  	if(health>1.0f) health/=100.0f;
@@ -1017,7 +1017,7 @@ index e0d0f133b0..9178797740 100644
  }
  
  void CSE_ALifeCar::STATE_Write			(NET_Packet	&tNetPacket)
-@@ -1902,6 +1914,8 @@ void CSE_ALifeCar::STATE_Write			(NET_Packet	&tNetPacket)
+@@ -1922,6 +1934,8 @@ void CSE_ALifeCar::STATE_Write			(NET_Packet	&tNetPacket)
  	inherited1::STATE_Write		(tNetPacket);
  	inherited2::STATE_Write		(tNetPacket);
  	tNetPacket.w_float(health);
@@ -1027,10 +1027,10 @@ index e0d0f133b0..9178797740 100644
  
  void CSE_ALifeCar::SyncRead(NET_Packet& P)
 diff --git a/src/xrServerEntities/xrServer_Objects_ALife.h b/src/xrServerEntities/xrServer_Objects_ALife.h
-index 6b0ae40c49..65051698b8 100644
+index c74b4fe51..1c3463795 100644
 --- a/src/xrServerEntities/xrServer_Objects_ALife.h
 +++ b/src/xrServerEntities/xrServer_Objects_ALife.h
-@@ -553,6 +553,7 @@ SERVER_ENTITY_DECLARE_BEGIN2(CSE_ALifeCar,CSE_ALifeDynamicObjectVisual,CSE_PHSke
+@@ -554,6 +554,7 @@ SERVER_ENTITY_DECLARE_BEGIN2(CSE_ALifeCar,CSE_ALifeDynamicObjectVisual,CSE_PHSke
  	xr_vector<SDoorState>			door_states;
  	xr_vector<SWheelState>			wheel_states;
  	float							health;
@@ -1039,10 +1039,10 @@ index 6b0ae40c49..65051698b8 100644
  	u8 Engine;
  	u8 Light;
 diff --git a/src/xrServerEntities/xrServer_Objects_ALife_Items.cpp b/src/xrServerEntities/xrServer_Objects_ALife_Items.cpp
-index ac108b7f43..7cfd29f207 100644
+index d0cda40b2..a736f21bc 100644
 --- a/src/xrServerEntities/xrServer_Objects_ALife_Items.cpp
 +++ b/src/xrServerEntities/xrServer_Objects_ALife_Items.cpp
-@@ -193,6 +193,21 @@ void CSE_ALifeInventoryItem::UPDATE_Write	(NET_Packet &tNetPacket)
+@@ -195,6 +195,21 @@ void CSE_ALifeInventoryItem::UPDATE_Write	(NET_Packet &tNetPacket)
  
  void CSE_ALifeInventoryItem::UPDATE_Read	(NET_Packet &tNetPacket)
  {
@@ -1064,7 +1064,7 @@ index ac108b7f43..7cfd29f207 100644
  	tNetPacket.r_u8					(m_u8NumItems);
  	if (!m_u8NumItems) {
  		//Msg("--- Object [%d] has no sync items", this->cast_abstract()->ID);
-@@ -556,7 +571,8 @@ void CSE_ALifeItemWeapon::UPDATE_Read(NET_Packet	&tNetPacket)
+@@ -558,7 +573,8 @@ void CSE_ALifeItemWeapon::UPDATE_Read(NET_Packet	&tNetPacket)
  {
  	inherited::UPDATE_Read		(tNetPacket);
  
@@ -1072,9 +1072,9 @@ index ac108b7f43..7cfd29f207 100644
 +	if (!(EngineExternal().LostAlphaMode() && m_wVersion == 121))
 +		tNetPacket.r_float_q8		(m_fCondition,0.0f,1.0f);
  	tNetPacket.r_u8				(wpn_flags);
- 	if (m_wVersion > 134)
+ 	if (m_wVersion > 134 && s_flags.test(M_SPAWN_FLAG_A))
  	{
-@@ -805,6 +821,8 @@ void CSE_ALifeItemWeaponShotGun::UPDATE_Read		(NET_Packet& P)
+@@ -807,6 +823,8 @@ void CSE_ALifeItemWeaponShotGun::UPDATE_Read		(NET_Packet& P)
  	inherited::UPDATE_Read(P);
  
  	m_AmmoIDs.clear();
@@ -1083,7 +1083,7 @@ index ac108b7f43..7cfd29f207 100644
  	u8 AmmoCount = P.r_u8();
  	for (u8 i=0; i<AmmoCount; i++)
  	{
-@@ -885,6 +903,12 @@ void CSE_ALifeItemWeaponMagazined::UPDATE_Read		(NET_Packet& P)
+@@ -887,6 +905,12 @@ void CSE_ALifeItemWeaponMagazined::UPDATE_Read		(NET_Packet& P)
  {
  	inherited::UPDATE_Read(P);
  
@@ -1096,7 +1096,7 @@ index ac108b7f43..7cfd29f207 100644
  	m_u8CurFireMode = P.r_u8();
  }
  void CSE_ALifeItemWeaponMagazined::UPDATE_Write	(NET_Packet& P)
-@@ -922,6 +946,13 @@ CSE_ALifeItemWeaponMagazinedWGL::~CSE_ALifeItemWeaponMagazinedWGL	()
+@@ -924,6 +948,13 @@ CSE_ALifeItemWeaponMagazinedWGL::~CSE_ALifeItemWeaponMagazinedWGL	()
  
  void CSE_ALifeItemWeaponMagazinedWGL::UPDATE_Read		(NET_Packet& P)
  {
@@ -1110,7 +1110,7 @@ index ac108b7f43..7cfd29f207 100644
  	m_bGrenadeMode = !!P.r_u8();
  	inherited::UPDATE_Read(P);
  
-@@ -1446,6 +1477,15 @@ void CSE_ALifeItemCustomOutfit::STATE_Write		(NET_Packet	&tNetPacket)
+@@ -1448,6 +1479,15 @@ void CSE_ALifeItemCustomOutfit::STATE_Write		(NET_Packet	&tNetPacket)
  void CSE_ALifeItemCustomOutfit::UPDATE_Read		(NET_Packet	&tNetPacket)
  {
  	inherited::UPDATE_Read			(tNetPacket);
@@ -1126,7 +1126,7 @@ index ac108b7f43..7cfd29f207 100644
  	tNetPacket.r_float_q8			(m_fCondition,0.0f,1.0f);
  }
  
-@@ -1491,6 +1531,8 @@ void CSE_ALifeItemHelmet::STATE_Write		(NET_Packet	&tNetPacket)
+@@ -1493,6 +1533,8 @@ void CSE_ALifeItemHelmet::STATE_Write		(NET_Packet	&tNetPacket)
  void CSE_ALifeItemHelmet::UPDATE_Read		(NET_Packet	&tNetPacket)
  {
  	inherited::UPDATE_Read			(tNetPacket);
@@ -1136,7 +1136,7 @@ index ac108b7f43..7cfd29f207 100644
  }
  
 diff --git a/src/xrServerEntities/xrServer_Objects_ALife_Monsters.cpp b/src/xrServerEntities/xrServer_Objects_ALife_Monsters.cpp
-index d455c88a5e..59de4b4ce7 100644
+index 9db726c52..100dae832 100644
 --- a/src/xrServerEntities/xrServer_Objects_ALife_Monsters.cpp
 +++ b/src/xrServerEntities/xrServer_Objects_ALife_Monsters.cpp
 @@ -684,7 +684,7 @@ void CSE_ALifeTrader::FillProps				(const char* _pref, PropItemVec& items)
@@ -1168,7 +1168,7 @@ index d455c88a5e..59de4b4ce7 100644
  	tNetPacket.w_u32			(m_enabled_time);
  	tNetPacket.w_u32			(m_disabled_time);
 diff --git a/src/xrServerEntities/xrServer_Objects_ALife_Monsters.h b/src/xrServerEntities/xrServer_Objects_ALife_Monsters.h
-index f8b863ae0e..feccc62b29 100644
+index f8b863ae0..feccc62b2 100644
 --- a/src/xrServerEntities/xrServer_Objects_ALife_Monsters.h
 +++ b/src/xrServerEntities/xrServer_Objects_ALife_Monsters.h
 @@ -11,6 +11,9 @@
@@ -1193,7 +1193,7 @@ index f8b863ae0e..feccc62b29 100644
  SERVER_ENTITY_DECLARE_END
  
 diff --git a/src/xrServerEntities/xrServer_Objects_ALife_Monsters_script4.cpp b/src/xrServerEntities/xrServer_Objects_ALife_Monsters_script4.cpp
-index 9776dcc2a1..e0db55c368 100644
+index 9776dcc2a..e0db55c36 100644
 --- a/src/xrServerEntities/xrServer_Objects_ALife_Monsters_script4.cpp
 +++ b/src/xrServerEntities/xrServer_Objects_ALife_Monsters_script4.cpp
 @@ -53,6 +53,12 @@ ALife::_OBJECT_ID smart_terrain_id	(CSE_ALifeMonsterAbstract *monster)
@@ -1218,7 +1218,7 @@ index 9776dcc2a1..e0db55c368 100644
  		.def("travel_speed",					&travel_speed)
  		.def("travel_speed",					&travel_speed2)
 diff --git a/src/xrServerEntities/xrServer_Objects_ALife_script.cpp b/src/xrServerEntities/xrServer_Objects_ALife_script.cpp
-index 02fcb510c5..1737c21252 100644
+index 02fcb510c..1737c2125 100644
 --- a/src/xrServerEntities/xrServer_Objects_ALife_script.cpp
 +++ b/src/xrServerEntities/xrServer_Objects_ALife_script.cpp
 @@ -104,6 +104,16 @@ void CSE_ALifePHSkeletonObject::script_register(lua_State *L)
@@ -1248,7 +1248,7 @@ index 02fcb510c5..1737c21252 100644
  }
  
 diff --git a/src/xrServerEntities/xrServer_Objects_ALife_script2.cpp b/src/xrServerEntities/xrServer_Objects_ALife_script2.cpp
-index 28c829132e..d6c1db8b0b 100644
+index 28c829132..d6c1db8b0 100644
 --- a/src/xrServerEntities/xrServer_Objects_ALife_script2.cpp
 +++ b/src/xrServerEntities/xrServer_Objects_ALife_script2.cpp
 @@ -25,6 +25,23 @@ void CSE_ALifeObjectProjector::script_register(lua_State *L)
@@ -1289,7 +1289,7 @@ index 28c829132e..d6c1db8b0b 100644
  }
  
 diff --git a/src/xrServerEntities/xrServer_Objects_script.cpp b/src/xrServerEntities/xrServer_Objects_script.cpp
-index b41514f3a2..847d495180 100644
+index b41514f3a..847d49518 100644
 --- a/src/xrServerEntities/xrServer_Objects_script.cpp
 +++ b/src/xrServerEntities/xrServer_Objects_script.cpp
 @@ -25,6 +25,26 @@ CScriptIniFile *get_spawn_ini(CSE_Abstract *abstract)

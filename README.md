@@ -54,14 +54,14 @@ If you want to compile the IX-Ray Engine with the Lost Alpha DC patches yourself
 
 #### Step 1: Clone the Repositories
 
-Clone this repository and the upstream `ixray-1.6-stcop` engine checked out at the base commit `f2e4912195`:
+Clone this repository and the upstream `ixray-1.6-stcop` engine checked out at tag `r1.4` (`dd95d55d3d`):
 
 ```bash
 git clone https://github.com/mkru37/ladc-ixray.git LostAlphaIX
 cd LostAlphaIX
 
 git clone https://github.com/ixray-team/ixray-1.6-stcop.git _work/engine/ixray-1.6-stcop
-git -C _work/engine/ixray-1.6-stcop checkout f2e4912195
+git -C _work/engine/ixray-1.6-stcop checkout dd95d55d3d
 ```
 
 #### Step 2: Apply Modular C++ Patches
@@ -96,7 +96,7 @@ The ready-to-use package will be generated in `dist/LostAlphaIX/`. Copy its cont
 
 ## 🗂️ C++ Patch Architecture (`patches/`)
 
-Engine modifications are maintained as **7 disjoint, domain-grouped `.patch` files** applied on top of IX-Ray (`f2e4912195`) and tracked via `patches/series`. Each modified C++ file belongs to exactly one patch, preventing merge/apply conflicts:
+Engine modifications are maintained as **7 disjoint, domain-grouped `.patch` files** applied on top of IX-Ray `r1.4` (`dd95d55d3d`) and tracked via `patches/series`. Each modified C++ file belongs to exactly one patch, preventing merge/apply conflicts:
 
 * **`01-core-and-engine.patch`** (`xrCore`, `xrPlay`, `xrEngine`) — `EnableLostAlphaMode`, `.db*` VFS mounting, VEH exception traceback, input & QoL improvements, weather/environment restoration, `GameMtlLib`.
 * **`02-render-and-rhi.patch`** (`xrRender`, `xrRHI`) — LA DC lighting & sun shadows, `specifications.ltx` terrain detail textures, `ModelPool`, `dxEnvironmentRender`, DX11 adjustments.

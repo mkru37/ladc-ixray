@@ -122,6 +122,12 @@
 	<string id="ui_mm_volumetric_light">
 		<text>Объемный свет</text>
 	</string>
+	<string id="ui_mm_flashlight_beam">
+		<text>Луч фонарика</text>
+	</string>
+	<string id="ui_mm_flashlight_beam_brightness">
+		<text>Яркость луча фонарика (%)</text>
+	</string>
 	<string id="ui_mm_r4_hud_shadows">
 		<text>Тени на худе</text>
 	</string>
